@@ -95,13 +95,13 @@ export function PathCard({ className }: { className?: string }) {
   );
 }
 
-/** A preview of the whole trail: one dot per topic. Gold is solid, green has stars, orange needs a revisit, purple is next. */
+/** A preview of the whole trail: one dot per topic. Gold is solid, green has stars, orange needs a come-back, purple is next. */
 function TrailDots({ trail, nextIndex, className }: { trail: PathOverviewSubject["trail"]; nextIndex: number; className?: string }) {
   return (
     <ol aria-label="Your trail" className={cn("mt-3.5 flex flex-wrap items-center gap-1.5", className)}>
       {trail.map((t, i) => {
         const isNext = i + 1 === nextIndex;
-        const label = isNext ? "Next up" : t.revisit ? "Revisit" : t.stars === 0 ? "Not started" : `${t.stars} of 3 stars`;
+        const label = isNext ? "Next up" : t.revisit ? "Come back to this" : t.stars === 0 ? "Not started" : `${t.stars} of 3 stars`;
         return (
           <li
             key={i}

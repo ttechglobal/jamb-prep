@@ -1,39 +1,31 @@
 "use client";
 
-import { Check, ChevronDown, Minus, X as Cross } from "lucide-react";
-import { useId, useState } from "react";
-import { Blocks } from "@/components/content/blocks";
+import { Check, Minus, X as Cross } from "lucide-react";
 import { SolutionView } from "@/components/content/solution-view";
 import type { OptionKey, QuestionReveal } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /**
- * The answer card, shared by live practice and review so both read the same.
- * With `collapsible` it shows the verdict and one line until the student opens the full explanation.
- * The open/close button sits at the bottom of the explanation, directly above `children`, so it
- * stays in the same spot (under the thumb) whether the explanation is open or closed.
- * `children` stay visible below it, so actions never scroll out of reach.
+ * The answer card, shared by live practice and review so both read the same: the verdict, then the whole
+ * explanation, with nothing to open. ("Why the others are wrong" is the one part that stays folded.)
+ * With `scroll` the explanation scrolls inside the card, so the verdict above and `children` below stay in reach.
  */
 export function AnswerFeedback({
   reveal,
   selected,
   combo = 0,
-  collapsible = false,
+  scroll = false,
   className,
   children,
 }: {
   reveal: QuestionReveal;
   selected: OptionKey | null;
   combo?: number;
-  collapsible?: boolean;
+  scroll?: boolean;
   className?: string;
   children?: React.ReactNode;
 }) {
-  const [open, setOpen] = useState(!collapsible);
-  const panelId = useId();
   const solution = reveal.solution;
-  // The one line shown straight away. Some questions have no intro, but every one has an answer.
-  const summary = solution?.intro?.length ? "intro" : "answer";
   const correct = selected === reveal.correctOption;
   const skipped = selected === null;
   const title = correct
@@ -78,25 +70,10 @@ export function AnswerFeedback({
         </p>
       </div>
 
-      {solution && collapsible ? <Blocks blocks={solution[summary]!} className="mt-2.5 shrink-0 text-[0.95rem] leading-relaxed" /> : null}
-
-      {solution && open ? (
-        <div id={panelId} className={cn("min-h-0", collapsible && "-mx-1 animate-rise overflow-y-auto px-1")}>
-          <SolutionView solution={solution} selected={selected} omit={collapsible ? summary : undefined} />
+      {solution ? (
+        <div className={cn("min-h-0", scroll && "-mx-1 overflow-y-auto px-1")}>
+          <SolutionView solution={solution} selected={selected} />
         </div>
-      ) : null}
-
-      {solution && collapsible ? (
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={panelId}
-          onClick={() => setOpen((o) => !o)}
-          className="mt-3 flex h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-background/70 text-sm font-semibold transition-colors hover:bg-background"
-        >
-          {open ? "Hide explanation" : "View full explanation"}
-          <ChevronDown className={cn("size-4 transition-transform", !open && "rotate-180")} aria-hidden />
-        </button>
       ) : null}
 
       {children ? <div className="shrink-0">{children}</div> : null}

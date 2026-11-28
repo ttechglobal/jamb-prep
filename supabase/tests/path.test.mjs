@@ -6,7 +6,7 @@ import postgres from "postgres";
 import { readFileSync } from "node:fs";
 
 const sql = postgres(process.env.SUPABASE_DB_URL, { max: 1, prepare: false, onnotice: () => {} });
-const MIGRATIONS = ["20261128000001_path_units_and_stars.sql", "20261128000002_path_units_physics_chemistry.sql", "20261128000003_path_units_other_subjects.sql", "20261128000004_path_themes_and_auto_units.sql", "20261128000005_path_units_crk_government_literature.sql", "20261128000006_path_units_english.sql"].map((f) => new URL(`../migrations/${f}`, import.meta.url));
+const MIGRATIONS = ["20261128000001_path_units_and_stars.sql", "20261128000002_path_units_physics_chemistry.sql", "20261128000003_path_units_other_subjects.sql", "20261128000004_path_themes_and_auto_units.sql", "20261128000005_path_units_crk_government_literature.sql", "20261128000006_path_units_english.sql", "20261129000001_path_three_rounds.sql"].map((f) => new URL(`../migrations/${f}`, import.meta.url));
 
 const U = {
   student: "00000000-0000-4000-8000-0000000000b1",
@@ -56,6 +56,8 @@ try {
     if (!themed.n) await tx.unsafe(readFileSync(MIGRATIONS[3], "utf8"));
     if (!(await has("crk"))) await tx.unsafe(readFileSync(MIGRATIONS[4], "utf8"));
     if (!(await has("english"))) await tx.unsafe(readFileSync(MIGRATIONS[5], "utf8"));
+    const [threeRounds] = await tx`select to_regproc('private.unit_rounds') as f`;
+    if (!threeRounds.f) await tx.unsafe(readFileSync(MIGRATIONS[6], "utf8"));
     if (!first.t || !seeded || !themed.n || !(await has("crk")) || !(await has("english"))) console.log("(some path migrations were not applied yet: ran them inside the test transaction)");
 
     for (const [key, id] of Object.entries(U)) {
@@ -150,50 +152,63 @@ try {
     await as(U.student);
 
     // Rounds -----------------------------------------------------------------
+    // Three rounds make a score. Stars come from the percentage across the last three.
     const a = await play({ unitId: poly }, 5);
     check("a unit round has 10 questions", a.ids.length === 10, a.ids.length);
     check("the round's questions all belong to the unit", (await unitOf(a.ids)).length === 1 && (await unitOf(a.ids))[0].unit_id === poly);
     check("the round remembers its unit", a.session.config.unitIds?.[0] === poly, a.session.config);
-    check("5 of 10 earns no star", a.result.reward.path?.starsAfter === 0, a.result.reward.path);
+    check("one round: 50%, round 1, no star yet", a.result.reward.path?.rounds === 1 && a.result.reward.path?.percent === 50 && a.result.reward.path?.starsAfter === 0, a.result.reward.path);
 
     const b = await play({ unitId: poly }, 7);
     check("a second round gives different questions", b.ids.every((id) => !a.ids.includes(id)));
-    check("7 of 10 earns the first star", b.result.reward.path?.starsBefore === 0 && b.result.reward.path?.starsAfter === 1, b.result.reward.path);
+    check("two rounds: 60%, still no star", b.result.reward.path?.rounds === 2 && b.result.reward.path?.percent === 60 && b.result.reward.path?.starsAfter === 0, b.result.reward.path);
+    const mid = await stars(poly);
+    check("the path shows rounds and percent while a topic is in progress", mid.rounds === 2 && mid.percent === 60 && mid.stars === 0, mid);
+
+    const c = await play({ unitId: poly }, 6);
+    check("three rounds at 60% earn 1 star", c.result.reward.path?.rounds === 3 && c.result.reward.path?.percent === 60 && c.result.reward.path?.starsBefore === 0 && c.result.reward.path?.starsAfter === 1, c.result.reward.path);
     check("stars show on the path", (await stars(poly)).stars === 1);
 
-    const c = await play({ unitId: poly }, 10);
-    check("a strong round on the same day does not give star 2", c.result.reward.path?.starsAfter === 1, c.result.reward.path);
-
-    await asOwner();
-    await tx`update public.path_stars set star1_at = now() - interval '3 days' where user_id = ${U.student} and unit_id = ${poly}`;
     const d = await play({ unitId: poly }, 10);
-    await asOwner();
-    if (process.env.DEBUG_PATH) {
-      console.log(await tx`select stars, star1_at, now() as now from public.path_stars where user_id = ${U.student} and unit_id = ${poly}`);
-      console.log(await tx`select a.is_correct, count(*)::int n, min(a.answered_at) mn from public.practice_answers a join public.questions q on q.id = a.question_id join public.path_unit_topics put on put.topic_id = q.topic_id and put.unit_id = ${poly} where a.user_id = ${U.student} group by 1`);
-    }
-    check("a strong round on a later day earns star 2", d.result.reward.path?.starsAfter === 2, d.result.reward.path);
+    check("the score rolls: last three rounds (7, 6, 10) are 77%, which earns 2 stars", d.result.reward.path?.percent === 77 && d.result.reward.path?.starsAfter === 2, d.result.reward.path);
 
     const e = await play({ unitId: poly }, 10);
-    check("star 3 needs a week", e.result.reward.path?.starsAfter === 2, e.result.reward.path);
-    await asOwner();
-    await tx`update public.path_stars set star2_at = now() - interval '8 days' where user_id = ${U.student} and unit_id = ${poly}`;
+    check("(6, 10, 10) is 87%: still 2 stars", e.result.reward.path?.percent === 87 && e.result.reward.path?.starsAfter === 2, e.result.reward.path);
     const f = await play({ unitId: poly }, 10);
-    check("a strong round a week later earns star 3", f.result.reward.path?.starsAfter === 3, f.result.reward.path);
+    check("three strong rounds (100%) earn 3 stars", f.result.reward.path?.percent === 100 && f.result.reward.path?.starsAfter === 3, f.result.reward.path);
 
     // Stars are kept, Revisit is live ----------------------------------------
-    await play({ unitId: mens }, 7);
-    check("Mensuration earns a star", (await stars(mens)).stars === 1);
+    for (let i = 0; i < 3; i++) await play({ unitId: mens }, 7);
+    const m1 = await stars(mens);
+    check("Mensuration: three rounds at 70% earn 2 stars", m1.stars === 2 && m1.percent === 70 && m1.rounds === 3, m1);
     await play({ unitId: mens }, 0);
     const m2 = await stars(mens);
-    check("a bad round never removes a star", m2.stars === 1, m2);
+    check("a bad round never removes a star", m2.stars === 2, m2);
+    check("the score drops with it (7, 7, 0 is 47%)", m2.percent === 47, m2);
     check("a bad run flags Revisit", m2.revisit === true, m2);
     check("a solid unit is not flagged", (await stars(poly)).revisit === false);
 
-    // A round in another subject earns its own star.
+    // A topic left alone for too long is flagged, with its stars kept.
+    await asOwner();
+    await tx`update public.practice_answers a set answered_at = a.answered_at - interval '29 days'
+             from public.questions q, public.path_unit_topics put
+             where q.id = a.question_id and put.topic_id = q.topic_id and put.unit_id = ${poly} and a.user_id = ${U.student}`;
+    const stale = await stars(poly);
+    check("a 3-star topic untouched for 28+ days says come back", stale.stars === 3 && stale.revisit === true, stale);
+
+    // A round in another subject: one round is progress, not a star.
     const organic = (await tx`select id from public.path_units where slug = 'organic-compounds'`)[0].id;
     const chem = await play({ subjectIds: ["chemistry"], unitId: organic }, 7);
-    check("a Chemistry unit round earns a star", chem.result.reward.path?.starsAfter === 1, chem.result.reward.path);
+    check("a Chemistry unit round counts as round 1 of 3", chem.result.reward.path?.rounds === 1 && chem.result.reward.path?.percent === 70 && chem.result.reward.path?.starsAfter === 0, chem.result.reward.path);
+
+    // The percentage-to-stars table, edge by edge.
+    await asOwner();
+    const table = await tx`select private.stars_for_percent(3, 49) a, private.stars_for_percent(3, 50) b, private.stars_for_percent(3, 69) c,
+                                  private.stars_for_percent(3, 70) d, private.stars_for_percent(3, 89) e, private.stars_for_percent(3, 90) f,
+                                  private.stars_for_percent(2, 100) g, private.stars_for_percent(0, null) h`;
+    check("stars by percentage: 49 -> 0, 50 -> 1, 69 -> 1, 70 -> 2, 89 -> 2, 90 -> 3; fewer than 3 rounds -> 0",
+      JSON.stringify(Object.values(table[0])) === JSON.stringify([0, 1, 1, 2, 2, 3, 0, 0]), table[0]);
+    await as(U.student);
 
     // Other modes count ------------------------------------------------------
     await as(U.student);

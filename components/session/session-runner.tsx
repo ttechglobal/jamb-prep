@@ -25,7 +25,7 @@ import { MODE_LABEL } from "@/lib/engine/presets";
 import { XP } from "@/lib/game/rules";
 import { SUBJECTS } from "@/lib/catalog";
 import { warmConnection } from "@/lib/supabase/client";
-import type { OptionKey, PracticeSession, QuestionReveal } from "@/lib/types";
+import type { OptionKey, PracticeSession } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const KEY_MAP: Record<string, OptionKey> = { a: "A", b: "B", c: "C", d: "D", "1": "A", "2": "B", "3": "C", "4": "D" };
@@ -50,6 +50,7 @@ export function SessionRunner({ initial }: { initial: PracticeSession }) {
   const isMock = config.mode === "mock";
   const freeNav = !instant;
   const current = questions[index];
+  const answerRef = useRef<HTMLDivElement>(null);
   const total = questions.length;
   const answeredIds = useMemo(() => new Set(Object.keys(session.answers)), [session.answers]);
   const unansweredCount = total - answeredIds.size;
@@ -109,6 +110,12 @@ export function SessionRunner({ initial }: { initial: PracticeSession }) {
     if (instant) warmConnection();
   }, [instant, currentId, drafts]);
 
+  // The answer appears under the question. Bring it into view if it landed below the fold.
+  const revealed = current ? !!session.reveals[current.question.id] : false;
+  useEffect(() => {
+    if (revealed) answerRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [revealed, currentId]);
+
   // Retry unsynced answers when the connection comes back.
   useEffect(() => {
     const flush = () => unsynced.current.forEach((opt, qid) => persist(qid, opt));
@@ -150,24 +157,47 @@ export function SessionRunner({ initial }: { initial: PracticeSession }) {
     else submit();
   }, [instant, submit, unansweredCount]);
 
-  // Keyboard: A-D / 1-4 select, left and right arrows navigate.
+  // Keyboard, like the real CBT: A to D choose an answer, N next, P previous, S submit. When the submit
+  // box is open, Y submits and R returns to the exam. Arrow keys and 1 to 4 work too.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey || confirmSubmit || confirmLeave || navOpen) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || confirmLeave || navOpen) return;
       if ((e.target as HTMLElement)?.closest("input, textarea, select")) return;
-      const opt = KEY_MAP[e.key.toLowerCase()];
+      const key = e.key.toLowerCase();
+
+      if (confirmSubmit) {
+        if (key === "y") {
+          e.preventDefault();
+          submit();
+        } else if (key === "r") {
+          e.preventDefault();
+          setConfirmSubmit(false);
+        }
+        return;
+      }
+
+      const opt = KEY_MAP[key];
+      const revealed = current ? !!session.reveals[current.question.id] : false;
       if (opt) {
         e.preventDefault();
         select(opt);
-      } else if (e.key === "Enter" && instant && current && !session.reveals[current.question.id] && drafts[current.question.id]) {
+      } else if (e.key === "Enter" && instant && current && !revealed && drafts[current.question.id]) {
         e.preventDefault();
         submitAnswer();
-      } else if (e.key === "ArrowRight" && !isLast) go(index + 1);
-      else if (e.key === "ArrowLeft") go(index - 1);
+      } else if ((e.key === "Enter" || key === "n") && instant && revealed) {
+        e.preventDefault();
+        if (isLast) finish();
+        else go(index + 1);
+      } else if ((key === "n" || e.key === "ArrowRight") && freeNav && !isLast) go(index + 1);
+      else if ((key === "p" || e.key === "ArrowLeft") && freeNav) go(index - 1);
+      else if (key === "s" && freeNav && !submitting) {
+        e.preventDefault();
+        finish();
+      }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [confirmLeave, confirmSubmit, current, drafts, go, index, instant, isLast, navOpen, select, session.reveals, submitAnswer]);
+  }, [confirmLeave, confirmSubmit, current, drafts, finish, freeNav, go, index, instant, isLast, navOpen, select, session.reveals, submit, submitAnswer, submitting]);
 
   // Mock: subject tabs jump to the first question of each subject.
   const subjectStarts = useMemo(() => {
@@ -308,7 +338,7 @@ export function SessionRunner({ initial }: { initial: PracticeSession }) {
           "mx-auto grid w-full flex-1 gap-8 px-4 pt-4 lg:pt-6",
           "grid-cols-[minmax(0,1fr)]",
           freeNav ? "max-w-5xl lg:grid-cols-[minmax(0,1fr)_17rem]" : "max-w-2xl",
-          reveal ? "pb-5" : "pb-28",
+          "pb-28",
         )}
       >
         <div className="mx-auto w-full min-w-0 max-w-2xl">
@@ -327,6 +357,29 @@ export function SessionRunner({ initial }: { initial: PracticeSession }) {
               )
             }
           />
+          {reveal ? (
+            <div ref={answerRef} className="mt-4 scroll-mt-20 animate-rise">
+              <AnswerFeedback reveal={reveal} selected={session.answers[qid] ?? null} combo={combo} />
+            </div>
+          ) : null}
+          {freeNav ? (
+            <p className="mt-4 hidden items-center gap-x-3 gap-y-1 text-xs text-muted-foreground lg:flex lg:flex-wrap" aria-label="Keyboard shortcuts">
+              <span>Keys:</span>
+              {(
+                [
+                  ["A-D", "answer"],
+                  ["N", "next"],
+                  ["P", "previous"],
+                  ["S", "submit"],
+                ] as const
+              ).map(([k, label]) => (
+                <span key={k} className="inline-flex items-center gap-1">
+                  <kbd className="rounded-md border-2 border-b-[3px] bg-card px-1.5 font-mono text-[0.7rem] font-semibold text-foreground">{k}</kbd>
+                  {label}
+                </span>
+              ))}
+            </p>
+          ) : null}
           {freeNav ? (
             <button
               type="button"
@@ -359,44 +412,41 @@ export function SessionRunner({ initial }: { initial: PracticeSession }) {
         ) : null}
       </div>
 
-      {reveal ? (
-        <FeedbackCard
-          key={qid}
-          reveal={reveal}
-          selected={session.answers[qid] ?? null}
-          combo={combo}
-          isLast={isLast}
-          canGoBack={index > 0}
-          submitting={submitting}
-          onBack={() => go(index - 1)}
-          onContinue={isLast ? finish : () => go(index + 1)}
-        />
-      ) : (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t-2 bg-background">
-          <div className={cn("mx-auto flex gap-3 px-4 py-3", freeNav ? "max-w-2xl lg:max-w-5xl lg:pr-[calc(17rem+3rem)]" : "max-w-2xl")}>
-            <Button variant="outline" size="xl" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous question">
-              <ArrowLeft aria-hidden />
-              <span className="hidden sm:inline">Previous</span>
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t-2 bg-background">
+        <div className={cn("mx-auto flex gap-3 px-4 py-3", freeNav ? "max-w-2xl lg:max-w-5xl lg:pr-[calc(17rem+3rem)]" : "max-w-2xl")}>
+          <Button variant="outline" size="xl" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous question">
+            <ArrowLeft aria-hidden />
+            <span className="hidden sm:inline">Previous</span>
+          </Button>
+          {reveal ? (
+            <Button
+              size="xl"
+              variant={session.answers[qid] === reveal.correctOption ? "default" : "coral"}
+              className="flex-1"
+              onClick={isLast ? finish : () => go(index + 1)}
+              disabled={submitting}
+            >
+              {submitting ? <Loader2 className="animate-spin" aria-hidden /> : null}
+              {isLast ? "See results" : "Continue"}
             </Button>
-            {instant && drafts[qid] ? (
-              <Button size="xl" className="flex-1" onClick={submitAnswer} disabled={checking}>
-                {checking ? <Loader2 className="animate-spin" aria-hidden /> : null}
-                Check
-              </Button>
-            ) : isLast ? (
-              <Button size="xl" className="flex-1" onClick={finish} disabled={submitting}>
-                {submitting ? <Loader2 className="animate-spin" aria-hidden /> : null}
-                {instant ? "See results" : "Submit"}
-              </Button>
-            ) : (
-              <Button size="xl" className="flex-1" onClick={() => go(index + 1)} variant={instant ? "outline" : "default"}>
-                {instant ? "Skip" : "Next"}
-                <ArrowRight aria-hidden />
-              </Button>
-            )}
-          </div>
+          ) : instant && drafts[qid] ? (
+            <Button size="xl" className="flex-1" onClick={submitAnswer} disabled={checking}>
+              {checking ? <Loader2 className="animate-spin" aria-hidden /> : null}
+              Check
+            </Button>
+          ) : isLast ? (
+            <Button size="xl" className="flex-1" onClick={finish} disabled={submitting}>
+              {submitting ? <Loader2 className="animate-spin" aria-hidden /> : null}
+              {instant ? "See results" : "Submit"}
+            </Button>
+          ) : (
+            <Button size="xl" className="flex-1" onClick={() => go(index + 1)} variant={instant ? "outline" : "default"}>
+              {instant ? "Skip" : "Next"}
+              <ArrowRight aria-hidden />
+            </Button>
+          )}
         </div>
-      )}
+      </div>
 
       <Dialog open={navOpen} onOpenChange={setNavOpen}>
         <DialogContent className="max-h-[85dvh] overflow-y-auto">
@@ -427,6 +477,9 @@ export function SessionRunner({ initial }: { initial: PracticeSession }) {
               {unansweredCount > 0
                 ? `You have ${unansweredCount} unanswered question${unansweredCount === 1 ? "" : "s"}. Unanswered questions score zero.`
                 : "You won't be able to change your answers after submitting."}
+              <span className="mt-2 hidden text-xs lg:block">
+                Press <kbd className="rounded border px-1 font-mono font-semibold">Y</kbd> to submit or <kbd className="rounded border px-1 font-mono font-semibold">R</kbd> to return to the exam.
+              </span>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -492,50 +545,6 @@ function RoundXp({ xp }: { xp: number }) {
         </span>
       ) : null}
     </span>
-  );
-}
-
-/**
- * Floats above the bottom of the page after Check. It never scrolls the page: the question and
- * the options stay exactly where the student left them, and they can scroll if they want more.
- */
-function FeedbackCard({
-  reveal,
-  selected,
-  combo,
-  isLast,
-  canGoBack,
-  submitting,
-  onBack,
-  onContinue,
-}: {
-  reveal: QuestionReveal;
-  selected: OptionKey | null;
-  combo: number;
-  isLast: boolean;
-  canGoBack: boolean;
-  submitting: boolean;
-  onBack: () => void;
-  onContinue: () => void;
-}) {
-  const correct = selected === reveal.correctOption;
-
-  return (
-    <div className="sticky bottom-3 z-20 mx-auto w-full max-w-2xl animate-sheet px-3 pb-3 [@media(max-height:500px)]:z-40">
-      <AnswerFeedback reveal={reveal} selected={selected} combo={combo} collapsible className="max-h-[78dvh] [@media(max-height:500px)]:max-h-[90dvh]">
-        <div className="mt-3.5 flex gap-3">
-          {canGoBack ? (
-            <Button variant="outline" size="xl" aria-label="Previous question" onClick={onBack}>
-              <ArrowLeft aria-hidden />
-            </Button>
-          ) : null}
-          <Button autoFocus size="xl" variant={correct ? "default" : "coral"} className="flex-1" onClick={onContinue} disabled={submitting}>
-            {submitting ? <Loader2 className="animate-spin" aria-hidden /> : null}
-            {isLast ? "See results" : "Continue"}
-          </Button>
-        </div>
-      </AnswerFeedback>
-    </div>
   );
 }
 

@@ -57,7 +57,15 @@ export function PathNode({
 }) {
   const state = stateOf(unit, isNext);
   const status =
-    state === "revisit" ? "Revisit" : state === "next" ? "Next up" : unit.stars === 0 ? "Not started" : `${unit.stars} of 3 stars`;
+    state === "revisit"
+      ? "Come back to this"
+      : state === "next"
+        ? "Next up"
+        : unit.stars > 0
+          ? `${unit.stars} of 3 stars, ${unit.percent}%`
+          : unit.rounds > 0
+            ? `Round ${unit.rounds} of 3`
+            : "Not started";
   return (
     <li className="flex justify-center lg:justify-start">
       <button
@@ -97,7 +105,12 @@ export function PathNode({
           <span className={cn("mt-1 text-center font-display text-sm font-semibold leading-tight lg:mt-0.5 lg:text-left lg:text-base", state === "open" && "text-muted-foreground")}>
             {unit.name}
           </span>
-          {state === "revisit" ? <span className="text-xs font-bold text-[#C2410C]">Revisit</span> : null}
+          {state === "revisit" ? <span className="text-xs font-bold text-[#C2410C]">Come back to this</span> : null}
+          {unit.percent !== null && state !== "revisit" ? (
+            <span className="text-xs font-medium text-muted-foreground">
+              {unit.rounds >= 3 ? `${unit.percent}%` : `${unit.percent}% · round ${unit.rounds} of 3`}
+            </span>
+          ) : null}
           {hasNotes ? (
             <span className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-sky">
               <BookOpen className="size-3.5" strokeWidth={2.4} aria-hidden /> Notes to read

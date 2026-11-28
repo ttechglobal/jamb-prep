@@ -59,10 +59,10 @@ export function buildSections(units: PathUnit[], order: PathOrder, checkpoints: 
   });
 }
 
-/** The first unit with no stars, else the first still short of three. Null once every unit has three. */
+/** The first unit under two stars (two stars counts as done), else the first still short of three. Null once every unit has three. */
 export function nextUnit(units: PathUnit[], order: PathOrder): PathUnit | null {
   const ordered = orderUnits(units, order);
-  return ordered.find((u) => u.stars === 0) ?? ordered.find((u) => u.stars < 3) ?? null;
+  return ordered.find((u) => u.stars < 2) ?? ordered.find((u) => u.stars < 3) ?? null;
 }
 
 /** Whether a unit has been started, for the "x of y started" line. */
