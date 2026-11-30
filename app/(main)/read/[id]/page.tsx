@@ -5,12 +5,23 @@ import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Loader2, X, Zap } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LessonBlocks } from "@/components/read/lesson-blocks";
+import { StudyTimePrompt } from "@/components/study/study-time-prompt";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useReadData } from "@/hooks/use-read-data";
 import { useStartSession } from "@/hooks/use-start-session";
 import { invalidate } from "@/lib/cache";
 import { locateLesson } from "@/lib/read/next";
+import { stillRunningNote, useStudyTimer } from "@/lib/study/session";
 import { data } from "@/lib/data";
 import { subjectPractice } from "@/lib/engine/presets";
 import { useAppState } from "@/lib/app-state";
@@ -143,6 +154,9 @@ function EmbedReader({ lesson, topicId }: { lesson: ReadLesson; topicId: string 
   const [award, setAward] = useState<{ awarded: number } | null>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const finished = useRef(false);
+  const studyTimer = useStudyTimer();
+  const runningNote = stillRunningNote(studyTimer);
+  const [confirmLeave, setConfirmLeave] = useState(false);
   const { catalogue, done: readIds } = useReadData();
   const where = useMemo(() => (catalogue ? locateLesson(catalogue, lesson.id) : null), [catalogue, lesson.id]);
   // The lesson just finished counts as read straight away, before the saved list catches up.
@@ -183,10 +197,25 @@ function EmbedReader({ lesson, topicId }: { lesson: ReadLesson; topicId: string 
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-background">
+      <StudyTimePrompt className="z-[60]" />
+      <AlertDialog open={confirmLeave} onOpenChange={setConfirmLeave}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Your timer is still running</AlertDialogTitle>
+            <AlertDialogDescription>{runningNote} Keep reading, you are partway through this lesson.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel size="lg">Keep studying</AlertDialogCancel>
+            <Button size="lg" variant="destructive" onClick={leave}>
+              Leave
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <header className="mx-auto flex w-full max-w-5xl items-center gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
         <button
           type="button"
-          onClick={leave}
+          onClick={() => (runningNote && !done ? setConfirmLeave(true) : leave())}
           aria-label="Close the lesson"
           className="grid size-11 shrink-0 place-items-center rounded-xl text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >

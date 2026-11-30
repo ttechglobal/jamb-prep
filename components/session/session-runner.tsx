@@ -24,6 +24,8 @@ import { data, SessionClosedError } from "@/lib/data";
 import { MODE_LABEL } from "@/lib/engine/presets";
 import { XP } from "@/lib/game/rules";
 import { SUBJECTS } from "@/lib/catalog";
+import { StudyTimePrompt } from "@/components/study/study-time-prompt";
+import { stillRunningNote, useStudyTimer } from "@/lib/study/session";
 import { warmConnection } from "@/lib/supabase/client";
 import { HOME_HREF } from "@/lib/path/flag";
 import type { OptionKey, PracticeSession } from "@/lib/types";
@@ -38,6 +40,8 @@ export function SessionRunner({ initial }: { initial: PracticeSession }) {
   const [flagged, setFlagged] = useState<Set<string>>(new Set());
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
+  const studyTimer = useStudyTimer();
+  const runningNote = stillRunningNote(studyTimer);
   const [navOpen, setNavOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   /** Instant mode: the option picked but not yet submitted, so it can still be changed. */
@@ -248,6 +252,7 @@ export function SessionRunner({ initial }: { initial: PracticeSession }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      {!isMock && !session.deadlineAt ? <StudyTimePrompt /> : null}
       {instant ? (
         <header className="sticky top-0 z-30 bg-background">
           <div className="mx-auto flex h-15 max-w-2xl items-center gap-2 px-2 sm:px-4">
@@ -502,15 +507,15 @@ export function SessionRunner({ initial }: { initial: PracticeSession }) {
       <AlertDialog open={confirmLeave} onOpenChange={setConfirmLeave}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Leave this session?</AlertDialogTitle>
+            <AlertDialogTitle>{runningNote ? "Your timer is still running" : "Leave this session?"}</AlertDialogTitle>
             <AlertDialogDescription>
-              {session.deadlineAt
+              {runningNote ? `${runningNote} Keep studying, you're doing well. Your answers are saved if you do leave.` : session.deadlineAt
                 ? "Your answers are saved, but the timer keeps running while you're away."
                 : "Your answers are saved. You can come back to this session."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel size="lg">Stay</AlertDialogCancel>
+            <AlertDialogCancel size="lg">{runningNote ? "Keep studying" : "Stay"}</AlertDialogCancel>
             <Button size="lg" variant="destructive" onClick={() => router.push(HOME_HREF)}>
               Leave
             </Button>

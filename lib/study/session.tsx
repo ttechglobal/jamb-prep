@@ -81,6 +81,8 @@ export type StudyTimer = {
   setBreakMin(m: number): void;
   setKeepAwake(on: boolean): void;
   start(): void;
+  /** Starts a new session of this length and remembers it as the student's choice. */
+  startWith(minutes: number): void;
   pause(): void;
   resume(): void;
   /** Keeps going: another stretch of focus after a finished block. */
@@ -238,6 +240,15 @@ export function StudyTimerProvider({ children }: { children: React.ReactNode }) 
     };
   }, [keepAwake, running]);
 
+  // Closing or reloading the tab mid-focus-block asks first. Browsers show their own wording for this, so the
+  // message itself is theirs; the in-app Leave dialogs carry the friendlier version.
+  useEffect(() => {
+    if (!(running && s.phase === "focus")) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [running, s.phase]);
+
   const setKeepAwake = useCallback((on: boolean) => {
     setKeepAwakeState(on);
     localStorage.setItem("jp:study-awake", on ? "1" : "0");
@@ -277,6 +288,7 @@ export function StudyTimerProvider({ children }: { children: React.ReactNode }) 
       setBreakMin: (m) => setS((c) => ({ ...c, breakMin: m })),
       setKeepAwake,
       start: () => begin("focus", s.focusMin, { blocks: 0, sessionSeconds: 0 }),
+      startWith: (minutes) => begin("focus", minutes, { focusMin: minutes, blocks: 0, sessionSeconds: 0 }),
       pause: () => {
         const st = sRef.current;
         if (st.endsAt === null) return;
@@ -311,4 +323,11 @@ export function useStudyTimer() {
   const ctx = useContext(Ctx);
   if (!ctx) throw new Error("useStudyTimer must be used inside StudyTimerProvider");
   return ctx;
+}
+
+/** What to tell a student who is about to leave while the focus timer is still counting down, or null when it is not. */
+export function stillRunningNote(t: StudyTimer): string | null {
+  if (!t.ready || t.phase !== "focus" || !t.running || t.left <= 0) return null;
+  const mins = Math.ceil(t.left / 60);
+  return `Your study timer is still running, with ${mins} ${mins === 1 ? "minute" : "minutes"} left.`;
 }
