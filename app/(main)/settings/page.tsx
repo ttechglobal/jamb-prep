@@ -212,7 +212,7 @@ function SettingsForm({ email, profile, startWith, editStudy }: { email: string;
       <Link href="/upgrade" className="game-card game-tap flex items-center gap-3 p-4">
         <span className="min-w-0 flex-1">
           <span className="block text-lg font-semibold">Premium</span>
-          <span className="block text-sm text-muted-foreground">₦1,500 for 6 months. See how to subscribe.</span>
+          <span className="block text-sm text-muted-foreground">₦1,200 for 6 months. See how to subscribe.</span>
         </span>
         <span className="shrink-0 text-sm font-semibold text-primary">View</span>
       </Link>

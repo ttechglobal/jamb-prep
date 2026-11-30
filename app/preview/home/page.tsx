@@ -1,8 +1,9 @@
 "use client";
 
-import { BookOpenCheck, ChevronDown, Clock, ChevronRight, Check, Play, Star, Trophy, Zap } from "lucide-react";
+import { BookOpenCheck, Check, ChevronDown, ChevronRight, Clock, Play, Star, Target, Trophy, Zap } from "lucide-react";
 import { useState } from "react";
-import { StreakPill, SubjectIcon, XpPill } from "@/components/game/game-ui";
+import { Logo } from "@/components/brand/logo";
+import { LevelBar, StreakPill, SubjectIcon, XpPill } from "@/components/game/game-ui";
 import { TABS } from "@/components/layout/bottom-nav";
 import { StarPips } from "@/components/path/path-node";
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 /** Redesign mock: Home is the path. Built from the real components with sample data. Not part of the product. */
 
-const unit = (n: number, name: string, stars: 0 | 1 | 2 | 3, extra: Partial<PathUnit> = {}): PathUnit => ({
+const unit = (n: number, name: string, stars: 0 | 1 | 2 | 3): PathUnit => ({
   id: `u${n}`,
   slug: `u${n}`,
   name,
@@ -26,35 +27,58 @@ const unit = (n: number, name: string, stars: 0 | 1 | 2 | 3, extra: Partial<Path
   rounds: stars ? 3 : 0,
   percent: stars ? [0, 55, 74, 92][stars] : null,
   revisit: false,
-  ...extra,
 });
 
-const UNITS = [
-  unit(1, "Concord", 3),
-  unit(2, "Tenses", 2),
-  unit(3, "Synonyms and antonyms", 0),
-  unit(4, "Comprehension", 0),
-  unit(5, "Sentence structure", 0),
-];
+type Order = "asked" | "syllabus";
+const LISTS: Record<Order, { title: string; units: PathUnit[] }> = {
+  asked: {
+    title: "Most asked topics",
+    units: [unit(1, "Concord", 3), unit(2, "Tenses", 2), unit(3, "Synonyms and antonyms", 0), unit(4, "Comprehension", 0), unit(5, "Sentence structure", 0)],
+  },
+  syllabus: {
+    title: "Grammar and usage",
+    units: [unit(1, "Parts of speech", 3), unit(2, "Concord", 2), unit(3, "Tenses", 0), unit(4, "Sentence structure", 0), unit(5, "Punctuation", 0)],
+  },
+};
 const WIGGLE = [0, 52, 0, -52, 0];
+const stateOf = (u: PathUnit, i: number) => (i === 2 ? "next" : u.stars >= 3 ? "solid" : u.stars > 0 ? "progress" : "open");
 
-/** The phone layout of PathNode, with no wide-screen classes, because these frames sit on a wide page. */
-function MobileNode({ unit: u, number, state, offset }: { unit: PathUnit; number: number; state: "solid" | "progress" | "next" | "open"; offset: number }) {
-  const look = {
-    solid: "bg-gold border-gold-edge text-gold-ink",
-    progress: "bg-brand-bright border-primary-edge text-white",
-    next: "bg-violet border-[#4C1D95] text-white shadow-[0_0_0_8px_#DDD6FE] size-[5.5rem]",
-    open: "bg-muted border-[#CBD5CE] text-muted-foreground",
-  }[state];
+const LOOK = {
+  solid: "bg-gold border-gold-edge text-gold-ink",
+  progress: "bg-brand-bright border-primary-edge text-white",
+  next: "bg-violet border-[#4C1D95] text-white shadow-[0_0_0_8px_#DDD6FE] size-[5.5rem]",
+  open: "bg-muted border-[#CBD5CE] text-muted-foreground",
+} as const;
+
+function NodeFace({ state, number }: { state: keyof typeof LOOK; number: number }) {
+  return (
+    <span className={cn("grid size-[4.5rem] place-items-center rounded-full border-b-[6px] font-display text-2xl font-semibold", LOOK[state])}>
+      {state === "solid" ? (
+        <Star className="size-8 fill-current" aria-hidden />
+      ) : state === "progress" ? (
+        <Check className="size-8" strokeWidth={3.4} aria-hidden />
+      ) : state === "next" ? (
+        <Play className="ml-0.5 size-8 fill-current" aria-hidden />
+      ) : (
+        number
+      )}
+    </span>
+  );
+}
+
+const StartTag = () => (
+  <span className="absolute -top-3 z-10 rounded-xl bg-gold px-3 py-0.5 font-display text-sm font-semibold text-gold-ink shadow-[0_3px_0_0_var(--gold-edge)]">START</span>
+);
+
+/** The phone layout of a path node. The real PathNode switches on screen width, and these frames sit on a wide page. */
+function MobileNode({ unit: u, number, state, offset }: { unit: PathUnit; number: number; state: keyof typeof LOOK; offset: number }) {
   return (
     <li className="flex justify-center">
       <div style={{ transform: `translateX(${offset}px)` }} className="flex w-44 flex-col items-center">
         <span className="relative mt-3 flex flex-col items-center">
-          {state === "next" ? (
-            <span className="absolute -top-3 z-10 rounded-xl bg-gold px-3 py-0.5 font-display text-sm font-semibold text-gold-ink shadow-[0_3px_0_0_var(--gold-edge)]">START</span>
-          ) : null}
-          <span className={cn("mt-3 grid size-[4.5rem] place-items-center rounded-full border-b-[6px] font-display text-2xl font-semibold", look)}>
-            {state === "solid" ? <Star className="size-8 fill-current" aria-hidden /> : state === "progress" ? <Check className="size-8" strokeWidth={3.4} aria-hidden /> : state === "next" ? <Play className="ml-0.5 size-8 fill-current" aria-hidden /> : number}
+          {state === "next" ? <StartTag /> : null}
+          <span className="mt-3">
+            <NodeFace state={state} number={number} />
           </span>
         </span>
         {u.stars > 0 ? <StarPips count={u.stars} className="mt-1.5" /> : null}
@@ -64,16 +88,69 @@ function MobileNode({ unit: u, number, state, offset }: { unit: PathUnit; number
   );
 }
 
+function DesktopNode({ unit: u, number, state, offset }: { unit: PathUnit; number: number; state: keyof typeof LOOK; offset: number }) {
+  return (
+    <li className="flex">
+      <div style={{ transform: `translateX(${offset + 56}px)` }} className="flex items-center gap-4">
+        <span className="relative flex flex-col items-center">
+          {state === "next" ? <StartTag /> : null}
+          <span className="mt-3">
+            <NodeFace state={state} number={number} />
+          </span>
+        </span>
+        <span className="flex flex-col">
+          {u.stars > 0 ? <StarPips count={u.stars} /> : null}
+          <span className={cn("font-display text-base font-semibold leading-tight", state === "open" && "text-muted-foreground")}>{u.name}</span>
+          {u.percent !== null ? <span className="text-xs font-medium text-muted-foreground">{u.percent}%</span> : null}
+        </span>
+      </div>
+    </li>
+  );
+}
+
+/** A small two-way switch: mostly asked first, or syllabus order. */
+function OrderToggle({ order, onChange, className }: { order: Order; onChange: (o: Order) => void; className?: string }) {
+  return (
+    <div role="group" aria-label="Order" className={cn("inline-grid grid-cols-2 rounded-xl bg-muted p-0.5", className)}>
+      {(
+        [
+          ["asked", "Most asked"],
+          ["syllabus", "Syllabus"],
+        ] as const
+      ).map(([value, label]) => (
+        <button
+          key={value}
+          type="button"
+          aria-pressed={order === value}
+          onClick={() => onChange(value)}
+          className={cn("rounded-[0.6rem] px-3 py-1.5 font-display text-sm font-semibold transition", order === value ? "bg-card shadow-[0_2px_0_0_var(--border)]" : "text-muted-foreground")}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function Phone({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <figure className="flex flex-col items-center gap-3">
-      <div className="relative h-[780px] w-[390px] overflow-hidden rounded-[2.5rem] border-[6px] border-[#1F2937] bg-background">{children}</div>
+      <div className="relative h-[800px] w-[390px] overflow-hidden rounded-[2.5rem] border-[6px] border-[#1F2937] bg-background">{children}</div>
       <figcaption className="font-display text-sm font-semibold text-muted-foreground">{label}</figcaption>
     </figure>
   );
 }
 
-function TopBar({ subject = "English", open }: { subject?: string; open?: boolean }) {
+function Screen({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <figure className="flex w-full max-w-[1120px] flex-col items-center gap-3">
+      <div className="relative h-[700px] w-full overflow-hidden rounded-2xl border-[6px] border-[#1F2937] bg-background">{children}</div>
+      <figcaption className="font-display text-sm font-semibold text-muted-foreground">{label}</figcaption>
+    </figure>
+  );
+}
+
+function TopBar({ open }: { open?: boolean }) {
   return (
     <header className="flex h-15 shrink-0 items-center gap-2 border-b-2 bg-background px-4">
       <button
@@ -81,7 +158,7 @@ function TopBar({ subject = "English", open }: { subject?: string; open?: boolea
         className={cn("flex h-11 items-center gap-2 rounded-2xl border-2 border-b-4 bg-card pr-2.5 pl-1.5 font-display font-semibold", open && "border-violet bg-violet-soft text-[#4C1D95]")}
       >
         <SubjectIcon id="english" className="size-8 rounded-lg" iconClassName="size-4" />
-        {subject}
+        English
         <ChevronDown className="size-4 text-muted-foreground" aria-hidden />
       </button>
       <div className="ml-auto flex items-center gap-1.5">
@@ -93,13 +170,14 @@ function TopBar({ subject = "English", open }: { subject?: string; open?: boolea
   );
 }
 
-function Nav({ active }: { active: "Learn" | "Practice" }) {
-  const renamed = TABS.map((t) => (t.label === "Path" ? { ...t, label: "Learn" } : t));
-  const tabs = [...renamed.filter((t) => t.label === "Learn"), ...renamed.filter((t) => t.label !== "Learn")];
+const renamed = TABS.map((t) => (t.label === "Path" ? { ...t, label: "Path" } : t));
+const TAB_LIST = [...renamed.filter((t) => t.label === "Path"), ...renamed.filter((t) => t.label !== "Path")];
+
+function Nav({ active }: { active: "Path" | "Practice" }) {
   return (
     <nav className="absolute inset-x-0 bottom-0 z-20 border-t-2 bg-background/95 pb-3">
       <ul className="grid grid-cols-5 gap-1 px-2 pt-1.5">
-        {tabs.map(({ label, Art }) => {
+        {TAB_LIST.map(({ label, Art }) => {
           const on = label === active;
           return (
             <li key={label} className={cn("flex flex-col items-center gap-0.5 rounded-2xl px-1 pt-1.5 pb-1 font-display text-[0.7rem] font-semibold leading-none", on ? "bg-secondary text-secondary-foreground" : "text-muted-foreground")}>
@@ -116,25 +194,30 @@ function Nav({ active }: { active: "Learn" | "Practice" }) {
 }
 
 function Trail({ dim }: { dim?: boolean }) {
+  const [order, setOrder] = useState<Order>("asked");
+  const list = LISTS[order];
   return (
     <div className={cn("flex h-full flex-col", dim && "opacity-40")}>
       <TopBar />
       <div className="flex-1 overflow-hidden px-4 pb-28">
-        <section className="mt-4 flex items-center gap-3 rounded-3xl border-b-[6px] border-[#4C1D95] bg-violet px-4 py-3.5 text-white">
+        <div className="mt-3 flex justify-end">
+          <OrderToggle order={order} onChange={setOrder} />
+        </div>
+        <section className="mt-3 flex items-center gap-3 rounded-3xl border-b-[6px] border-[#4C1D95] bg-violet px-4 py-3.5 text-white">
           <div className="flex-1">
             <p className="font-display text-xs font-semibold tracking-wide text-white/80">SECTION 1</p>
-            <h2 className="font-display text-xl leading-tight font-semibold">Grammar and usage</h2>
+            <h2 className="font-display text-xl leading-tight font-semibold">{list.title}</h2>
           </div>
           <p className="text-sm font-semibold text-white/90">1 of 5 solid</p>
         </section>
         <ol className="relative mt-3 flex flex-col gap-3 py-1">
           <span aria-hidden className="absolute inset-y-6 left-1/2 -translate-x-1/2 border-l-4 border-dotted border-[#CBD5CE]" />
-          {UNITS.map((u, i) => (
-            <MobileNode key={u.id} unit={u} number={i + 1} state={i === 2 ? "next" : u.stars >= 3 ? "solid" : u.stars > 0 ? "progress" : "open"} offset={WIGGLE[i]} />
+          {list.units.map((u, i) => (
+            <MobileNode key={u.id} unit={u} number={i + 1} state={stateOf(u, i)} offset={WIGGLE[i]} />
           ))}
         </ol>
       </div>
-      <Nav active="Learn" />
+      <Nav active="Path" />
     </div>
   );
 }
@@ -195,19 +278,20 @@ function Sheet() {
   );
 }
 
+const SUBJECT_ROWS = [
+  ["english", "English", "1 of 5 solid"],
+  ["mathematics", "Maths", "3 of 13 solid"],
+  ["physics", "Physics", "Soon"],
+  ["chemistry", "Chemistry", "Soon"],
+];
+
 function SubjectMenu() {
-  const rows = [
-    ["english", "English", "1 of 5 solid"],
-    ["mathematics", "Maths", "3 of 13 solid"],
-    ["physics", "Physics", "Soon"],
-    ["chemistry", "Chemistry", "Soon"],
-  ];
   return (
     <>
       <Trail dim />
       <div className="absolute inset-0 z-30 bg-black/30" />
       <div className="absolute inset-x-3 top-[4.2rem] z-40 rounded-3xl border-2 bg-card p-2">
-        {rows.map(([id, name, note], i) => (
+        {SUBJECT_ROWS.map(([id, name, note], i) => (
           <div key={id} className={cn("flex items-center gap-3 rounded-2xl p-2.5 font-display font-semibold", i === 0 && "bg-violet-soft text-[#4C1D95]")}>
             <SubjectIcon id={id} className="size-10 rounded-xl" />
             <span className="flex-1">{name}</span>
@@ -217,6 +301,24 @@ function SubjectMenu() {
         ))}
       </div>
     </>
+  );
+}
+
+function ProgressCard() {
+  return (
+    <section className="game-card p-4">
+      <div className="-mx-2 px-2 py-1">
+        <LevelBar xp={1240} />
+      </div>
+      <div className="-mx-2 mt-2 flex min-h-12 items-center gap-2 px-2">
+        <Target className="size-5 shrink-0 text-primary" aria-hidden />
+        <p className="min-w-0 flex-1 text-sm font-medium text-muted-foreground">Your desired JAMB score</p>
+        <p className="shrink-0 font-display text-xl font-semibold leading-none">
+          280<span className="text-sm font-medium text-muted-foreground"> / 400</span>
+        </p>
+        <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+      </div>
+    </section>
   );
 }
 
@@ -235,6 +337,38 @@ function Row({ icon: Icon, tint, title, note }: { icon: React.ComponentType<{ cl
   );
 }
 
+function QuickFive({ cols }: { cols: string }) {
+  return (
+    <section className="rounded-3xl border-b-[6px] border-primary-edge bg-primary p-5 text-primary-foreground">
+      <div className="flex items-center gap-3">
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gold text-gold-ink">
+          <Zap className="size-6 fill-gold text-gold-edge" strokeWidth={2.2} aria-hidden />
+        </span>
+        <div>
+          <h2 className="font-display text-3xl leading-tight font-semibold">Quick Five</h2>
+          <p className="text-[0.95rem] text-primary-foreground/85">Five questions. Pick a subject.</p>
+        </div>
+      </div>
+      <div className={cn("mt-4 grid gap-2.5", cols)}>
+        {SUBJECT_ROWS.map(([id, n]) => (
+          <Button key={id} variant="white" size="lg" className="h-13 justify-start gap-2 px-2.5">
+            <SubjectIcon id={id} className="size-8 rounded-lg" iconClassName="size-4" />
+            {n}
+          </Button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const MODES = (
+  <>
+    <Row icon={Trophy} tint="bg-violet-soft text-violet" title="Mock exam" note="Full UTME CBT, 2 hours" />
+    <Row icon={BookOpenCheck} tint="bg-sky-soft text-sky" title="Subject practice" note="Pick a subject and topic" />
+    <Row icon={Clock} tint="bg-flame-soft text-flame" title="Timed practice" note="Beat the clock" />
+  </>
+);
+
 function PracticeTab() {
   return (
     <div className="flex h-full flex-col">
@@ -245,36 +379,117 @@ function PracticeTab() {
           <XpPill xp={1240} />
         </div>
       </header>
-      <div className="flex flex-col gap-3 px-4 pt-4">
-        <section className="rounded-3xl border-b-[6px] border-primary-edge bg-primary p-5 text-primary-foreground">
-          <div className="flex items-center gap-3">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gold text-gold-ink">
-              <Zap className="size-6 fill-gold text-gold-edge" strokeWidth={2.2} aria-hidden />
-            </span>
-            <div>
-              <h2 className="font-display text-3xl leading-tight font-semibold">Quick Five</h2>
-              <p className="text-[0.95rem] text-primary-foreground/85">Five questions. Pick a subject.</p>
-            </div>
-          </div>
-          <div className="mt-4 grid grid-cols-2 gap-2.5">
-            {[
-              ["english", "English"],
-              ["mathematics", "Maths"],
-              ["physics", "Physics"],
-              ["chemistry", "Chemistry"],
-            ].map(([id, n]) => (
-              <Button key={id} variant="white" size="lg" className="h-13 justify-start gap-2 px-2.5">
-                <SubjectIcon id={id} className="size-8 rounded-lg" iconClassName="size-4" />
-                {n}
-              </Button>
-            ))}
-          </div>
-        </section>
-        <Row icon={Trophy} tint="bg-violet-soft text-violet" title="Mock exam" note="Full UTME CBT, 2 hours" />
-        <Row icon={BookOpenCheck} tint="bg-sky-soft text-sky" title="Subject practice" note="Pick a subject and topic" />
-        <Row icon={Clock} tint="bg-flame-soft text-flame" title="Timed practice" note="Beat the clock" />
+      <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 pt-4 pb-28">
+        <ProgressCard />
+        <QuickFive cols="grid-cols-2" />
+        {MODES}
       </div>
       <Nav active="Practice" />
+    </div>
+  );
+}
+
+const DESKTOP_NAV = ["Practice", "Path", "Read", "Study", "Games", "Leaderboard"];
+
+function DesktopHeader({ active }: { active: string }) {
+  return (
+    <header className="flex h-15 shrink-0 items-center gap-5 border-b-2 bg-background px-6">
+      <Logo href="#" />
+      <nav className="flex items-center gap-1">
+        {DESKTOP_NAV.map((n) => (
+          <span key={n} className={cn("rounded-xl px-3 py-2 font-display font-semibold", n === active ? "bg-secondary text-secondary-foreground" : "text-muted-foreground")}>
+            {n}
+          </span>
+        ))}
+      </nav>
+      <div className="ml-auto flex items-center gap-1.5">
+        <StreakPill days={4} />
+        <XpPill xp={1240} />
+        <span className="ml-1 grid size-10 place-items-center rounded-full border-2 border-b-4 border-primary bg-secondary font-display font-semibold text-secondary-foreground">T</span>
+      </div>
+    </header>
+  );
+}
+
+function DesktopHome() {
+  const [order, setOrder] = useState<Order>("asked");
+  const list = LISTS[order];
+  return (
+    <div className="flex h-full flex-col">
+      <DesktopHeader active="Path" />
+      <div className="mx-auto grid w-full max-w-5xl flex-1 grid-cols-[minmax(0,1fr)_20rem] gap-8 overflow-hidden px-6 pt-5">
+        <div>
+          <div className="flex items-center gap-3 rounded-3xl border-b-[6px] border-[#4C1D95] bg-violet px-4 py-3.5 text-white">
+            <div className="flex-1">
+              <p className="font-display text-xs font-semibold tracking-wide text-white/80">SECTION 1</p>
+              <h2 className="font-display text-xl leading-tight font-semibold">{list.title}</h2>
+            </div>
+            <p className="text-sm font-semibold text-white/90">1 of 5 solid</p>
+          </div>
+          <ol className="relative mt-3 flex flex-col gap-5 py-1 pl-6">
+            <span aria-hidden className="absolute inset-y-6 left-[7.25rem] border-l-4 border-dotted border-[#CBD5CE]" />
+            {list.units.map((u, i) => (
+              <DesktopNode key={u.id} unit={u} number={i + 1} state={stateOf(u, i)} offset={WIGGLE[i]} />
+            ))}
+          </ol>
+        </div>
+
+        <aside className="flex flex-col gap-4">
+          <OrderToggle order={order} onChange={setOrder} className="self-end" />
+          <div className="game-card flex flex-col gap-1 p-2">
+            <p className="px-2.5 pt-1.5 pb-1 font-display text-xs font-semibold tracking-wide text-muted-foreground">SUBJECTS</p>
+            {SUBJECT_ROWS.map(([id, name, note], i) => (
+              <div key={id} className={cn("flex items-center gap-2.5 rounded-xl p-2.5 font-display font-semibold", i === 0 && "bg-violet-soft text-[#4C1D95]")}>
+                <SubjectIcon id={id} className="size-8 rounded-lg" iconClassName="size-4" />
+                <span className="flex-1">{name}</span>
+                <span className="text-xs font-bold text-muted-foreground">{note}</span>
+              </div>
+            ))}
+          </div>
+          <section className="game-card border-violet/40 bg-violet-soft/40 p-4">
+            <p className="font-display text-xs font-semibold tracking-wide text-violet">NEXT UP</p>
+            <p className="mt-0.5 font-display text-xl leading-tight font-semibold">{list.units[2].name}</p>
+            <Button variant="gold" size="xl" className="mt-3 w-full">
+              <Play className="fill-current" aria-hidden />
+              Start
+            </Button>
+          </section>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function DesktopPractice() {
+  return (
+    <div className="flex h-full flex-col">
+      <DesktopHeader active="Practice" />
+      <div className="mx-auto grid w-full max-w-5xl flex-1 grid-cols-[minmax(0,1fr)_20rem] gap-6 overflow-hidden px-6 pt-5">
+        <div className="flex flex-col gap-4">
+          <QuickFive cols="grid-cols-4" />
+          <div className="grid grid-cols-3 gap-3">
+            {[
+              [Trophy, "bg-violet-soft text-violet", "Mock exam", "Full UTME CBT"],
+              [BookOpenCheck, "bg-sky-soft text-sky", "Subject practice", "Pick a topic"],
+              [Clock, "bg-flame-soft text-flame", "Timed practice", "Beat the clock"],
+            ].map(([Icon, tint, t, d]) => {
+              const I = Icon as React.ComponentType<{ className?: string; strokeWidth?: number }>;
+              return (
+                <div key={t as string} className="game-card flex min-h-30 flex-col p-4">
+                  <span className={cn("grid size-10 place-items-center rounded-xl", tint as string)}>
+                    <I className="size-5" strokeWidth={2.4} />
+                  </span>
+                  <span className="mt-auto pt-3 font-display text-[1.05rem] font-semibold leading-tight">{t as string}</span>
+                  <span className="text-xs text-muted-foreground">{d as string}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <aside>
+          <ProgressCard />
+        </aside>
+      </div>
     </div>
   );
 }
@@ -283,9 +498,9 @@ export default function HomeMock() {
   return (
     <div className="min-h-screen bg-muted px-6 py-10">
       <h1 className="mb-1 text-center text-3xl font-semibold">New Home: the path first</h1>
-      <p className="mb-8 text-center text-muted-foreground">Mobile. Built from the real path nodes, buttons and bottom bar.</p>
+      <p className="mb-8 text-center text-muted-foreground">Built from the real path nodes, buttons and bars, with sample data.</p>
       <div className="flex flex-wrap justify-center gap-10">
-        <Phone label="1. Home">
+        <Phone label="1. Home (Path)">
           <Trail />
         </Phone>
         <Phone label="2. Tap a topic">
@@ -297,6 +512,14 @@ export default function HomeMock() {
         <Phone label="4. Practice tab">
           <PracticeTab />
         </Phone>
+      </div>
+      <div className="mt-14 flex flex-col items-center gap-10">
+        <Screen label="Desktop: Path">
+          <DesktopHome />
+        </Screen>
+        <Screen label="Desktop: Practice">
+          <DesktopPractice />
+        </Screen>
       </div>
     </div>
   );

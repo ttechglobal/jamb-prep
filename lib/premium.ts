@@ -1,5 +1,5 @@
-/** Premium: six months of access for ₦1,500, paid over WhatsApp and switched on by hand in the admin. */
-export const PREMIUM_PRICE_NAIRA = 1500;
+/** Premium: six months of access for ₦1,200, paid over WhatsApp and switched on by hand in the admin. */
+export const PREMIUM_PRICE_NAIRA = 1200;
 export const PREMIUM_PRICE_KOBO = PREMIUM_PRICE_NAIRA * 100;
 export const PREMIUM_LENGTH = "6 months";
 /** The smallest balance an ambassador can ask to be paid out. */
