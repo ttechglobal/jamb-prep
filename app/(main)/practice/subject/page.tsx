@@ -6,8 +6,11 @@ import { Suspense, useEffect, useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { ChoiceChips } from "@/components/practice/choice-chips";
 import { SetupShell } from "@/components/practice/setup-shell";
+import { UpsellDialog } from "@/components/premium/upsell-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import { usePremium } from "@/hooks/use-premium";
 import { useStartSession } from "@/hooks/use-start-session";
+import { FREE_TOPIC_LIMIT, isFreeTopicIndex } from "@/lib/free-access";
 import { useAppState } from "@/lib/app-state";
 import { data } from "@/lib/data";
 import { subjectPractice } from "@/lib/engine/presets";
@@ -36,6 +39,8 @@ function SubjectSetup() {
   const [count, setCount] = useState(10);
   const [topics, setTopics] = useState<Topic[] | null>(null);
   const [available, setAvailable] = useState<number | null>(null);
+  const [upsell, setUpsell] = useState(false);
+  const premium = usePremium();
 
   useEffect(() => {
     if (!subjectId) return;
@@ -70,7 +75,13 @@ function SubjectSetup() {
       starting={starting}
       onStart={() => subjectId && start(subjectPractice(subjectId, topicId === ALL ? null : topicId, effectiveCount))}
       startLabel={subjectId ? `Start ${effectiveCount} questions` : "Choose a subject"}
-      footerNote={available === 0 ? "No questions for this topic yet. Try All topics." : undefined}
+      footerNote={
+        available === 0
+          ? "No questions for this topic yet. Try All topics."
+          : !premium && subjectId
+            ? `Free accounts practise the first ${FREE_TOPIC_LIMIT} topics of each subject.`
+            : undefined
+      }
     >
       <ChoiceChips
         label="Subject"
@@ -99,8 +110,15 @@ function SubjectSetup() {
           <ChoiceChips
             label="Topic"
             value={topicId}
-            onChange={setTopicId}
-            choices={[{ value: ALL, label: "All topics" }, ...topics.map((t) => ({ value: t.id, label: t.name }))]}
+            onChange={(id) => {
+              const i = topics.findIndex((t) => t.id === id);
+              if (i >= 0 && !premium && !isFreeTopicIndex(i)) setUpsell(true);
+              else setTopicId(id);
+            }}
+            choices={[
+              { value: ALL, label: premium ? "All topics" : `First ${FREE_TOPIC_LIMIT} topics` },
+              ...topics.map((t, i) => ({ value: t.id, label: t.name, locked: !premium && !isFreeTopicIndex(i) })),
+            ]}
           />
         ) : (
           <div className="space-y-2" aria-busy="true">
@@ -114,6 +132,7 @@ function SubjectSetup() {
         )
       ) : null}
 
+      <UpsellDialog open={upsell} onClose={() => setUpsell(false)} />
     </SetupShell>
   );
 }

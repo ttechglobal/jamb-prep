@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Check, ChevronDown } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Lock } from "lucide-react";
 import { useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
+import { UpsellDialog } from "@/components/premium/upsell-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import { usePremium } from "@/hooks/use-premium";
 import { finishedCount, lessonCount, useReadData } from "@/hooks/use-read-data";
+import { isFreeTopicIndex } from "@/lib/free-access";
 import { prefetchLesson } from "@/lib/read/client";
 import { nextUnread } from "@/lib/read/next";
 import { cn } from "@/lib/utils";
@@ -28,6 +31,8 @@ export default function ReadSubjectPage() {
   const { catalogue, subjects, failed, done } = useReadData();
   const [filter, setFilter] = useState<Filter>("all");
   const [openId, setOpenId] = useState<string | null | undefined>(undefined);
+  const [upsell, setUpsell] = useState(false);
+  const premium = usePremium();
 
   const subject = subjects.find((s) => s.slug === slug);
 
@@ -48,7 +53,7 @@ export default function ReadSubjectPage() {
   const total = lessonCount(subject);
   const read = finishedCount(subject, done);
   const pct = total ? Math.round((read / total) * 100) : 0;
-  const up = nextUnread(subject, done);
+  const up = nextUnread(subject, done, premium);
 
   const topics = subject.topics.filter((t) => {
     const n = t.lessons.filter((l) => done.has(l.id)).length;
@@ -101,6 +106,8 @@ export default function ReadSubjectPage() {
         <p className="mt-3 rounded-xl bg-secondary px-3 py-2.5 text-sm font-medium text-secondary-foreground">You have read everything here. Nice work.</p>
       ) : null}
 
+      <UpsellDialog open={upsell} onClose={() => setUpsell(false)} what="This topic" />
+
       <div role="group" aria-label="Show" className="mt-4 flex gap-2">
         {FILTERS.map((f) => (
           <button
@@ -122,7 +129,8 @@ export default function ReadSubjectPage() {
         {topics.map((t, index) => {
           const n = t.lessons.filter((l) => done.has(l.id)).length;
           const all = n === t.lessons.length;
-          const isOpen = open === t.id;
+          const locked = !premium && !isFreeTopicIndex(subject.topics.indexOf(t));
+          const isOpen = !locked && open === t.id;
           const panel = `topic-${t.id}`;
           const current = up?.lesson.id;
           return (
@@ -131,18 +139,24 @@ export default function ReadSubjectPage() {
                 type="button"
                 aria-expanded={isOpen}
                 aria-controls={panel}
-                onClick={() => setOpenId(isOpen ? null : t.id)}
+                onClick={() => (locked ? setUpsell(true) : setOpenId(isOpen ? null : t.id))}
                 className="flex min-h-16 w-full items-center gap-3 px-3.5 py-3 text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
               >
-                <Status n={n} count={t.lessons.length} index={subject.topics.indexOf(t) + 1 || index + 1} />
+                {locked ? (
+                  <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground">
+                    <Lock className="size-4" strokeWidth={2.4} />
+                  </span>
+                ) : (
+                  <Status n={n} count={t.lessons.length} index={subject.topics.indexOf(t) + 1 || index + 1} />
+                )}
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-[1.05rem] leading-tight font-semibold">{t.title}</span>
                   <span className="block text-xs text-muted-foreground">
                     {t.lessons.length} {t.lessons.length === 1 ? "lesson" : "lessons"}
-                    {all ? " · all read" : n > 0 ? ` · ${n} read` : ""}
+                    {locked ? " · Premium" : all ? " · all read" : n > 0 ? ` · ${n} read` : ""}
                   </span>
                 </span>
-                <ChevronDown className={cn("size-5 shrink-0 text-muted-foreground transition-transform", isOpen && "rotate-180")} aria-hidden />
+                {locked ? null : <ChevronDown className={cn("size-5 shrink-0 text-muted-foreground transition-transform", isOpen && "rotate-180")} aria-hidden />}
               </button>
 
               {isOpen ? (

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Loader2, X, Zap } from "lucide-react";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Loader2, Lock, X, Zap } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { KeypointsReader } from "@/components/read/keypoints-reader";
 import { LessonBlocks } from "@/components/read/lesson-blocks";
@@ -18,10 +18,11 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { usePremium } from "@/hooks/use-premium";
 import { useReadData } from "@/hooks/use-read-data";
 import { useStartSession } from "@/hooks/use-start-session";
 import { invalidate } from "@/lib/cache";
-import { locateLesson } from "@/lib/read/next";
+import { isLessonLocked, locateLesson } from "@/lib/read/next";
 import { stillRunningNote, useStudyTimer } from "@/lib/study/session";
 import { data } from "@/lib/data";
 import { subjectPractice } from "@/lib/engine/presets";
@@ -41,6 +42,9 @@ export default function ReaderPage() {
   const [failed, setFailed] = useState(false);
   const [topic, setTopic] = useState<{ id: string; name: string } | null>(null);
   const [step, setStep] = useState(0);
+  const premium = usePremium();
+  // A free account reads the first five topics of each subject. The list says which lesson is in which topic.
+  const { catalogue } = useReadData();
 
   useEffect(() => {
     let live = true;
@@ -62,7 +66,25 @@ export default function ReaderPage() {
 
   if (failed) return <Notice>Couldn&apos;t load this lesson. Check your connection and try again.</Notice>;
   if (lesson === null) return <Notice>This lesson isn&apos;t available any more.</Notice>;
-  if (lesson === undefined) {
+  if (lesson && !premium && catalogue && isLessonLocked(catalogue, lesson.id, premium)) {
+    return (
+      <div className="mx-auto max-w-md pt-16 text-center">
+        <span aria-hidden className="mx-auto grid size-16 place-items-center rounded-full bg-gold text-gold-ink">
+          <Lock className="size-7" strokeWidth={2.4} />
+        </span>
+        <h1 className="mt-4 text-2xl font-semibold">This lesson is on Premium</h1>
+        <p className="mt-1 text-muted-foreground">Free accounts read the first 5 topics of each subject. Subscribe to read the rest.</p>
+        <Link href="/upgrade" className="mt-5 flex h-13 items-center justify-center rounded-2xl border-b-4 border-gold-edge bg-gold font-display text-lg font-semibold text-gold-ink">
+          Subscribe
+        </Link>
+        <Link href="/read" className="mt-2 inline-flex min-h-11 items-center font-semibold text-primary hover:underline">
+          Back to Read
+        </Link>
+      </div>
+    );
+  }
+  // Until the list is here a free student's lesson could be a locked one, so wait for it rather than flash the lesson.
+  if (lesson === undefined || (lesson && !premium && catalogue === null)) {
     return (
       <div className="mx-auto max-w-2xl space-y-3">
         <Skeleton className="h-8 w-2/3" />

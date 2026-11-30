@@ -66,7 +66,7 @@ export default function UpgradePage() {
           rel="noopener noreferrer"
           className="mt-4 flex h-14 items-center justify-center gap-2 rounded-2xl bg-primary px-4 font-display text-lg font-semibold text-primary-foreground"
         >
-          <MessageCircle className="size-5" aria-hidden /> {active ? "Add 6 more months on WhatsApp" : "Subscribe on WhatsApp"}
+          <MessageCircle className="size-5" aria-hidden /> {active ? "Add 6 more months" : "Subscribe"}
         </a>
         <p className="mt-2 text-center text-xs text-muted-foreground">Your name and the phone number or email you signed up with are in the message, so we can find your account.</p>
       </section>

@@ -5,7 +5,9 @@ import { useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { ChoiceChips } from "@/components/practice/choice-chips";
 import { SetupShell } from "@/components/practice/setup-shell";
+import { usePremium } from "@/hooks/use-premium";
 import { useStartSession } from "@/hooks/use-start-session";
+import { FREE_TOPIC_LIMIT } from "@/lib/free-access";
 import { useAppState } from "@/lib/app-state";
 import { TIMED_PRESETS } from "@/lib/exam-format";
 import { timedPractice } from "@/lib/engine/presets";
@@ -14,6 +16,7 @@ import { SUBJECTS } from "@/lib/catalog";
 export default function TimedSetupPage() {
   const { profile } = useAppState();
   const { start, starting } = useStartSession();
+  const premium = usePremium();
   const subjects = profile ? SUBJECTS.filter((s) => profile.subjectIds.includes(s.id)) : SUBJECTS;
 
   const [subjectId, setSubjectId] = useState<string | null>(null);
@@ -30,7 +33,7 @@ export default function TimedSetupPage() {
       starting={starting}
       onStart={() => subjectId && start(timedPractice(subjectId, count, minutes))}
       startLabel={subjectId ? `Start · ${count} questions in ${minutes} min` : "Choose a subject"}
-      footerNote={`About ${secPerQ}s per question. In the real UTME you get about 40s per question.`}
+      footerNote={`About ${secPerQ}s per question. In the real UTME you get about 40s per question.${premium ? "" : ` Free accounts draw from the first ${FREE_TOPIC_LIMIT} topics of each subject.`}`}
     >
       <ChoiceChips
         label="Subject"

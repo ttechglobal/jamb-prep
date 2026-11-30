@@ -41,6 +41,14 @@ export class AccountRequiredError extends Error {
   }
 }
 
+/** The round asked for something that is on Premium: a topic past the free five, or a second mock in a month. */
+export class PremiumRequiredError extends Error {
+  constructor() {
+    super("That is on Premium.");
+    this.name = "PremiumRequiredError";
+  }
+}
+
 export class SessionClosedError extends Error {
   constructor() {
     super("This session has already ended.");

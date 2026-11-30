@@ -2,7 +2,7 @@ import { MINUTE, HOUR, cached, clearUserCache } from "@/lib/cache";
 import { emptyProgress } from "@/lib/game/rules";
 import { currentSession, ensureSession, supabase } from "@/lib/supabase/client";
 import type { PlayerProgress, PracticeSession, Profile, QuestionReveal, SessionResult, SessionReward, Topic } from "@/lib/types";
-import { AccountRequiredError, SessionClosedError, type DataSource } from "./source";
+import { AccountRequiredError, PremiumRequiredError, SessionClosedError, type DataSource } from "./source";
 
 const MESSAGES: Record<string, string> = {
   rate_limited: "You're starting rounds very quickly. Wait a minute and try again.",
@@ -19,6 +19,7 @@ async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> 
   if (!error) return data as T;
   if (error.message === "account_required") throw new AccountRequiredError();
   if (error.message === "session_closed") throw new SessionClosedError();
+  if (error.message === "premium_required") throw new PremiumRequiredError();
   throw new Error(MESSAGES[error.message] ?? "Something went wrong. Check your connection and try again.");
 }
 
@@ -106,7 +107,7 @@ export const supabaseSource: DataSource = {
     const session = await currentSession();
     if (!session) return null;
     const [profile, subjects] = await Promise.all([
-      supabase().from("profiles").select("display_name, onboarded_at").eq("id", session.user.id).maybeSingle(),
+      supabase().from("profiles").select("display_name, onboarded_at, premium_until").eq("id", session.user.id).maybeSingle(),
       supabase().from("student_subjects").select("subject_id, target_score").eq("user_id", session.user.id),
     ]);
     if (profile.error || subjects.error) throw new Error("Couldn't load your profile.");
@@ -115,6 +116,7 @@ export const supabaseSource: DataSource = {
       displayName: profile.data.display_name,
       subjectIds: subjects.data.map((s) => s.subject_id),
       subjectTargets: Object.fromEntries(subjects.data.map((s) => [s.subject_id, s.target_score])),
+      premiumUntil: profile.data.premium_until ?? null,
     } satisfies Profile;
   },
 

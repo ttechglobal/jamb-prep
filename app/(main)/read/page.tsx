@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, ChevronRight, Search } from "lucide-react";
+import { BookOpen, ChevronRight, Lock, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { Skeleton } from "@/components/ui/skeleton";
+import { usePremium } from "@/hooks/use-premium";
 import { finishedCount, lessonCount, useReadData } from "@/hooks/use-read-data";
+import { isFreeTopicIndex } from "@/lib/free-access";
 import { SUBJECTS } from "@/lib/catalog";
 import { prefetchLesson } from "@/lib/read/client";
 import { getLastRead, type LastRead } from "@/lib/read/last";
@@ -20,6 +22,7 @@ import { cn } from "@/lib/utils";
 export default function ReadPage() {
   const { subjects, catalogue, failed, done, mine } = useReadData();
   const [query, setQuery] = useState("");
+  const premium = usePremium();
   const [last, setLast] = useState<LastRead | null>(null);
 
   useEffect(() => {
@@ -115,7 +118,11 @@ export default function ReadPage() {
                           {s.name} · {t.title}
                         </span>
                       </span>
-                      <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+                      {!premium && !isFreeTopicIndex(s.topics.indexOf(t)) ? (
+                        <Lock className="size-4 shrink-0 text-muted-foreground" aria-label="On Premium" />
+                      ) : (
+                        <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+                      )}
                     </Link>
                   </li>
                 ))}

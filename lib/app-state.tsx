@@ -150,7 +150,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
       async saveProfile(next) {
         await data.saveProfile(next);
-        setProfile(next);
+        setProfile({ ...next, premiumUntil: next.premiumUntil ?? profile?.premiumUntil ?? null });
       },
     }),
     [hydrated, account, profile, progress, load],

@@ -1,4 +1,4 @@
-import { Check, Play, RotateCcw, Star, Trophy } from "lucide-react";
+import { Check, Lock, Play, RotateCcw, Star, Trophy } from "lucide-react";
 import type { PathUnit } from "@/lib/path/types";
 import { cn } from "@/lib/utils";
 
@@ -44,17 +44,22 @@ export function PathNode({
   number,
   isNext,
   offset,
+  locked = false,
   onOpen,
 }: {
   unit: PathUnit;
   number: number;
   isNext: boolean;
   offset: number;
+  /** On Premium and this student is on a free account. */
+  locked?: boolean;
   onOpen: () => void;
 }) {
-  const state = stateOf(unit, isNext);
+  const state = locked ? "open" : stateOf(unit, isNext);
   const status =
-    state === "revisit"
+    locked
+      ? "On Premium"
+      : state === "revisit"
       ? "Come back to this"
       : state === "next"
         ? "Next up"
@@ -84,7 +89,9 @@ export function PathNode({
               NODE[state],
             )}
           >
-            {state === "solid" ? (
+            {locked ? (
+              <Lock className="size-7" strokeWidth={2.4} aria-hidden />
+            ) : state === "solid" ? (
               <Star className="size-8 fill-current" aria-hidden />
             ) : state === "revisit" ? (
               <RotateCcw className="size-7" strokeWidth={3} aria-hidden />
@@ -103,7 +110,8 @@ export function PathNode({
             {unit.name}
           </span>
           {state === "revisit" ? <span className="text-xs font-bold text-[#C2410C]">Come back to this</span> : null}
-          {unit.percent !== null && state !== "revisit" ? (
+          {locked ? <span className="text-xs font-medium text-muted-foreground">Premium</span> : null}
+          {unit.percent !== null && state !== "revisit" && !locked ? (
             <span className="text-xs font-medium text-muted-foreground">
               {unit.rounds >= 3 ? `${unit.percent}%` : `${unit.percent}% · round ${unit.rounds} of 3`}
             </span>
@@ -115,7 +123,7 @@ export function PathNode({
 }
 
 /** The mixed check at the end of a section. */
-export function CheckNode({ offset, done, onOpen }: { offset: number; done: boolean; onOpen: () => void }) {
+export function CheckNode({ offset, done, locked = false, onOpen }: { offset: number; done: boolean; locked?: boolean; onOpen: () => void }) {
   return (
     <li className="flex justify-center lg:justify-start">
       <button
@@ -128,14 +136,14 @@ export function CheckNode({ offset, done, onOpen }: { offset: number; done: bool
         <span
           className={cn(
             "grid h-[4.5rem] w-[5.25rem] place-items-center rounded-[1.4rem] border-[3px] border-dashed transition group-active:translate-y-1 group-focus-visible:ring-3 group-focus-visible:ring-ring/60",
-            done ? "border-violet bg-violet text-white" : "border-violet bg-violet-soft text-violet",
+            locked ? "border-[#CBD5CE] bg-muted text-muted-foreground" : done ? "border-violet bg-violet text-white" : "border-violet bg-violet-soft text-violet",
           )}
         >
-          <Trophy className="size-8" aria-hidden />
+          {locked ? <Lock className="size-7" strokeWidth={2.4} aria-hidden /> : <Trophy className="size-8" aria-hidden />}
         </span>
         <span className="flex flex-col items-center lg:items-start lg:text-left">
           <span className="mt-1.5 font-display text-sm font-semibold text-[#4C1D95] lg:mt-0 lg:text-base">Mixed check</span>
-          <span className="text-xs text-muted-foreground">{done ? "Done. Take it again any time" : "10 questions from this section"}</span>
+          <span className="text-xs text-muted-foreground">{locked ? "Premium" : done ? "Done. Take it again any time" : "10 questions from this section"}</span>
         </span>
       </button>
     </li>

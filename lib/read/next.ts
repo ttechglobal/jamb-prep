@@ -1,3 +1,4 @@
+import { isFreeTopicIndex } from "@/lib/free-access";
 import type { ReadCatalogue, ReadLessonSummary, ReadSubject, ReadTopic } from "./types";
 
 /** Where a lesson sits in the catalogue: its subject and topic, and the lesson that follows it in the same topic. */
@@ -12,10 +13,18 @@ export function locateLesson(catalogue: ReadCatalogue, lessonId: string): { subj
 }
 
 /** The first lesson in a subject the student has not read, in catalogue order, or null when they have read them all. */
-export function nextUnread(subject: ReadSubject, done: Set<string>): { topic: ReadTopic; lesson: ReadLessonSummary } | null {
-  for (const topic of subject.topics) {
+export function nextUnread(subject: ReadSubject, done: Set<string>, premium = true): { topic: ReadTopic; lesson: ReadLessonSummary } | null {
+  for (const [i, topic] of subject.topics.entries()) {
+    if (!premium && !isFreeTopicIndex(i)) break;
     const lesson = topic.lessons.find((l) => !done.has(l.id));
     if (lesson) return { topic, lesson };
   }
   return null;
+}
+
+/** Whether a lesson is on Premium: it sits in a subject's sixth topic or later, and this student is on a free account. */
+export function isLessonLocked(catalogue: ReadCatalogue, lessonId: string, premium: boolean): boolean {
+  if (premium) return false;
+  const where = locateLesson(catalogue, lessonId);
+  return where ? !isFreeTopicIndex(where.subject.topics.indexOf(where.topic)) : false;
 }

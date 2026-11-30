@@ -112,6 +112,8 @@ export interface Profile {
   subjectIds: string[];
   /** Target out of 100 for each chosen subject. */
   subjectTargets: Record<string, number>;
+  /** When Premium ends. Null for a free account. */
+  premiumUntil?: string | null;
 }
 
 /** Student progress shown across the UI. Today: local sample data. Later: server rollups. */

@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Check, ChevronDown, Clock, Loader2, Play } from "lucide-react";
+import { UpsellDialog } from "@/components/premium/upsell-dialog";
+import { usePremium } from "@/hooks/use-premium";
+import { FREE_TOPIC_LIMIT } from "@/lib/free-access";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { CheckNode, PathNode } from "@/components/path/path-node";
@@ -221,6 +224,10 @@ function SubjectPath({ subjectId, openId, picker }: { subjectId: string; openId:
   const [failed, setFailed] = useState(false);
   const [order, setOrder] = useState<PathOrder>("asked");
   const [sheet, setSheet] = useState<SheetTarget | null>(null);
+  const [upsell, setUpsell] = useState(false);
+  const premium = usePremium();
+  // A free account gets the first five topics of the syllabus. The rest show a lock and open the Premium sheet.
+  const isLocked = (u: PathUnit) => !premium && u.syllabusRank > FREE_TOPIC_LIMIT;
   const subject = SUBJECTS.find((s) => s.id === subjectId);
 
   useEffect(() => {
@@ -235,7 +242,10 @@ function SubjectPath({ subjectId, openId, picker }: { subjectId: string; openId:
         if (openId) {
           const list = orderUnits(d.units, initial);
           const i = list.findIndex((u) => u.id === openId);
-          if (i >= 0) setSheet(unitTarget(list, i));
+          if (i >= 0) {
+            if (!premium && list[i].syllabusRank > FREE_TOPIC_LIMIT) setUpsell(true);
+            else setSheet(unitTarget(list, i));
+          }
         }
       })
       .catch(() => live && setFailed(true));
@@ -248,7 +258,8 @@ function SubjectPath({ subjectId, openId, picker }: { subjectId: string; openId:
 
   const sections = useMemo(() => (data ? buildSections(data.units, order, data.checkpoints) : []), [data, order]);
   const ordered = useMemo(() => (data ? orderUnits(data.units, order) : []), [data, order]);
-  const next = data ? nextUnit(data.units, order) : null;
+  // "Next up" only points at a topic this student can open.
+  const next = data ? nextUnit(data.units.filter((u) => !isLocked(u)), order) : null;
 
   function chooseOrder(value: PathOrder) {
     if (value === order) return;
@@ -364,8 +375,10 @@ function SubjectPath({ subjectId, openId, picker }: { subjectId: string; openId:
                     number={i + 1}
                     isNext={next?.id === unit.id}
                     offset={WIGGLE[i % WIGGLE.length]}
+                    locked={isLocked(unit)}
                     onOpen={() => {
-                      setSheet(unitTarget(ordered, i));
+                      if (isLocked(unit)) setUpsell(true);
+                      else setSheet(unitTarget(ordered, i));
                     }}
                   />
                 );
@@ -374,8 +387,11 @@ function SubjectPath({ subjectId, openId, picker }: { subjectId: string; openId:
                 <CheckNode
                   offset={0}
                   done={section.check.done}
+                  locked={section.units.some(isLocked)}
                   onOpen={() =>
-                    setSheet({
+                    section.units.some(isLocked)
+                      ? setUpsell(true)
+                      : setSheet({
                       kind: "check",
                       unitIds: section.check!.unitIds,
                       names: section.units.map((u) => u.name),
@@ -402,6 +418,7 @@ function SubjectPath({ subjectId, openId, picker }: { subjectId: string; openId:
       ) : null}
 
       <UnitSheet target={sheet} starting={starting} onStart={begin} onClose={() => setSheet(null)} />
+      <UpsellDialog open={upsell} onClose={() => setUpsell(false)} />
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { AccountRequiredError, data } from "@/lib/data";
+import { AccountRequiredError, PremiumRequiredError, data } from "@/lib/data";
 import type { SessionConfig } from "@/lib/types";
 
 export function useStartSession() {
@@ -23,6 +23,11 @@ export function useStartSession() {
     } catch (err) {
       if (err instanceof AccountRequiredError) {
         router.push("/start");
+        return;
+      }
+      if (err instanceof PremiumRequiredError) {
+        toast("That one is on Premium.");
+        router.push("/upgrade");
         return;
       }
       toast.error(err instanceof Error ? err.message : "Couldn't start practice. Check your connection and try again.");

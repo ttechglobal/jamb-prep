@@ -1,9 +1,12 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { Info, Trophy } from "lucide-react";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { SetupShell } from "@/components/practice/setup-shell";
+import { usePremium, useMocksThisMonth } from "@/hooks/use-premium";
 import { useStartSession } from "@/hooks/use-start-session";
+import { FREE_MOCKS_PER_MONTH, nextMonthName } from "@/lib/free-access";
 import { useAppState } from "@/lib/app-state";
 import { UTME_FORMAT } from "@/lib/exam-format";
 import { mockExam } from "@/lib/engine/presets";
@@ -12,6 +15,11 @@ import { SUBJECTS } from "@/lib/catalog";
 export default function MockSetupPage() {
   const { profile } = useAppState();
   const { start, starting } = useStartSession();
+  const router = useRouter();
+  const premium = usePremium();
+  const used = useMocksThisMonth();
+  // Free accounts get one mock a month. Once it is used, the button leads to Subscribe instead of starting another.
+  const spent = !premium && used !== null && used >= FREE_MOCKS_PER_MONTH;
 
   const config = profile ? mockExam(profile.subjectIds) : null;
   const rows = (config?.subjectIds ?? []).map((id) => ({
@@ -25,11 +33,17 @@ export default function MockSetupPage() {
       title="UTME Mock Exam"
       badge={<span className="grid size-13 shrink-0 place-items-center rounded-2xl bg-violet-soft text-violet"><Trophy className="size-7" strokeWidth={2.4} aria-hidden /></span>}
       description="A full computer-based test using your four subjects, timed like the real exam."
-      canStart={!!config}
+      canStart={!!config && (premium || used !== null)}
       starting={starting}
-      onStart={() => config && start(config)}
-      startLabel="Start mock exam"
-      footerNote="The timer starts as soon as you begin and keeps running if you leave."
+      onStart={() => (spent ? router.push("/upgrade") : config && start(config))}
+      startLabel={spent ? "Subscribe for more mocks" : "Start mock exam"}
+      footerNote={
+        spent
+          ? `You have used your free mock for this month. It comes back on 1 ${nextMonthName()}.`
+          : premium
+            ? "The timer starts as soon as you begin and keeps running if you leave."
+            : `Free accounts get ${FREE_MOCKS_PER_MONTH} mock exam a month. The timer starts as soon as you begin and keeps running if you leave.`
+      }
     >
       <div className="game-card overflow-hidden">
         <table className="w-full text-sm">

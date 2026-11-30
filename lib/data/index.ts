@@ -3,5 +3,5 @@ import type { DataSource } from "./source";
 
 export const data: DataSource = supabaseSource;
 
-export { AccountRequiredError, SessionClosedError } from "./source";
+export { AccountRequiredError, PremiumRequiredError, SessionClosedError } from "./source";
 export type { DataSource } from "./source";
