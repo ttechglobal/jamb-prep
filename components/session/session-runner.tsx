@@ -50,7 +50,6 @@ export function SessionRunner({ initial }: { initial: PracticeSession }) {
   const isMock = config.mode === "mock";
   const freeNav = !instant;
   const current = questions[index];
-  const answerRef = useRef<HTMLDivElement>(null);
   const total = questions.length;
   const answeredIds = useMemo(() => new Set(Object.keys(session.answers)), [session.answers]);
   const unansweredCount = total - answeredIds.size;
@@ -109,12 +108,6 @@ export function SessionRunner({ initial }: { initial: PracticeSession }) {
   useEffect(() => {
     if (instant) warmConnection();
   }, [instant, currentId, drafts]);
-
-  // The answer appears under the question. Bring it into view if it landed below the fold.
-  const revealed = current ? !!session.reveals[current.question.id] : false;
-  useEffect(() => {
-    if (revealed) answerRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
-  }, [revealed, currentId]);
 
   // Retry unsynced answers when the connection comes back.
   useEffect(() => {
@@ -261,6 +254,7 @@ export function SessionRunner({ initial }: { initial: PracticeSession }) {
               <X aria-hidden className="size-5!" />
             </Button>
             <Meter percent={answeredPercent} label="Round progress" className="h-4 flex-1" barClassName="bg-brand-bright" />
+            {timer}
             <RoundXp xp={roundXp} />
           </div>
         </header>
@@ -358,7 +352,7 @@ export function SessionRunner({ initial }: { initial: PracticeSession }) {
             }
           />
           {reveal ? (
-            <div ref={answerRef} className="mt-4 scroll-mt-20 animate-rise">
+            <div className="mt-4 animate-rise">
               <AnswerFeedback reveal={reveal} selected={session.answers[qid] ?? null} combo={combo} />
             </div>
           ) : null}

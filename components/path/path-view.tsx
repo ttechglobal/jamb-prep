@@ -37,15 +37,20 @@ function unitTarget(ordered: PathUnit[], index: number): SheetTarget {
 export function PathView() {
   const { profile } = useAppState();
   const params = useSearchParams();
-  const subjects = profile?.subjectIds ?? [];
+  // English has few topics, so it stays off the path. Its practice is in the other tabs.
+  const all = profile?.subjectIds ?? [];
+  const others = all.filter((id) => id !== "english");
+  const subjects = others.length > 0 ? others : all;
   const [overview, setOverview] = useState<PathOverview | null>(null);
+  const [overviewFailed, setOverviewFailed] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
+  const [today] = useState(() => Math.floor((Date.now() + 3_600_000) / 86_400_000)); // Lagos days
 
   useEffect(() => {
     let live = true;
     getPathOverview()
       .then((o) => live && setOverview(o))
-      .catch(() => {});
+      .catch(() => live && setOverviewFailed(true));
     return () => {
       live = false;
     };
@@ -53,10 +58,25 @@ export function PathView() {
 
   const hasPath = (id: string) => overview?.subjects.some((s) => s.subjectId === id) ?? false;
   const fromUrl = params.get("s");
-  const subjectId =
-    picked ?? (fromUrl && subjects.includes(fromUrl) ? fromUrl : null) ?? subjects.find(hasPath) ?? subjects[0] ?? null;
+  const chosen = picked ?? (fromUrl && subjects.includes(fromUrl) ? fromUrl : null);
 
-  if (!profile || !subjectId) return null;
+  // With no choice made, the subject changes each day: round through the ones that have a path.
+  const ready = overview !== null || overviewFailed;
+  const withPath = subjects.filter(hasPath);
+  const pool = withPath.length > 0 ? withPath : subjects;
+  const subjectId = chosen ?? (ready ? (pool[today % pool.length] ?? null) : null);
+
+  if (!profile || subjects.length === 0) return null;
+
+  if (!subjectId) {
+    return (
+      <div className="mx-auto max-w-xl lg:max-w-3xl" aria-busy="true" aria-label="Loading your path">
+        <Skeleton className="h-10 w-40 rounded-2xl" />
+        <Skeleton className="mt-4 h-16 rounded-3xl" />
+        <Skeleton className="mx-auto mt-4 size-20 rounded-full" />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-xl lg:max-w-3xl">
