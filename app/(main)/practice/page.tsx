@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Practice: the other ways in. Home is the path, so this page is just Quick Five and the three modes, with the
- * student's level and desired score kept here. A phone gets one column; a desktop puts level and goal on the right.
+ * student's level and desired score kept below, so the page opens on something to do.
  */
 export default function PracticePage() {
   const { profile, progress } = useAppState();
@@ -28,9 +28,18 @@ export default function PracticePage() {
     <div>
       <h1 className="mb-4 text-3xl font-semibold leading-tight sm:text-4xl lg:mb-6">Practice</h1>
 
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-6">
-        <aside aria-label="Your progress" className="lg:order-2">
-          <section className="game-card p-4">
+      <div className="flex flex-col gap-4">
+        <QuickFiveBlock />
+
+        {PARTNERS_VISIBLE ? <PartnerCard /> : null}
+
+        <section aria-label="More practice" className="flex flex-col gap-3 lg:grid lg:grid-cols-3">
+          <ModeCard href="/practice/mock" icon={Trophy} tint="bg-violet-soft text-violet" title="Mock Exam" description="Full UTME CBT, 2 hours" />
+          <ModeCard href="/practice/subject" icon={BookOpenCheck} tint="bg-sky-soft text-sky" title="Subject Practice" description="Pick a subject and topic" />
+          <ModeCard href="/practice/timed" icon={Clock} tint="bg-flame-soft text-flame" title="Timed Practice" description="Beat the clock" />
+        </section>
+
+        <section aria-label="Your progress" className="game-card p-4 lg:max-w-md">
             <Link
               href="/levels"
               aria-label="Your level and ranks"
@@ -52,19 +61,6 @@ export default function PracticePage() {
               <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
             </Link>
           </section>
-        </aside>
-
-        <div className="flex flex-col gap-4 lg:order-1">
-          <QuickFiveBlock />
-
-          {PARTNERS_VISIBLE ? <PartnerCard /> : null}
-
-          <section aria-label="More practice" className="flex flex-col gap-3 lg:grid lg:grid-cols-3">
-            <ModeCard href="/practice/mock" icon={Trophy} tint="bg-violet-soft text-violet" title="Mock Exam" description="Full UTME CBT, 2 hours" />
-            <ModeCard href="/practice/subject" icon={BookOpenCheck} tint="bg-sky-soft text-sky" title="Subject Practice" description="Pick a subject and topic" />
-            <ModeCard href="/practice/timed" icon={Clock} tint="bg-flame-soft text-flame" title="Timed Practice" description="Beat the clock" />
-          </section>
-        </div>
       </div>
     </div>
   );

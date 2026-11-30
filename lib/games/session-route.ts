@@ -6,8 +6,11 @@ const SESSION = [/^\/games\/concord\/[^/]+/, /^\/games\/play\/[^/]+\/[^/]+/, /^\
 
 export const isGameSession = (pathname: string) => SESSION.some((re) => re.test(pathname));
 
-/** Reading a note. Like a game, it takes the whole screen: no header, no bottom bar. The Read list keeps them. */
-export const isReadingSession = (pathname: string) => /^\/read\/[^/]+/.test(pathname);
+/**
+ * Reading a lesson. Like a game, it takes the whole screen: no sidebar, no header, no bottom bar. The Read hub and a
+ * subject's topic list (/read/subject/...) keep them.
+ */
+export const isReadingSession = (pathname: string) => /^\/read\/(?!subject(\/|$))[^/]+/.test(pathname);
 
 /** Any page that takes over the screen. */
 export const isFocusedPage = (pathname: string) => isGameSession(pathname) || isReadingSession(pathname);

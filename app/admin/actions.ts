@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import * as webpush from "web-push";
+import { HOME_HREF } from "@/lib/path/flag";
 import { adminDb, endAdminSession, isAdmin, startAdminSession, usingEnvPassword, verifyEnvPassword } from "@/lib/admin/auth";
 import { readEnvPassword } from "@/lib/admin/env-password";
 import type { AmbassadorPanel, PanelResult, UserPanel } from "@/lib/admin/types";
@@ -138,7 +139,7 @@ export async function sendNow(_: FormState, form: FormData): Promise<FormState> 
         title: title.replaceAll("{name}", r.first_name),
         body: body.replaceAll("{name}", r.first_name),
         tag: "manual",
-        url: "/practice",
+        url: HOME_HREF,
       });
       try {
         await webpush.sendNotification({ endpoint: r.endpoint, keys: { p256dh: r.p256dh, auth: r.auth } }, payload, { TTL: 6 * 3600 });

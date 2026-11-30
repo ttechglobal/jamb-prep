@@ -2,16 +2,19 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, ChevronLeft, ChevronRight, Loader2, X, Zap } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Loader2, X, Zap } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { LessonBlocks } from "@/components/read/lesson-blocks";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useReadData } from "@/hooks/use-read-data";
 import { useStartSession } from "@/hooks/use-start-session";
+import { invalidate } from "@/lib/cache";
+import { locateLesson } from "@/lib/read/next";
 import { data } from "@/lib/data";
 import { subjectPractice } from "@/lib/engine/presets";
 import { useAppState } from "@/lib/app-state";
-import { awardRead, getReadLesson } from "@/lib/read/client";
+import { awardRead, getReadLesson, prefetchLesson } from "@/lib/read/client";
 import { READ_XP } from "@/lib/read/xp";
 import { cn } from "@/lib/utils";
 import { matchTopic } from "@/lib/read/match";
@@ -57,7 +60,7 @@ export default function ReaderPage() {
   }
 
   if (lesson.format === "embed") {
-    return <EmbedReader lesson={lesson} topicId={topic?.id ?? null} />;
+    return <EmbedReader key={lesson.id} lesson={lesson} topicId={topic?.id ?? null} />;
   }
 
   const sections = lesson.sections;
@@ -140,6 +143,10 @@ function EmbedReader({ lesson, topicId }: { lesson: ReadLesson; topicId: string 
   const [award, setAward] = useState<{ awarded: number } | null>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const finished = useRef(false);
+  const { catalogue, done: readIds } = useReadData();
+  const where = useMemo(() => (catalogue ? locateLesson(catalogue, lesson.id) : null), [catalogue, lesson.id]);
+  // The lesson just finished counts as read straight away, before the saved list catches up.
+  const isRead = (id: string) => readIds.has(id) || (done && id === lesson.id);
 
   // The lesson reports where the student is and when they reach the end.
   useEffect(() => {
@@ -157,6 +164,7 @@ function EmbedReader({ lesson, topicId }: { lesson: ReadLesson; topicId: string 
         setDone(true);
         if (!isGuest) {
           awardRead(lesson.id).then((r) => {
+            invalidate("user:read-done");
             if (!r) return;
             setAward(r);
             if (r.awarded > 0) setProgress({ ...progress, xp: progress.xp + r.awarded });
@@ -175,7 +183,7 @@ function EmbedReader({ lesson, topicId }: { lesson: ReadLesson; topicId: string 
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-background">
-      <header className="mx-auto flex w-full max-w-3xl items-center gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
+      <header className="mx-auto flex w-full max-w-5xl items-center gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
         <button
           type="button"
           onClick={leave}
@@ -208,27 +216,85 @@ function EmbedReader({ lesson, topicId }: { lesson: ReadLesson; topicId: string 
         </span>
       </header>
 
-      <iframe
-        ref={frame}
-        title={lesson.title}
-        src={`/api/read/embed/${lesson.id}`}
-        // No sandbox attribute: the page itself arrives with a CSP sandbox header (scripts only, no access to this app).
-        className="mx-auto min-h-0 w-full max-w-3xl flex-1 border-0 bg-background"
-      />
+      <div className="mx-auto w-full max-w-5xl px-4 pb-1">
+        {lesson.topicTitle ? <p className="truncate font-display text-xs font-semibold tracking-wide text-sky">{lesson.topicTitle.toUpperCase()}</p> : null}
+        <h1 className="truncate font-display text-xl leading-tight font-semibold lg:text-2xl">{lesson.title}</h1>
+      </div>
+
+      <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 gap-5 lg:px-3">
+        <iframe
+          ref={frame}
+          title={lesson.title}
+          src={`/api/read/embed/${lesson.id}`}
+          // No sandbox attribute: the page itself arrives with a CSP sandbox header (scripts only, no access to this app).
+          className="min-h-0 min-w-0 flex-1 border-0 bg-background"
+        />
+
+        {/* On a desktop, the topic's lessons sit beside the lesson so the student can see where they are. */}
+        {where ? (
+          <nav aria-label="In this topic" className="hidden w-64 shrink-0 self-start lg:block">
+            <div className="game-card p-3">
+              <h2 className="px-1 font-display text-[0.95rem] font-semibold">In this topic</h2>
+              <ol className="mt-1">
+                {where.topic.lessons.map((l) => {
+                  const current = l.id === lesson.id;
+                  const read = isRead(l.id);
+                  return (
+                    <li key={l.id}>
+                      <Link
+                        href={`/read/${l.id}`}
+                        replace
+                        aria-current={current ? "page" : undefined}
+                        className={cn("flex items-center gap-2.5 rounded-lg px-1.5 py-2 text-sm transition-colors hover:bg-muted", current && "bg-gold-soft")}
+                      >
+                        <span
+                          aria-hidden
+                          className={cn("size-3.5 shrink-0 rounded-full border-[3px]", read ? "border-primary bg-primary" : current ? "border-gold bg-gold" : "border-border bg-card")}
+                        />
+                        <span className={cn("min-w-0 flex-1 leading-tight", current ? "font-bold" : "font-semibold text-muted-foreground")}>{l.title}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          </nav>
+        ) : null}
+      </div>
 
       {done ? (
         <div className="mx-auto w-full max-w-3xl px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div className="game-card p-4 text-center">
-            <p className="font-display text-xl font-semibold">Lesson complete</p>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              {isGuest
-                ? "Create an account to earn XP for reading."
-                : award === null
-                  ? "Adding your XP…"
-                  : award.awarded > 0
-                    ? `+${award.awarded} XP added to your total.`
-                    : "You have already earned XP for this one."}
-            </p>
+            <p className="font-display text-2xl font-semibold">Lesson complete</p>
+            {!isGuest && award !== null && award.awarded > 0 ? (
+              <p className="mx-auto mt-2 inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-4 py-1.5 font-display text-xl font-semibold text-gold-ink">
+                <Zap className="size-5 fill-gold text-gold-edge" aria-hidden />+{award.awarded} XP
+              </p>
+            ) : (
+              <p className="mt-0.5 text-sm text-muted-foreground">
+                {isGuest ? "Create an account to earn XP for reading." : award === null ? "Adding your XP…" : "You have already earned XP for this one."}
+              </p>
+            )}
+
+            {where?.next ? (
+              <Link
+                href={`/read/${where.next.id}`}
+                replace
+                onPointerEnter={() => prefetchLesson(where.next!.id, where.next!.format)}
+                className="mt-3 flex items-center gap-3 rounded-2xl bg-secondary px-3.5 py-2.5 text-left transition active:translate-y-0.5"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs font-bold tracking-wide text-primary">NEXT LESSON</span>
+                  <span className="block truncate font-display text-base font-semibold">{where.next.title}</span>
+                </span>
+                <ChevronRight className="size-5 shrink-0 text-primary" aria-hidden />
+              </Link>
+            ) : where ? (
+              <p className="mt-3 inline-flex items-center gap-1.5 rounded-2xl bg-secondary px-3.5 py-2.5 text-sm font-semibold text-secondary-foreground">
+                <Check className="size-4" strokeWidth={3} aria-hidden /> Topic finished
+              </p>
+            ) : null}
+
             <div className="mt-3 flex flex-col gap-2 sm:flex-row-reverse">
               {lesson.subjectId ? (
                 <Button size="xl" variant="gold" className="flex-1" disabled={starting} onClick={practise}>
@@ -236,8 +302,8 @@ function EmbedReader({ lesson, topicId }: { lesson: ReadLesson; topicId: string 
                   {topicId ? "Practise this topic" : "Practise this subject"}
                 </Button>
               ) : null}
-              <Button size="xl" variant="outline" className="flex-1" onClick={leave}>
-                Back
+              <Button size="xl" variant="outline" className="flex-1" onClick={() => (where ? router.push(`/read/subject/${where.subject.slug}`) : leave())}>
+                Back to topics
               </Button>
             </div>
           </div>

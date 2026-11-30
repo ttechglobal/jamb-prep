@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { HOME_HREF } from "@/lib/path/flag";
 import { adminDb } from "@/lib/admin/auth";
 import { sendPush } from "@/lib/push/send";
 
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
     pushes += await sendPush([r.uid], {
       title: `Time to study, ${r.first_name}`,
       body: promiseText(r.promise_kind, r.promise_amount),
-      url: "/practice",
+      url: HOME_HREF,
       tag: "study-time",
     });
   }

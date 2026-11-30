@@ -25,6 +25,7 @@ import { MODE_LABEL } from "@/lib/engine/presets";
 import { XP } from "@/lib/game/rules";
 import { SUBJECTS } from "@/lib/catalog";
 import { warmConnection } from "@/lib/supabase/client";
+import { HOME_HREF } from "@/lib/path/flag";
 import type { OptionKey, PracticeSession } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -510,7 +511,7 @@ export function SessionRunner({ initial }: { initial: PracticeSession }) {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel size="lg">Stay</AlertDialogCancel>
-            <Button size="lg" variant="destructive" onClick={() => router.push("/practice")}>
+            <Button size="lg" variant="destructive" onClick={() => router.push(HOME_HREF)}>
               Leave
             </Button>
           </AlertDialogFooter>

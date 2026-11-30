@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { HOME_HREF } from "@/lib/path/flag";
 import { sendPush } from "@/lib/push/send";
 
 /**
@@ -18,9 +19,9 @@ type Outcome = { to: string | string[] | null; from: string | null; status?: str
 
 const PUSH = {
   request: (from: string) => ({ title: `${from} wants to study with you`, body: "Open JAMBprep to accept.", url: "/partners", tag: "partner-request" }),
-  joined: (from: string) => ({ title: `${from} is now your study partner`, body: "Keep each other going.", url: "/practice", tag: "partner-joined" }),
-  nudge: (from: string) => ({ title: `${from} nudged you`, body: "Time to practise. Five questions is enough.", url: "/practice", tag: "partner-nudge" }),
-  practised: (from: string) => ({ title: `${from} has practised today`, body: "Your turn.", url: "/practice", tag: "partner-practised" }),
+  joined: (from: string) => ({ title: `${from} is now your study partner`, body: "Keep each other going.", url: HOME_HREF, tag: "partner-joined" }),
+  nudge: (from: string) => ({ title: `${from} nudged you`, body: "Time to practise. Five questions is enough.", url: HOME_HREF, tag: "partner-nudge" }),
+  practised: (from: string) => ({ title: `${from} has practised today`, body: "Your turn.", url: HOME_HREF, tag: "partner-practised" }),
 };
 
 export async function POST(request: Request) {

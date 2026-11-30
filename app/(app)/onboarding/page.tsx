@@ -13,7 +13,7 @@ import { SubjectTargets } from "@/components/profile/subject-targets";
 import { StartChoice } from "@/components/path/start-choice";
 import { track } from "@/lib/analytics";
 import { setPathPrefs } from "@/lib/path/client";
-import { PATH_ENABLED } from "@/lib/path/flag";
+import { HOME_HREF, PATH_ENABLED } from "@/lib/path/flag";
 import type { PathMode } from "@/lib/path/types";
 import { useAppState } from "@/lib/app-state";
 import { UTME_FORMAT } from "@/lib/exam-format";
@@ -62,7 +62,7 @@ export default function OnboardingPage() {
         // A failed save only means the Home card asks again later, so it never blocks setup.
         await setPathPrefs(startMode, null).catch(() => {});
       }
-      router.push(PATH_ENABLED && startMode === "path" ? "/path" : "/practice");
+      router.push(HOME_HREF);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't save. Try again.");
     }
