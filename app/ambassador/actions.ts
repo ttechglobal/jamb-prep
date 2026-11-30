@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { adminDb } from "@/lib/admin/auth";
+import { MIN_PAYOUT_NAIRA } from "@/lib/premium";
 import { currentAmbassador, endAmbassadorSession, startAmbassadorSession } from "@/lib/ambassador/auth";
 
 export interface AmbassadorFormState {
@@ -48,7 +49,7 @@ export async function requestPayout(): Promise<AmbassadorFormState> {
   const { error } = await adminDb().rpc("ambassador_request_payout", { p_id: me.id });
   if (error) {
     const why = error.message;
-    return { error: why === "already_requested" ? "You already have a request waiting." : why === "nothing_to_request" ? "There is nothing to request yet." : "Couldn't send the request. Try again." };
+    return { error: why === "already_requested" ? "You already have a request waiting." : why === "below_minimum" ? `You can request once your balance reaches ₦${MIN_PAYOUT_NAIRA.toLocaleString("en-NG")}.` : "Couldn't send the request. Try again." };
   }
   revalidatePath("/ambassador");
   return {};

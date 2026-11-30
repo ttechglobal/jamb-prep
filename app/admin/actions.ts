@@ -174,7 +174,7 @@ export async function loadUserPanel(id: string): Promise<PanelResult<UserPanel>>
 
 /**
  * Marks a student as Premium for a year after they paid over WhatsApp. It records the payment (which counts
- * toward their ambassador's 20%) and moves their end date a year on; paying again before it ends adds a year.
+ * toward their ambassador's 20%) and moves their end date six months on; paying again before it ends adds six more.
  */
 export async function grantPremium(id: string, naira: number): Promise<PanelResult<UserPanel>> {
   if (!(await isAdmin())) return SIGN_IN;

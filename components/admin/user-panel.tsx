@@ -94,7 +94,7 @@ export function UserPanelBody({ id, onPremiumChange }: { id: string; onPremiumCh
             className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-60"
           >
             {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-            {active ? "Add another year" : "Mark as paid, 1 year"}
+            {active ? "Add 6 more months" : "Mark as paid, 6 months"}
           </button>
         </div>
         {error ? (

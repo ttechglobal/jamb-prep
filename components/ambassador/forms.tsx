@@ -7,6 +7,7 @@ import { ambassadorLogin, ambassadorSignup, requestPayout, type AmbassadorFormSt
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MIN_PAYOUT_NAIRA } from "@/lib/premium";
 import { cn } from "@/lib/utils";
 
 const none: AmbassadorFormState = {};
@@ -167,7 +168,7 @@ export function PayoutCard({
         <p className="rounded-xl bg-gold-soft px-3 py-2.5 text-sm font-medium text-gold-ink">You asked for {requested}. We will pay it and it will show here as collected.</p>
       ) : (
         <form action={action}>
-          <Button type="submit" size="xl" className="w-full" disabled={pending || availableKobo <= 0}>
+          <Button type="submit" size="xl" className="w-full" disabled={pending || availableKobo < MIN_PAYOUT_NAIRA * 100}>
             {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}
             Request payout
           </Button>
@@ -176,7 +177,9 @@ export function PayoutCard({
               {state.error}
             </p>
           ) : null}
-          {availableKobo <= 0 ? <p className="mt-2 text-xs text-muted-foreground">Your balance grows when students you brought in subscribe.</p> : null}
+          {availableKobo < MIN_PAYOUT_NAIRA * 100 ? (
+            <p className="mt-2 text-xs text-muted-foreground">You can request a payout once your balance reaches ₦{MIN_PAYOUT_NAIRA.toLocaleString("en-NG")}. It grows when students you brought in subscribe.</p>
+          ) : null}
         </form>
       )}
       {history.length ? (
