@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import * as webpush from "web-push";
 import { adminDb, endAdminSession, isAdmin, startAdminSession, usingEnvPassword, verifyEnvPassword } from "@/lib/admin/auth";
 import { readEnvPassword } from "@/lib/admin/env-password";
+import { PREMIUM_PRICE_NAIRA } from "@/lib/premium";
 
 export interface FormState {
   error?: string;
@@ -155,12 +156,24 @@ export async function sendNow(_: FormState, form: FormData): Promise<FormState> 
   return { ok: `Sent to ${sent} of ${targets.length} devices.${gone.length ? ` ${gone.length} had removed the app and were cleared.` : ""}${failed ? ` ${failed} failed.` : ""}` };
 }
 
-/** Records that a student paid, by hand, until payments are taken in the app. Counts toward their ambassador's 20%. */
-export async function recordPayment(form: FormData) {
+/**
+ * Marks a student as Premium for a year after they paid over WhatsApp. It records the payment (which counts
+ * toward their ambassador's 20%) and moves their end date a year on; paying again before it ends adds a year.
+ */
+export async function grantPremium(form: FormData) {
   if (!(await isAdmin())) return;
   const userId = String(form.get("user") ?? "");
-  const naira = Number(form.get("naira"));
+  const naira = form.get("naira") ? Number(form.get("naira")) : PREMIUM_PRICE_NAIRA;
   if (!/^[0-9a-f-]{36}$/.test(userId) || !Number.isFinite(naira) || naira <= 0 || naira > 1_000_000) return;
-  await adminDb().from("payments").insert({ user_id: userId, amount_kobo: Math.round(naira * 100), note: "Recorded by admin" });
-  revalidatePath("/admin/ambassadors");
+  await adminDb().rpc("admin_grant_premium", { p_user: userId, p_amount_kobo: Math.round(naira * 100) });
+  revalidatePath("/admin", "layout");
+}
+
+/** Ends Premium for a mistaken upgrade. The payment stays on record. */
+export async function revokePremium(form: FormData) {
+  if (!(await isAdmin())) return;
+  const userId = String(form.get("user") ?? "");
+  if (!/^[0-9a-f-]{36}$/.test(userId)) return;
+  await adminDb().rpc("admin_revoke_premium", { p_user: userId });
+  revalidatePath("/admin", "layout");
 }

@@ -1,7 +1,8 @@
-import { recordPayment } from "@/app/admin/actions";
+import { grantPremium } from "@/app/admin/actions";
 import { AdminPage } from "@/components/admin/gate";
 import { formatDate, Stat } from "@/components/admin/period-nav";
 import { adminDb } from "@/lib/admin/auth";
+import { naira } from "@/lib/admin/premium";
 import { accountLabel } from "@/lib/auth/phone";
 
 interface Person {
@@ -23,7 +24,6 @@ interface AmbassadorRow {
   people: Person[];
 }
 
-const naira = (kobo: number) => `₦${(kobo / 100).toLocaleString("en-NG", { maximumFractionDigits: 2 })}`;
 
 export default function AdminAmbassadorsPage() {
   return (
@@ -74,10 +74,9 @@ async function Data() {
                         <span className="text-muted-foreground">{formatDate(p.joined)}</span>
                         <span className="ml-auto flex items-center gap-2">
                           {p.paid_kobo > 0 ? <b className="text-success">Paid {naira(p.paid_kobo)}</b> : <span className="text-muted-foreground">Not paid</span>}
-                          <form action={recordPayment} className="flex items-center gap-1.5">
+                          <form action={grantPremium}>
                             <input type="hidden" name="user" value={p.id} />
-                            <input name="naira" type="number" min={1} step="any" defaultValue={1000} aria-label="Amount in naira" className="h-9 w-24 rounded-lg border-2 px-2 text-sm" />
-                            <button type="submit" className="h-9 rounded-lg border-2 px-3 text-sm font-semibold hover:bg-muted">Record payment</button>
+                            <button type="submit" className="h-9 rounded-lg border-2 px-3 text-sm font-semibold hover:bg-muted">Mark Premium (₦1,200)</button>
                           </form>
                         </span>
                       </li>

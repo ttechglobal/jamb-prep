@@ -10,7 +10,6 @@ import { UnitSheet, type SheetTarget } from "@/components/path/unit-sheet";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useStartSession } from "@/hooks/use-start-session";
-import { track } from "@/lib/analytics";
 import { useAppState } from "@/lib/app-state";
 import { SUBJECTS } from "@/lib/catalog";
 import { quickFive } from "@/lib/engine/presets";
@@ -170,7 +169,6 @@ function SubjectPath({ subjectId, openId, sideSwitcher }: { subjectId: string; o
         const initial = d.prefs.order ?? "asked";
         setData(d);
         setOrder(initial);
-        void track("path_view", { subject: subjectId, units: d.units.length });
         // Home's Continue button opens that unit's sheet straight away.
         if (openId) {
           const list = orderUnits(d.units, initial);
@@ -216,7 +214,6 @@ function SubjectPath({ subjectId, openId, sideSwitcher }: { subjectId: string; o
     if (sheet.kind === "unit") {
       start({ mode: "subject", subjectIds: [subjectId], unitId: sheet.unit.id, count, feedback: "instant" });
     } else {
-      void track("path_check_started", { subject: subjectId });
       start({ mode: "subject", subjectIds: [subjectId], unitIds: sheet.unitIds, checkpoint: true, count: 10, feedback: "instant" });
     }
   }
@@ -326,7 +323,6 @@ function SubjectPath({ subjectId, openId, sideSwitcher }: { subjectId: string; o
               className="mt-3 w-full"
               disabled={starting}
               onClick={() => {
-                void track("path_unit_open", { subject: subjectId, unit: next.slug });
                 setSheet(unitTarget(ordered, nextIndex));
               }}
             >
@@ -366,7 +362,6 @@ function SubjectPath({ subjectId, openId, sideSwitcher }: { subjectId: string; o
                     hasNotes={(reading.get(unit.id)?.length ?? 0) > 0}
                     offset={WIGGLE[i % WIGGLE.length]}
                     onOpen={() => {
-                      void track("path_unit_open", { subject: subjectId, unit: unit.slug });
                       setSheet(unitTarget(ordered, i));
                     }}
                   />

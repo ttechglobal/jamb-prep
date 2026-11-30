@@ -59,7 +59,6 @@ export default function OnboardingPage() {
       await saveProfile({ displayName: name.trim(), subjectIds: subjects, subjectTargets: targetsFor(subjects, targets) });
       void track("onboarding_done");
       if (PATH_ENABLED) {
-        void track("path_choice", { mode: startMode });
         // A failed save only means the Home card asks again later, so it never blocks setup.
         await setPathPrefs(startMode, null).catch(() => {});
       }

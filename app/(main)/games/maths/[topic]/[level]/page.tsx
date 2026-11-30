@@ -3,7 +3,6 @@
 import { notFound, useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MathsPlayer } from "@/components/games/maths-player";
-import { track } from "@/lib/analytics";
 import { MATHS_LEVELS, levelById, topicById } from "@/lib/games/maths/engine";
 import { isUnlocked, useQuizProgress } from "@/lib/games/quiz/progress";
 
@@ -26,10 +25,6 @@ function Run({ topicId, topicName, levelId }: { topicId: string; topicName: stri
   const back = `/games/maths/${topicId}`;
 
   useEffect(() => {
-    if (playing) void track("game_started", { game: gameId, level: levelId, attempt });
-  }, [playing, gameId, levelId, attempt]);
-
-  useEffect(() => {
     if (ready && !open) router.replace(back);
   }, [ready, open, router, back]);
 
@@ -44,7 +39,6 @@ function Run({ topicId, topicName, levelId }: { topicId: string; topicName: stri
       back={back}
       onFinish={(stars, correct) => {
         record(levelId, stars, correct);
-        void track("game_completed", { game: gameId, level: levelId, stars, correct });
       }}
       onAgain={() => setAttempt((a) => a + 1)}
     />

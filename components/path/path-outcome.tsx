@@ -2,10 +2,8 @@
 
 import Link from "next/link";
 import { Trophy } from "lucide-react";
-import { useEffect } from "react";
 import { StarPips } from "@/components/path/path-node";
 import { buttonVariants } from "@/components/ui/button";
-import { track } from "@/lib/analytics";
 import { PATH_ENABLED } from "@/lib/path/flag";
 import type { PathReward } from "@/lib/path/types";
 
@@ -24,10 +22,6 @@ function note(stars: number, rounds: number, percent: number) {
 /** What a finished round did to the path: the topic's stars, or a mixed check. Renders nothing off the path. */
 export function PathOutcome({ path, subjectId }: { path: PathReward | undefined; subjectId: string }) {
   const gained = path?.units.filter((u) => u.starsAfter > u.starsBefore).length ?? 0;
-  useEffect(() => {
-    if (gained > 0) void track("path_star_earned", { subject: subjectId, count: gained });
-  }, [gained, subjectId]);
-
   if (!PATH_ENABLED || !path) return null;
 
   if (path.checkpoint) {

@@ -4,7 +4,6 @@ import { Check, Flame, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { track } from "@/lib/analytics";
 import { commitmentLabel, partnerAction, type Partner } from "@/lib/partners/client";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +27,6 @@ export function PartnerRow({ partner, onChanged, trailing }: { partner: Partner;
     try {
       await partnerAction({ action: "nudge", id: partner.id });
       setNudged(true);
-      void track("partner_nudge_sent");
       toast.success(`Nudged ${partner.name}`);
       onChanged();
     } catch (err) {

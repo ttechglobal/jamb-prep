@@ -2,7 +2,6 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { track } from "@/lib/analytics";
 import { useAppState } from "@/lib/app-state";
 import { currentSubscription, disableReminders, enableReminders, pushSupported, relinkReminders } from "@/lib/pwa/push";
 
@@ -85,7 +84,6 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     const { outcome } = await event.userChoice;
     if (outcome === "accepted") {
       setInstalled(true);
-      void track("install_accepted");
     }
     setEvent(null);
   }, [event]);
@@ -102,7 +100,6 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
         setReminders(result === "on" ? "on" : "blocked");
         if (result === "on") {
           toast.success("Reminders are on");
-          void track("reminders_enabled");
         }
       }
     } catch (err) {

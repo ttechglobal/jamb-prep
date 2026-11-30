@@ -89,7 +89,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
       } else {
         const result = await register(email, password, referralCode);
         clearReferral();
-        void track("register_submitted", { confirmEmail: result === "confirm_email" });
+        void track("register_submitted");
         if (result === "confirm_email") setConfirmEmail(typed);
         else router.push("/onboarding");
       }

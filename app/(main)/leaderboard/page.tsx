@@ -4,7 +4,6 @@ import { Loader2, RefreshCw, Trophy, Zap } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
-import { trackOnce } from "@/lib/analytics";
 import { MINUTE, cached } from "@/lib/cache";
 import { useAppState } from "@/lib/app-state";
 import { levelFor } from "@/lib/game/rules";
@@ -67,10 +66,6 @@ export default function LeaderboardPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
-
-  useEffect(() => {
-    trackOnce("leaderboard_view");
   }, []);
 
   useEffect(() => {

@@ -14,7 +14,7 @@ export function StartPractisingButton() {
   return (
     <Link
       href={account ? "/practice" : "/start"}
-      onClick={() => void track("start_click", { signedIn: Boolean(account) })}
+      onClick={() => void track("start_click")}
       className={cn(buttonVariants({ size: "xl", variant: "gold" }), "w-full sm:w-auto")}>
       Start Practising
       <ArrowRight aria-hidden />

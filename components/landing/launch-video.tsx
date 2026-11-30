@@ -2,7 +2,6 @@
 
 import { Play } from "lucide-react";
 import { useState } from "react";
-import { track } from "@/lib/analytics";
 
 /**
  * The launch film. It is a tall phone-shaped video, so it shows as a poster with a play button and
@@ -30,7 +29,6 @@ export function LaunchVideo({ className }: { className?: string }) {
           <button
             type="button"
             onClick={() => {
-              void track("landing_card_click", { mode: "video" });
               setPlaying(true);
             }}
             aria-label="Play the 30 second video"

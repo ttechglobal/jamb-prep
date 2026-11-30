@@ -6,7 +6,6 @@ import { SubjectIcon } from "@/components/game/game-ui";
 import { Button } from "@/components/ui/button";
 import { useStartSession } from "@/hooks/use-start-session";
 import { MINUTE, cached } from "@/lib/cache";
-import { track } from "@/lib/analytics";
 import { useAppState } from "@/lib/app-state";
 import { SUBJECTS } from "@/lib/catalog";
 import { subjectPractice } from "@/lib/engine/presets";
@@ -43,7 +42,6 @@ export function WorkOnThis() {
       .then((data) => {
         if (!live || data.length === 0) return;
         setTrends(data);
-        void track("needs_work_shown", { count: data.length });
       })
       .catch(() => {});
     return () => {
@@ -82,7 +80,6 @@ export function WorkOnThis() {
                 aria-label={`Practise ${t.topicName}`}
                 onClick={() => {
                   setChosen(t.topicId);
-                  void track("needs_work_tapped", { status: t.status, frequent: t.frequent });
                   start(subjectPractice(t.subjectId, t.topicId, PRACTICE_COUNT));
                 }}
               >

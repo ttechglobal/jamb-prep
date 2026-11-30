@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
-import { track } from "@/lib/analytics";
 import { useAppState } from "@/lib/app-state";
 import { INVITE_KEY, PartnerError, cleanInviteCode, inviterName, partnerAction, savedInvite } from "@/lib/partners/client";
 import { currentSession, supabase } from "@/lib/supabase/client";
@@ -42,7 +41,6 @@ export function InviteRedeemer() {
       try {
         const name = await inviterName(code);
         await partnerAction({ action: "accept_invite", code });
-        void track("partner_accepted");
         toast.success(name ? `${name} invited you to study. You're now study partners.` : "You're now study partners.", {
           action: { label: "See", onClick: () => router.push("/partners") },
         });

@@ -7,7 +7,6 @@ import { Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/logo";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { track } from "@/lib/analytics";
 import { useAppState } from "@/lib/app-state";
 import { INVITE_KEY, cleanInviteCode, inviterName, partnerAction } from "@/lib/partners/client";
 import { cn } from "@/lib/utils";
@@ -46,7 +45,6 @@ function Join() {
       try {
         localStorage.removeItem(INVITE_KEY);
       } catch {}
-      void track("partner_accepted");
       toast.success(`You and ${name} are now study partners`);
       router.push("/partners");
     } catch (err) {

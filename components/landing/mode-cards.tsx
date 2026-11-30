@@ -58,7 +58,6 @@ export function LandingModeCards() {
             <button
               type="button"
               onClick={() => {
-                void track("landing_card_click", { mode: label });
                 setOpenLabel(label);
               }}
               className="game-card game-tap w-full p-4 text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -87,7 +86,7 @@ export function LandingModeCards() {
                 type="button"
                 autoFocus
                 onClick={() => {
-                  void track("landing_start_click", { mode: active.label, signedIn: Boolean(account) });
+                  void track("start_click");
                   router.push(account ? "/practice" : "/start");
                 }}
                 className={buttonVariants({ size: "xl", className: "w-full" })}

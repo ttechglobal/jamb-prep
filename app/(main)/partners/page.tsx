@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import { PartnerRow } from "@/components/partners/partner-row";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { track } from "@/lib/analytics";
 import {
   COMMITMENT_PRESETS,
   getPartners,
@@ -52,7 +51,6 @@ export default function PartnersPage() {
     setSending(true);
     try {
       const { status } = await partnerAction({ action: "request", code: entered.trim() });
-      void track(status === "active" ? "partner_accepted" : "partner_request_sent");
       toast.success(status === "active" ? "You're now study partners" : "Request sent");
       setEntered("");
       await load();
@@ -66,7 +64,6 @@ export default function PartnersPage() {
   async function respond(id: string, accept: boolean) {
     try {
       await partnerAction({ action: "respond", id, accept });
-      if (accept) void track("partner_accepted");
       await load();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't do that.");
@@ -76,7 +73,6 @@ export default function PartnersPage() {
   async function chooseCommitment(value: Commitment) {
     try {
       await setCommitment(value);
-      void track("partner_commitment_set", { kind: value.kind, amount: value.amount });
       await load();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't save that.");
@@ -133,7 +129,6 @@ export default function PartnersPage() {
                     href={whatsappInvite(code)}
                     target="_blank"
                     rel="noreferrer"
-                    onClick={() => void track("partner_invite_shared", { via: "whatsapp" })}
                     className={cn(buttonVariants({ size: "xl" }), "w-full sm:flex-1")}
                   >
                     <MessageCircle aria-hidden /> Invite on WhatsApp
@@ -145,7 +140,6 @@ export default function PartnersPage() {
                     onClick={async () => {
                       try {
                         await navigator.clipboard.writeText(inviteLink(code));
-                        void track("partner_invite_shared", { via: "copy" });
                         toast.success("Link copied");
                       } catch {
                         toast.error("Couldn't copy. Share the code instead.");

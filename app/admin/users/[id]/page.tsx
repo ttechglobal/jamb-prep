@@ -3,7 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminPage } from "@/components/admin/gate";
 import { ago, formatDate, PeriodNav, periodFrom, Stat, Th } from "@/components/admin/period-nav";
+import { grantPremium, revokePremium } from "@/app/admin/actions";
 import { adminDb } from "@/lib/admin/auth";
+import { naira } from "@/lib/admin/premium";
+import { accountLabel } from "@/lib/auth/phone";
+import { isPremium, PREMIUM_PRICE_NAIRA } from "@/lib/premium";
 import { SUBJECTS } from "@/lib/catalog";
 import { MODE_LABEL } from "@/lib/engine/presets";
 
@@ -50,6 +54,12 @@ async function UserData({ params, searchParams }: Props) {
   if (error?.message?.includes("not_found")) notFound();
   if (error || !data) return <p role="alert">Couldn&apos;t load this student. Refresh to try again.</p>;
   const { user: u, daily, recent } = data as Detail;
+  const [{ data: prof }, { data: pays }] = await Promise.all([
+    adminDb().from("profiles").select("premium_until").eq("id", id).maybeSingle(),
+    adminDb().from("payments").select("amount_kobo, paid_at").eq("user_id", id).order("paid_at", { ascending: false }),
+  ]);
+  const until = (prof as { premium_until: string | null } | null)?.premium_until ?? null;
+  const payments = (pays ?? []) as { amount_kobo: number; paid_at: string }[];
   const rounds = daily.reduce((n, d) => n + d.rounds, 0);
   const perSubject = Object.entries(u.subjects)
     .map(([subject, v]) => ({ subject, ...v, accuracy: v.answered ? Math.round((v.correct / v.answered) * 100) : 0 }))
@@ -64,7 +74,7 @@ async function UserData({ params, searchParams }: Props) {
         <div>
           <h1 className="text-3xl font-semibold">{u.name ?? "No name"}</h1>
           <p className="text-muted-foreground">
-            {u.email ?? "No email"} · joined {formatDate(u.joined)} · last signed in {ago(u.last_sign_in)}
+            {u.email ? accountLabel(u.email) : "No contact"} · joined {formatDate(u.joined)} · last signed in {ago(u.last_sign_in)}
           </p>
         </div>
         <PeriodNav href={`/admin/users/${u.id}`} days={days} />
@@ -103,22 +113,41 @@ async function UserData({ params, searchParams }: Props) {
           )}
         </section>
 
-        <section className="game-card p-4" aria-labelledby="days-t">
-          <h2 id="days-t" className="text-lg font-semibold">Days practised</h2>
-          {daily.length ? (
-            <ul className="mt-2 divide-y text-sm">
-              {[...daily].reverse().slice(0, 14).map((d) => (
-                <li key={d.day} className="flex justify-between py-1.5">
-                  <span>{formatDate(d.day)}</span>
-                  <span className="font-semibold">
-                    {d.rounds} {d.rounds === 1 ? "round" : "rounds"}
-                  </span>
+        <section className="game-card p-4" aria-labelledby="plan-t">
+          <h2 id="plan-t" className="text-lg font-semibold">Plan</h2>
+          <p className="mt-1 text-sm">
+            {isPremium(until) ? (
+              <><b className="text-gold-ink">Premium</b> until {formatDate(until)}</>
+            ) : until ? (
+              <>Premium ended {formatDate(until)}</>
+            ) : (
+              "Free"
+            )}
+          </p>
+          <form action={grantPremium} className="mt-3 flex flex-wrap items-center gap-2">
+            <input type="hidden" name="user" value={u.id} />
+            <label className="sr-only" htmlFor="amount">Amount in naira</label>
+            <input id="amount" name="naira" type="number" min={1} step="any" defaultValue={PREMIUM_PRICE_NAIRA} className="h-11 w-28 rounded-xl border-2 px-3" />
+            <button type="submit" className="h-11 rounded-xl bg-primary px-4 font-semibold text-primary-foreground">
+              {isPremium(until) ? "Add another year" : "Mark as paid, 1 year"}
+            </button>
+          </form>
+          {isPremium(until) ? (
+            <form action={revokePremium} className="mt-2">
+              <input type="hidden" name="user" value={u.id} />
+              <button type="submit" className="text-sm font-semibold text-destructive underline-offset-2 hover:underline">Remove Premium (mistake)</button>
+            </form>
+          ) : null}
+          {payments.length ? (
+            <ul className="mt-3 divide-y text-sm">
+              {payments.map((p, i) => (
+                <li key={i} className="flex justify-between py-1.5">
+                  <span>{formatDate(p.paid_at)}</span>
+                  <span className="font-semibold">{naira(p.amount_kobo)}</span>
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="mt-2 text-muted-foreground">No rounds in this period.</p>
-          )}
+          ) : null}
         </section>
       </div>
 
