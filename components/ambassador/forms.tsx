@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Check, Copy, Loader2, Share2 } from "lucide-react";
 import { useActionState, useEffect, useState } from "react";
-import { ambassadorLogin, ambassadorSignup, type AmbassadorFormState } from "@/app/ambassador/actions";
+import { ambassadorLogin, ambassadorSignup, requestPayout, type AmbassadorFormState } from "@/app/ambassador/actions";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -126,3 +126,69 @@ export function ShareCard({ code }: { code: string }) {
   );
 }
 
+
+/** What has been earned, what has been collected, and the button to ask for the rest. */
+export function PayoutCard({
+  earned,
+  paidOut,
+  available,
+  availableKobo,
+  requested,
+  history,
+}: {
+  earned: string;
+  paidOut: string;
+  available: string;
+  availableKobo: number;
+  requested: string | null;
+  history: { amount: string; status: "requested" | "paid"; when: string }[];
+}) {
+  const [state, action, pending] = useActionState(async () => requestPayout(), {} as AmbassadorFormState);
+  return (
+    <section className="game-card space-y-3 p-5" aria-labelledby="payout">
+      <h2 id="payout" className="text-lg font-semibold">
+        Your commission
+      </h2>
+      <dl className="grid grid-cols-3 gap-3 text-sm">
+        <div>
+          <dt className="text-muted-foreground">Earned</dt>
+          <dd className="font-display text-xl font-semibold">{earned}</dd>
+        </div>
+        <div>
+          <dt className="text-muted-foreground">Collected</dt>
+          <dd className="font-display text-xl font-semibold">{paidOut}</dd>
+        </div>
+        <div>
+          <dt className="text-muted-foreground">Available</dt>
+          <dd className="font-display text-xl font-semibold text-primary">{available}</dd>
+        </div>
+      </dl>
+      {requested ? (
+        <p className="rounded-xl bg-gold-soft px-3 py-2.5 text-sm font-medium text-gold-ink">You asked for {requested}. We will pay it and it will show here as collected.</p>
+      ) : (
+        <form action={action}>
+          <Button type="submit" size="xl" className="w-full" disabled={pending || availableKobo <= 0}>
+            {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}
+            Request payout
+          </Button>
+          {state.error ? (
+            <p role="alert" className="mt-2 text-sm text-destructive">
+              {state.error}
+            </p>
+          ) : null}
+          {availableKobo <= 0 ? <p className="mt-2 text-xs text-muted-foreground">Your balance grows when students you brought in subscribe.</p> : null}
+        </form>
+      )}
+      {history.length ? (
+        <ul className="divide-y text-sm">
+          {history.map((h, i) => (
+            <li key={i} className="flex items-center justify-between gap-3 py-2">
+              <span className="text-muted-foreground">{h.status === "paid" ? `Collected ${h.when}` : `Requested ${h.when}`}</span>
+              <span className="font-semibold">{h.amount}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+}

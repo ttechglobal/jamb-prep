@@ -1,0 +1,224 @@
+"use client";
+
+import { Loader2 } from "lucide-react";
+import { useEffect, useState, useTransition } from "react";
+import { loadAmbassadorPanel, payPayout, recordPayout } from "@/app/admin/actions";
+import { Drawer } from "@/components/admin/drawer";
+import { formatDate } from "@/components/admin/period-nav";
+import { naira } from "@/lib/admin/premium";
+import type { AmbassadorPanel, PanelResult } from "@/lib/admin/types";
+import { accountLabel } from "@/lib/auth/phone";
+
+export interface AmbassadorRow {
+  id: string;
+  name: string;
+  email: string;
+  code: string;
+  created_at: string;
+  signups: number;
+  paid: number;
+  earned_kobo: number;
+  paid_out_kobo: number;
+  requested_kobo: number;
+}
+
+/** Owed now: earned, less what has been paid out. A pending request is still owed until it is marked paid. */
+const owed = (r: AmbassadorRow) => Math.max(r.earned_kobo - r.paid_out_kobo, 0);
+
+/** Each ambassador as one row. Opening one loads the people they brought in and their payouts, in one call. */
+export function AmbassadorsView({ rows }: { rows: AmbassadorRow[] }) {
+  const [list, setList] = useState(rows);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const open = list.find((r) => r.id === openId);
+
+  return (
+    <>
+      <ul className="space-y-2">
+        {list.map((r) => (
+          <li key={r.id}>
+            <button type="button" onClick={() => setOpenId(r.id)} className="game-card game-tap flex w-full flex-wrap items-center gap-x-4 gap-y-1 p-4 text-left">
+              <span className="font-display text-lg font-semibold">{r.name}</span>
+              <span className="rounded-lg bg-muted px-2 py-0.5 font-mono text-sm font-semibold">{r.code}</span>
+              {r.requested_kobo > 0 ? <span className="rounded-lg bg-gold-soft px-2 py-0.5 text-xs font-semibold text-gold-ink">Payout requested {naira(r.requested_kobo)}</span> : null}
+              <span className="ml-auto text-sm">
+                <b>{r.signups}</b> signed up · <b>{r.paid}</b> paid · <b>{naira(owed(r))}</b> owed
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      {open ? (
+        <Drawer title={open.name} onClose={() => setOpenId(null)}>
+          <AmbassadorPanelBody
+            row={open}
+            onPaidOut={(id, paidOut, requested) => setList((l) => l.map((r) => (r.id === id ? { ...r, paid_out_kobo: paidOut, requested_kobo: requested } : r)))}
+          />
+        </Drawer>
+      ) : null}
+    </>
+  );
+}
+
+function AmbassadorPanelBody({ row, onPaidOut }: { row: AmbassadorRow; onPaidOut: (id: string, paidOut: number, requested: number) => void }) {
+  const [panel, setPanel] = useState<AmbassadorPanel | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [amount, setAmount] = useState("");
+  const [pending, start] = useTransition();
+
+  useEffect(() => {
+    let live = true;
+    void loadAmbassadorPanel(row.id).then((r) => {
+      if (!live) return;
+      if (r.data) setPanel(r.data);
+      else setError(r.error);
+    });
+    return () => {
+      live = false;
+    };
+  }, [row.id]);
+
+  function run(action: () => Promise<PanelResult<AmbassadorPanel>>) {
+    start(async () => {
+      const r = await action();
+      if (!r.data) return setError(r.error);
+      setError(null);
+      setPanel(r.data);
+      setAmount("");
+      onPaidOut(
+        row.id,
+        r.data.payouts.filter((p) => p.status === "paid").reduce((n, p) => n + p.amount_kobo, 0),
+        r.data.payouts.filter((p) => p.status === "requested").reduce((n, p) => n + p.amount_kobo, 0),
+      );
+    });
+  }
+
+  if (error && !panel) return <p role="alert">{error}</p>;
+  if (!panel)
+    return (
+      <p className="flex items-center gap-2 text-muted-foreground">
+        <Loader2 className="size-4 animate-spin" aria-hidden /> Loading…
+      </p>
+    );
+
+  const open = panel.payouts.find((p) => p.status === "requested");
+  const available = Math.max(row.earned_kobo - row.paid_out_kobo - row.requested_kobo, 0);
+
+  return (
+    <>
+      <div>
+        <p className="text-muted-foreground">{row.email}</p>
+        <p className="text-sm text-muted-foreground">
+          Code <b className="font-mono">{row.code}</b> · ambassador since {formatDate(row.created_at)}
+        </p>
+      </div>
+
+      <section aria-label="Numbers" className="grid grid-cols-2 gap-3">
+        <Mini label="Signed up" value={String(row.signups)} />
+        <Mini label="Paid" value={String(row.paid)} />
+        <Mini label="Earned" value={naira(row.earned_kobo)} note="20% of what they paid" />
+        <Mini label="Paid out" value={naira(row.paid_out_kobo)} />
+      </section>
+
+      <section className="game-card p-4" aria-labelledby="payout-t">
+        <h3 id="payout-t" className="text-lg font-semibold">
+          Payout
+        </h3>
+        {open ? (
+          <>
+            <p className="mt-1 text-sm">
+              Requested <b>{naira(open.amount_kobo)}</b> on {formatDate(open.requested_at)}. Pay it, then mark it paid so it shows on their dashboard.
+            </p>
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => run(() => payPayout(row.id, open.id))}
+              className="mt-3 inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-60"
+            >
+              {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}I&apos;ve paid {naira(open.amount_kobo)}
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="mt-1 text-sm text-muted-foreground">No open request. Available now: {naira(available)}.</p>
+            {available > 0 ? (
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <label className="sr-only" htmlFor="payout-amount">
+                  Amount paid in naira
+                </label>
+                <input
+                  id="payout-amount"
+                  type="number"
+                  min={1}
+                  step="any"
+                  value={amount}
+                  placeholder={String(available / 100)}
+                  onChange={(e) => setAmount(e.target.value)}
+                  className="h-11 w-32 rounded-xl border-2 px-3"
+                />
+                <button
+                  type="button"
+                  disabled={pending || !Number(amount)}
+                  onClick={() => run(() => recordPayout(row.id, Number(amount)))}
+                  className="h-11 rounded-xl border-2 px-4 font-semibold hover:bg-muted disabled:opacity-60"
+                >
+                  Record a payout
+                </button>
+              </div>
+            ) : null}
+          </>
+        )}
+        {error ? (
+          <p role="alert" className="mt-2 text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
+        {panel.payouts.some((p) => p.status === "paid") ? (
+          <ul className="mt-3 divide-y text-sm">
+            {panel.payouts
+              .filter((p) => p.status === "paid")
+              .map((p) => (
+                <li key={p.id} className="flex justify-between py-1.5">
+                  <span>Paid {formatDate(p.paid_at)}</span>
+                  <span className="font-semibold">{naira(p.amount_kobo)}</span>
+                </li>
+              ))}
+          </ul>
+        ) : null}
+      </section>
+
+      <section className="game-card p-4" aria-labelledby="people-t">
+        <h3 id="people-t" className="text-lg font-semibold">
+          People they brought in
+        </h3>
+        {panel.people.length ? (
+          <ul className="mt-1 divide-y">
+            {panel.people.map((p) => (
+              <li key={p.id} className="py-2 text-sm">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="font-medium">{p.name ?? "No name yet"}</span>
+                  {p.paid_kobo > 0 ? <b className="text-success">Paid {naira(p.paid_kobo)}</b> : <span className="text-muted-foreground">Not paid</span>}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {p.email ? accountLabel(p.email) : ""} · joined {formatDate(p.joined)}
+                </p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-1 text-sm text-muted-foreground">No sign-ups yet.</p>
+        )}
+      </section>
+    </>
+  );
+}
+
+function Mini({ label, value, note }: { label: string; value: string; note?: string }) {
+  return (
+    <div className="game-card p-3">
+      <p className="text-sm font-semibold text-muted-foreground">{label}</p>
+      <p className="font-display text-2xl font-semibold leading-tight">{value}</p>
+      {note ? <p className="text-xs text-muted-foreground">{note}</p> : null}
+    </div>
+  );
+}

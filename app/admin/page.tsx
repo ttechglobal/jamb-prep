@@ -3,8 +3,7 @@ import Link from "next/link";
 import { AdminPage } from "@/components/admin/gate";
 import { DailyChart, type DayPoint } from "@/components/admin/daily-chart";
 import { adminDb } from "@/lib/admin/auth";
-import { naira, premiumEnds, revenue } from "@/lib/admin/premium";
-import { isPremium } from "@/lib/premium";
+import { naira } from "@/lib/admin/premium";
 import { MODE_LABEL } from "@/lib/engine/presets";
 import { cn } from "@/lib/utils";
 
@@ -19,6 +18,9 @@ interface Overview {
     active_today: number;
     active_7d: number;
     practised_on_2plus_days: number;
+    premium_active: number;
+    payers: number;
+    revenue_kobo: number;
   };
 }
 interface Prev {
@@ -43,12 +45,11 @@ async function OverviewData({ searchParams }: { searchParams: Promise<{ days?: s
   const asked = Number((await searchParams).days);
   const days = PERIODS.includes(asked) ? asked : 14;
   const db = adminDb();
-  const [current, previous, ends, paid] = await Promise.all([db.rpc("admin_overview", { p_days: days }), db.rpc("admin_overview_prev", { p_days: days }), premiumEnds(), revenue()]);
+  const [current, previous] = await Promise.all([db.rpc("admin_overview", { p_days: days }), db.rpc("admin_overview_prev", { p_days: days })]);
   if (current.error || !current.data) return <p role="alert">Couldn&apos;t load the numbers. Refresh to try again.</p>;
   const o = current.data as Overview;
   const prev = (previous.data ?? null) as Prev | null;
 
-  const premium = [...ends.values()].filter((u) => isPremium(u)).length;
 
   return (
     <div className="space-y-5">
@@ -71,8 +72,8 @@ async function OverviewData({ searchParams }: { searchParams: Promise<{ days?: s
       <section aria-label="Key numbers" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Card label="Members" value={o.users.members} note="signed up and set up" />
         <Card label="New members" value={o.users.joined} now={o.users.joined} before={prev?.joined} days={days} />
-        <Card label="Premium" value={premium} note={`${paid.payers} ever paid · ${o.users.members ? pct(paid.payers, o.users.members) : 0}% of members`} />
-        <Card label="Revenue" value={naira(paid.kobo)} note="all time" />
+        <Card label="Premium" value={o.users.premium_active} note={`${o.users.payers} ever paid · ${pct(o.users.payers, o.users.members)}% of members`} />
+        <Card label="Revenue" value={naira(o.users.revenue_kobo)} note="all time" />
         <Card label="Active this week" value={o.users.active_7d} note={`${o.users.active_today} today`} />
         <Card label="Came back" value={o.users.practised_on_2plus_days} note="practised on 2+ days" />
       </section>

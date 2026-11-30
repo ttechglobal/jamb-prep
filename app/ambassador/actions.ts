@@ -1,8 +1,9 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { adminDb } from "@/lib/admin/auth";
-import { endAmbassadorSession, startAmbassadorSession } from "@/lib/ambassador/auth";
+import { currentAmbassador, endAmbassadorSession, startAmbassadorSession } from "@/lib/ambassador/auth";
 
 export interface AmbassadorFormState {
   error?: string;
@@ -38,4 +39,17 @@ export async function ambassadorLogin(_: AmbassadorFormState, form: FormData): P
 export async function ambassadorLogout() {
   await endAmbassadorSession();
   redirect("/ambassador");
+}
+
+/** Asks to be paid the whole available balance. The admin pays by hand and marks it paid, and it then shows as collected. */
+export async function requestPayout(): Promise<AmbassadorFormState> {
+  const me = await currentAmbassador();
+  if (!me) return { error: "Sign in again." };
+  const { error } = await adminDb().rpc("ambassador_request_payout", { p_id: me.id });
+  if (error) {
+    const why = error.message;
+    return { error: why === "already_requested" ? "You already have a request waiting." : why === "nothing_to_request" ? "There is nothing to request yet." : "Couldn't send the request. Try again." };
+  }
+  revalidatePath("/ambassador");
+  return {};
 }

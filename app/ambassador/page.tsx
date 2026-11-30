@@ -1,7 +1,7 @@
 import { LogOut } from "lucide-react";
 import { Suspense } from "react";
 import { ambassadorLogout } from "@/app/ambassador/actions";
-import { AmbassadorLoginForm, ShareCard } from "@/components/ambassador/forms";
+import { AmbassadorLoginForm, PayoutCard, ShareCard } from "@/components/ambassador/forms";
 import { adminDb } from "@/lib/admin/auth";
 import { currentAmbassador } from "@/lib/ambassador/auth";
 
@@ -9,7 +9,11 @@ interface Stats {
   signups: number;
   paid: number;
   earned_kobo: number;
+  paid_out_kobo: number;
+  requested_kobo: number;
+  available_kobo: number;
   commission_percent: number;
+  payouts: { amount_kobo: number; status: "requested" | "paid"; requested_at: string; paid_at: string | null }[];
   people: { name: string; joined: string; paid: boolean }[];
 }
 
@@ -55,6 +59,15 @@ async function Gate() {
         <Figure label="You earned" value={naira(stats.earned_kobo)} note={`${stats.commission_percent}% of what they paid`} />
       </section>
 
+      <PayoutCard
+        earned={naira(stats.earned_kobo)}
+        paidOut={naira(stats.paid_out_kobo)}
+        availableKobo={stats.available_kobo}
+        available={naira(stats.available_kobo)}
+        requested={stats.requested_kobo > 0 ? naira(stats.requested_kobo) : null}
+        history={stats.payouts.map((p) => ({ amount: naira(p.amount_kobo), status: p.status, when: day(p.paid_at ?? p.requested_at) }))}
+      />
+
       <section aria-labelledby="people" className="game-card p-5">
         <h2 id="people" className="text-lg font-semibold">Your students</h2>
         {stats.people.length ? (
@@ -73,7 +86,6 @@ async function Gate() {
           <p className="mt-2 text-sm text-muted-foreground">No one yet. Share your link and the students who create an account will show up here.</p>
         )}
       </section>
-      <p className="text-xs text-muted-foreground">Payments are not switched on yet, so earnings start counting from the day students begin to pay.</p>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import * as webpush from "web-push";
 import { adminDb, endAdminSession, isAdmin, startAdminSession, usingEnvPassword, verifyEnvPassword } from "@/lib/admin/auth";
 import { readEnvPassword } from "@/lib/admin/env-password";
-import { PREMIUM_PRICE_NAIRA } from "@/lib/premium";
+import type { AmbassadorPanel, PanelResult, UserPanel } from "@/lib/admin/types";
 
 export interface FormState {
   error?: string;
@@ -156,24 +156,72 @@ export async function sendNow(_: FormState, form: FormData): Promise<FormState> 
   return { ok: `Sent to ${sent} of ${targets.length} devices.${gone.length ? ` ${gone.length} had removed the app and were cleared.` : ""}${failed ? ` ${failed} failed.` : ""}` };
 }
 
+const UUID = /^[0-9a-f-]{36}$/;
+const SIGN_IN: { error: string } = { error: "Sign in again." };
+
+async function userPanel(id: string): Promise<PanelResult<UserPanel>> {
+  const { data, error } = await adminDb().rpc("admin_user_panel", { p_user: id });
+  if (error || !data) return { error: "Couldn't load this student." };
+  return { data: data as UserPanel };
+}
+
+/** One call for everything about a student, made only when their panel is opened. */
+export async function loadUserPanel(id: string): Promise<PanelResult<UserPanel>> {
+  if (!(await isAdmin())) return SIGN_IN;
+  if (!UUID.test(id)) return { error: "Unknown student." };
+  return userPanel(id);
+}
+
 /**
  * Marks a student as Premium for a year after they paid over WhatsApp. It records the payment (which counts
  * toward their ambassador's 20%) and moves their end date a year on; paying again before it ends adds a year.
  */
-export async function grantPremium(form: FormData) {
-  if (!(await isAdmin())) return;
-  const userId = String(form.get("user") ?? "");
-  const naira = form.get("naira") ? Number(form.get("naira")) : PREMIUM_PRICE_NAIRA;
-  if (!/^[0-9a-f-]{36}$/.test(userId) || !Number.isFinite(naira) || naira <= 0 || naira > 1_000_000) return;
-  await adminDb().rpc("admin_grant_premium", { p_user: userId, p_amount_kobo: Math.round(naira * 100) });
-  revalidatePath("/admin", "layout");
+export async function grantPremium(id: string, naira: number): Promise<PanelResult<UserPanel>> {
+  if (!(await isAdmin())) return SIGN_IN;
+  if (!UUID.test(id) || !Number.isFinite(naira) || naira <= 0 || naira > 1_000_000) return { error: "Enter a valid amount." };
+  const { error } = await adminDb().rpc("admin_grant_premium", { p_user: id, p_amount_kobo: Math.round(naira * 100) });
+  if (error) return { error: "Couldn't save. Try again." };
+  return userPanel(id);
 }
 
 /** Ends Premium for a mistaken upgrade. The payment stays on record. */
-export async function revokePremium(form: FormData) {
-  if (!(await isAdmin())) return;
-  const userId = String(form.get("user") ?? "");
-  if (!/^[0-9a-f-]{36}$/.test(userId)) return;
-  await adminDb().rpc("admin_revoke_premium", { p_user: userId });
-  revalidatePath("/admin", "layout");
+export async function revokePremium(id: string): Promise<PanelResult<UserPanel>> {
+  if (!(await isAdmin())) return SIGN_IN;
+  if (!UUID.test(id)) return { error: "Unknown student." };
+  const { error } = await adminDb().rpc("admin_revoke_premium", { p_user: id });
+  if (error) return { error: "Couldn't save. Try again." };
+  return userPanel(id);
+}
+
+async function ambassadorPanel(id: string): Promise<PanelResult<AmbassadorPanel>> {
+  const { data, error } = await adminDb().rpc("admin_ambassador_detail", { p_id: id });
+  if (error || !data) return { error: "Couldn't load this ambassador." };
+  return { data: data as AmbassadorPanel };
+}
+
+export async function loadAmbassadorPanel(id: string): Promise<PanelResult<AmbassadorPanel>> {
+  if (!(await isAdmin())) return SIGN_IN;
+  if (!UUID.test(id)) return { error: "Unknown ambassador." };
+  return ambassadorPanel(id);
+}
+
+/** The ambassador asked for their balance and it has now been sent. Shows as collected on their dashboard. */
+export async function payPayout(ambassadorId: string, requestId: string): Promise<PanelResult<AmbassadorPanel>> {
+  if (!(await isAdmin())) return SIGN_IN;
+  if (!UUID.test(ambassadorId) || !UUID.test(requestId)) return { error: "Unknown request." };
+  const { error } = await adminDb().rpc("admin_pay_payout", { p_request: requestId });
+  if (error) return { error: "Couldn't save. Try again." };
+  return ambassadorPanel(ambassadorId);
+}
+
+/** A payout made without a request. It can't be more than the balance, or sit beside an open request. */
+export async function recordPayout(ambassadorId: string, naira: number): Promise<PanelResult<AmbassadorPanel>> {
+  if (!(await isAdmin())) return SIGN_IN;
+  if (!UUID.test(ambassadorId) || !Number.isFinite(naira) || naira <= 0 || naira > 1_000_000) return { error: "Enter a valid amount." };
+  const { error } = await adminDb().rpc("admin_record_payout", { p_ambassador: ambassadorId, p_amount_kobo: Math.round(naira * 100) });
+  if (error) {
+    const why = error.message;
+    return { error: why === "exceeds_balance" ? "That is more than the balance." : why === "has_open_request" ? "There is an open request. Mark that one as paid instead." : "Couldn't save. Try again." };
+  }
+  return ambassadorPanel(ambassadorId);
 }
