@@ -6,6 +6,7 @@ import { Logo } from "@/components/brand/logo";
 import { LevelBar, StreakPill, SubjectIcon, XpPill } from "@/components/game/game-ui";
 import { StudyArt, TABS } from "@/components/layout/bottom-nav";
 import { StarPips } from "@/components/path/path-node";
+import { defaultMinutes, isExamPace, paceText, timerOptions } from "@/lib/path/timer";
 import { Button } from "@/components/ui/button";
 import type { PathUnit } from "@/lib/path/types";
 import { cn } from "@/lib/utils";
@@ -181,13 +182,7 @@ function SubjectButton({ open }: { open?: boolean }) {
   );
 }
 
-/** A quiet target-score chip for the banner. */
-const TargetChip = () => (
-  <p className="flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-sm font-semibold text-white">
-    <Target className="size-4" aria-hidden />
-    280
-  </p>
-);
+const Solid = () => <p className="text-sm font-semibold text-white/90">1 of 5 solid</p>;
 
 const renamed = TABS.map((t) => (t.label === "Path" ? { ...t, label: "Path" } : t));
 const TAB_LIST = [...renamed.filter((t) => t.label === "Path"), ...renamed.filter((t) => t.label !== "Path")];
@@ -228,7 +223,7 @@ function Trail({ dim, menuOpen }: { dim?: boolean; menuOpen?: boolean }) {
             <p className="font-display text-xs font-semibold tracking-wide text-white/80">SECTION 1</p>
             <h2 className="font-display text-xl leading-tight font-semibold">{list.title}</h2>
           </div>
-          <TargetChip />
+          <Solid />
         </section>
         <ol className="relative mt-3 flex flex-col gap-3 py-1">
           <span aria-hidden className="absolute inset-y-6 left-1/2 -translate-x-1/2 border-l-4 border-dotted border-[#CBD5CE]" />
@@ -245,7 +240,9 @@ function Trail({ dim, menuOpen }: { dim?: boolean; menuOpen?: boolean }) {
 function Sheet() {
   const [count, setCount] = useState(10);
   const [timer, setTimer] = useState(false);
-  const [minutes, setMinutes] = useState(10);
+  const [picked, setPicked] = useState<number | null>(null);
+  const options = timerOptions(count);
+  const minutes = picked !== null && options.includes(picked) ? picked : defaultMinutes(count);
   return (
     <>
       <Trail dim />
@@ -290,19 +287,25 @@ function Sheet() {
           </span>
         </button>
         {timer ? (
-          <div role="group" aria-label="Minutes" className="mt-2 grid grid-cols-5 gap-2">
-            {[5, 10, 15, 20, 30].map((m) => (
+          <div role="group" aria-label="Minutes" className="mt-2 flex gap-2">
+            {options.map((m) => (
               <button
                 key={m}
                 type="button"
-                onClick={() => setMinutes(m)}
-                className={cn("min-h-11 rounded-xl border-2 font-display font-semibold", minutes === m ? "border-primary bg-secondary text-primary" : "text-muted-foreground")}
+                onClick={() => setPicked(m)}
+                className={cn("min-h-11 flex-1 rounded-xl border-2 font-display font-semibold", minutes === m ? "border-primary bg-secondary text-primary" : "text-muted-foreground")}
               >
                 {m}
                 <span className="text-xs font-medium"> min</span>
               </button>
             ))}
           </div>
+        ) : null}
+        {timer ? (
+          <p className="mt-2 text-center text-xs text-muted-foreground">
+            {paceText(minutes, count)}
+            {isExamPace(minutes, count) ? ". About the pace of the real exam" : ""}
+          </p>
         ) : null}
 
         <Button variant="gold" size="xl" className="mt-5 w-full">
@@ -491,7 +494,7 @@ function DesktopHome() {
               <p className="font-display text-xs font-semibold tracking-wide text-white/80">SECTION 1</p>
               <h2 className="font-display text-xl leading-tight font-semibold">{list.title}</h2>
             </div>
-            <TargetChip />
+            <Solid />
           </div>
           <ol className="relative mt-3 flex flex-col gap-4 py-1 pl-6">
             <span aria-hidden className="absolute inset-y-6 left-[7.25rem] border-l-4 border-dotted border-[#CBD5CE]" />

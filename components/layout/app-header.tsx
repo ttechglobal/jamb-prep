@@ -8,13 +8,13 @@ import { Logo } from "@/components/brand/logo";
 import { StreakPill, XpPill } from "@/components/game/game-ui";
 import { useAppState } from "@/lib/app-state";
 import { liveStreak } from "@/lib/game/rules";
-import { PATH_ENABLED } from "@/lib/path/flag";
+import { HOME_HREF, PATH_ENABLED } from "@/lib/path/flag";
 import { cn } from "@/lib/utils";
 
 /** Desktop navigation. Phones use the bottom bar instead. */
 const NAV = [
+  ...(PATH_ENABLED ? [{ href: "/path", label: "Path" }] : []),
   { href: "/practice", label: "Practice" },
-  ...(PATH_ENABLED ? [{ href: "/path", label: "Study path" }] : []),
   { href: "/read", label: "Read" },
   { href: "/study", label: "Study" },
   { href: "/games", label: "Games" },
@@ -30,7 +30,7 @@ export function AppHeader() {
   return (
     <header className="sticky top-0 z-30 border-b-2 bg-background/95 backdrop-blur">
       <div className="mx-auto flex h-15 max-w-5xl items-center gap-5 px-4">
-        <Logo href="/practice" compact className="lg:hidden" />
+        <Logo href={HOME_HREF} compact className="lg:hidden" />
         <nav aria-label="Main" className="hidden items-center gap-1 sm:flex lg:hidden">
           {NAV.map((item) => (
             <Link

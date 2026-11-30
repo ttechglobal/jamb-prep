@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/lib/supabase/client";
+import { HOME_HREF } from "@/lib/path/flag";
 
 /** Landing page for the emailed reset link, which signs the student in for this one change. */
 export default function ResetPasswordPage() {
@@ -27,7 +28,7 @@ export default function ResetPasswordPage() {
           const { error: failed } = await supabase().auth.updateUser({ password });
           if (failed) return setError("This reset link has expired. Request a new one.");
           toast.success("Password updated.");
-          router.push("/practice");
+          router.push(HOME_HREF);
         }}
       >
         <div className="space-y-1.5">

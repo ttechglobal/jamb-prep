@@ -1,41 +1,42 @@
 "use client";
 
-import { BookOpen, ChevronRight, Loader2, Play, Star, Trophy } from "lucide-react";
-import Link from "next/link";
+import { Clock, Loader2, Play, Trophy } from "lucide-react";
 import { useState } from "react";
+import { StarPips } from "@/components/path/path-node";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import type { UnitLesson } from "@/lib/read/for-unit";
+import { defaultMinutes, isExamPace, paceText, timerOptions } from "@/lib/path/timer";
 import type { PathUnit } from "@/lib/path/types";
 import { cn } from "@/lib/utils";
 
-/** What each star asks for, over the last three rounds on a topic. */
-const GOALS = [
-  { stars: 1, title: "1 star", text: "50% or more" },
-  { stars: 2, title: "2 stars: done", text: "70% or more. Moves you on to the next topic" },
-  { stars: 3, title: "3 stars: solid", text: "90% or more" },
-];
-
 export type SheetTarget = { kind: "unit"; unit: PathUnit; share: number; number: number } | { kind: "check"; unitIds: string[]; names: string[] };
 
-/** The bottom sheet that opens from a node: what the unit is, what its stars need, and a Start button. */
-const COUNTS = [5, 10] as const;
+const COUNTS = [5, 10, 20] as const;
 
+/**
+ * The bottom sheet that opens from a node. For a topic: how many questions, an optional timer for the whole round, and
+ * Start. The timer is off until the student turns it on, and only offers minutes that make sense for the round.
+ */
 export function UnitSheet({
   target,
   starting,
-  lessons,
   onStart,
   onClose,
 }: {
   target: SheetTarget | null;
   starting: boolean;
-  /** Notes for the open topic, when there are any. */
-  lessons: UnitLesson[];
-  onStart: (count: number) => void;
+  /** `durationSec` is set only when the timer is on. */
+  onStart: (count: number, durationSec: number | null) => void;
   onClose: () => void;
 }) {
   const [count, setCount] = useState<number>(10);
+  const [timer, setTimer] = useState(false);
+  const [picked, setPicked] = useState<number | null>(null);
+
+  const options = timerOptions(count);
+  // A choice made for another count may no longer fit; fall back to the sensible one.
+  const minutes = picked !== null && options.includes(picked) ? picked : defaultMinutes(count);
+
   return (
     <Dialog open={target !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
@@ -53,64 +54,87 @@ export function UnitSheet({
               <div className="min-w-0">
                 <p className="font-display text-xs font-semibold tracking-wide text-violet">TOPIC {target.number}</p>
                 <DialogTitle className="font-display text-xl leading-tight font-semibold sm:text-2xl">{target.unit.name}</DialogTitle>
+                <span className="mt-1 flex items-center gap-2">
+                  <StarPips count={target.unit.stars} />
+                  {target.unit.percent !== null ? <span className="text-xs font-medium text-muted-foreground">{target.unit.percent}%</span> : null}
+                </span>
               </div>
             </div>
-            <DialogDescription className="text-sm leading-snug text-muted-foreground">
-              {target.share >= 2 ? `Comes up in about 1 in ${target.share} questions. ` : ""}
-              Read the notes, or practise with an explanation after every question.
-            </DialogDescription>
+            <DialogDescription className="sr-only">Choose how many questions to practise, and whether to use a timer.</DialogDescription>
 
-            <section aria-label="Your score on this topic" className="order-last rounded-2xl border-2 bg-background p-3">
-              <div className="flex items-center gap-3">
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold tracking-wide text-muted-foreground">YOUR SCORE</p>
-                  <p className="font-display text-3xl leading-none font-semibold">{target.unit.percent === null ? "0%" : `${target.unit.percent}%`}</p>
-                </div>
-                <div role="img" aria-label={`${target.unit.rounds} of 3 rounds played`} className="flex gap-1.5">
-                  {[0, 1, 2].map((i) => (
-                    <span
-                      key={i}
+            {target.unit.revisit ? (
+              <p className="rounded-xl bg-flame-soft px-3 py-2 text-sm text-flame">Come back to this one. It has been a while, or your recent answers slipped.</p>
+            ) : null}
+
+            <p className="mt-2 text-xs font-semibold tracking-wide text-muted-foreground">QUESTIONS</p>
+            <div role="group" aria-label="How many questions" className="grid grid-cols-3 gap-2">
+              {COUNTS.map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-pressed={count === n}
+                  onClick={() => setCount(n)}
+                  className={cn(
+                    "min-h-12 rounded-xl border-2 font-display text-lg font-semibold",
+                    count === n ? "border-primary bg-secondary text-primary" : "text-muted-foreground hover:bg-muted",
+                  )}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={timer}
+              onClick={() => setTimer(!timer)}
+              className="flex w-full items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg bg-flame-soft text-flame">
+                <Clock className="size-5" strokeWidth={2.4} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-display font-semibold">Timer</span>
+                <span className="block text-xs text-muted-foreground">
+                  {timer ? `${minutes} min for all ${count} questions` : "Off"}
+                </span>
+              </span>
+              <span aria-hidden className={cn("relative h-7 w-12 shrink-0 rounded-full transition", timer ? "bg-primary" : "bg-border")}>
+                <span className={cn("absolute top-0.5 size-6 rounded-full bg-white shadow transition-all", timer ? "left-[1.35rem]" : "left-0.5")} />
+              </span>
+            </button>
+
+            {timer ? (
+              <div>
+                <div role="group" aria-label="Minutes for the whole round" className="grid grid-cols-5 gap-2">
+                  {options.map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      aria-pressed={minutes === m}
+                      onClick={() => setPicked(m)}
                       className={cn(
-                        "grid size-9 place-items-center rounded-full border-2 font-display text-sm font-semibold",
-                        i < target.unit.rounds ? "border-primary bg-primary text-primary-foreground" : "border-dashed text-muted-foreground",
+                        "min-h-11 rounded-xl border-2 font-display font-semibold",
+                        minutes === m ? "border-primary bg-secondary text-primary" : "text-muted-foreground hover:bg-muted",
                       )}
                     >
-                      {i + 1}
-                    </span>
+                      {m}
+                      <span className="text-xs font-medium"> min</span>
+                    </button>
                   ))}
                 </div>
+                <p className="mt-2 text-center text-xs text-muted-foreground">
+                  {paceText(minutes, count)}
+                  {isExamPace(minutes, count) ? ". About the pace of the real exam" : ""}
+                </p>
               </div>
-              <p className="mt-2 text-xs text-muted-foreground">
-                {target.unit.rounds < 3
-                  ? `Play 3 rounds on this topic. Your stars come from your score across them. ${3 - target.unit.rounds} to go.`
-                  : "Your last three rounds. The oldest drops off as you play more, so the score keeps up with you."}
-              </p>
-              <ul className="mt-3 flex flex-col gap-1.5">
-                {GOALS.map((g) => {
-                  const earned = target.unit.stars >= g.stars;
-                  return (
-                    <li key={g.stars} className={cn("flex items-center gap-3 rounded-xl border-2 px-3 py-1.5", earned ? "border-gold bg-gold-soft" : "bg-card")}>
-                      <span className="flex w-14 shrink-0 gap-0.5" aria-hidden>
-                        {Array.from({ length: g.stars }).map((_, i) => (
-                          <Star key={i} className={cn("size-4", earned ? "fill-gold text-gold-edge" : "fill-muted text-border")} strokeWidth={1.8} />
-                        ))}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold leading-tight">
-                          {g.title}
-                          {earned ? <span className="sr-only"> (earned)</span> : null}
-                        </p>
-                        <p className="text-xs text-muted-foreground">{g.text}</p>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-            {target.unit.revisit ? (
-              <p className="rounded-xl bg-flame-soft px-3 py-2 text-sm text-flame">Come back to this one. It has been a while, or your recent answers slipped. A round will bring it back.</p>
             ) : null}
-            <p className="order-last text-center text-xs text-muted-foreground">A round counts from any practice mode, as long as it has 5 or more questions on this topic.</p>
+
+            <Button variant="gold" size="xl" className="mt-1 w-full" disabled={starting} onClick={() => onStart(count, timer ? minutes * 60 : null)}>
+              {starting ? <Loader2 className="animate-spin" aria-hidden /> : <Play className="fill-current" aria-hidden />}
+              Practise {count} questions
+            </Button>
           </>
         ) : target?.kind === "check" ? (
           <>
@@ -133,69 +157,12 @@ export function UnitSheet({
                 </li>
               ))}
             </ul>
+            <Button variant="gold" size="xl" className="mt-1 w-full" disabled={starting} onClick={() => onStart(10, null)}>
+              {starting ? <Loader2 className="animate-spin" aria-hidden /> : null}
+              Start mixed check
+            </Button>
           </>
         ) : null}
-
-        {target?.kind === "unit" ? (
-          <>
-            <div role="group" aria-label="How many questions" className="mt-1 grid grid-cols-2 gap-2">
-              {COUNTS.map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  aria-pressed={count === n}
-                  onClick={() => setCount(n)}
-                  className={cn(
-                    "min-h-11 rounded-xl border-2 font-display text-base font-semibold",
-                    count === n ? "border-primary bg-secondary text-primary" : "text-muted-foreground hover:bg-muted",
-                  )}
-                >
-                  {n} questions
-                </button>
-              ))}
-            </div>
-            <Button variant="gold" size="xl" className="w-full" disabled={starting} onClick={() => onStart(count)}>
-              {starting ? <Loader2 className="animate-spin" aria-hidden /> : <Play className="fill-current" aria-hidden />}
-              Practise {count} questions
-            </Button>
-            {lessons.length > 0 ? (
-              <ul className="flex flex-col gap-2">
-                {lessons.map((l) => (
-                  <li key={l.id}>
-                    <Link
-                      href={`/read/${l.id}`}
-                      className="flex min-h-12 items-center gap-3 rounded-2xl border-2 bg-card px-3 py-2 transition hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                    >
-                      <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg bg-sky-soft text-sky">
-                        <BookOpen className="size-4" strokeWidth={2.4} />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-xs font-semibold text-sky">READ</span>
-                        <span className="block truncate font-display text-[0.98rem] font-semibold leading-tight">{l.title}</span>
-                      </span>
-                      <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="flex min-h-12 items-center gap-3 rounded-2xl border-2 border-dashed px-3 py-2 text-muted-foreground">
-                <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted">
-                  <BookOpen className="size-4" strokeWidth={2.4} />
-                </span>
-                <span className="min-w-0 text-sm leading-snug">
-                  <span className="block font-semibold">Read</span>
-                  Notes for this topic are on their way.
-                </span>
-              </div>
-            )}
-          </>
-        ) : (
-          <Button variant="gold" size="xl" className="mt-1 w-full" disabled={starting} onClick={() => onStart(10)}>
-            {starting ? <Loader2 className="animate-spin" aria-hidden /> : null}
-            Start mixed check
-          </Button>
-        )}
       </DialogContent>
     </Dialog>
   );

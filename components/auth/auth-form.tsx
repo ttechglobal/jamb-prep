@@ -12,6 +12,7 @@ import { useAppState } from "@/lib/app-state";
 import { normalisePhone, phoneToEmail } from "@/lib/auth/phone";
 import { inviterName, savedInvite } from "@/lib/partners/client";
 import { cleanReferralCode, clearReferral, referralOwner, savedReferral } from "@/lib/referral/client";
+import { HOME_HREF } from "@/lib/path/flag";
 
 type Mode = "login" | "register";
 
@@ -85,7 +86,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
       if (mode === "login") {
         await login(email, password);
         // The account gate sends students who haven't finished setup to onboarding.
-        router.push("/practice");
+        router.push(HOME_HREF);
       } else {
         const result = await register(email, password, referralCode);
         clearReferral();

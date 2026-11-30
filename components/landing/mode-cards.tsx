@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { track } from "@/lib/analytics";
 import { useAppState } from "@/lib/app-state";
 import { cn } from "@/lib/utils";
+import { HOME_HREF } from "@/lib/path/flag";
 
 const MODES = [
   {
@@ -87,7 +88,7 @@ export function LandingModeCards() {
                 autoFocus
                 onClick={() => {
                   void track("start_click");
-                  router.push(account ? "/practice" : "/start");
+                  router.push(account ? HOME_HREF : "/start");
                 }}
                 className={buttonVariants({ size: "xl", className: "w-full" })}
               >

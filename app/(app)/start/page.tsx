@@ -14,6 +14,7 @@ import { quickFive } from "@/lib/engine/presets";
 import { GUEST_FREE_ROUNDS } from "@/lib/game/rules";
 import { SUBJECTS } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
+import { HOME_HREF } from "@/lib/path/flag";
 
 export default function StartPage() {
   return (
@@ -72,13 +73,13 @@ function SubjectPicker() {
     <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-4 pb-8">
       <header className="flex h-15 items-center gap-1">
         <Link
-          href={account ? "/practice" : "/"}
+          href={account ? HOME_HREF : "/"}
           aria-label="Back"
           className={buttonVariants({ variant: "ghost", size: "icon-lg", className: "-ml-2" })}
         >
           <ArrowLeft aria-hidden className="size-5!" />
         </Link>
-        <Logo href={account ? "/practice" : "/"} />
+        <Logo href={account ? HOME_HREF : "/"} />
       </header>
 
       <main className="flex-1 pt-3">

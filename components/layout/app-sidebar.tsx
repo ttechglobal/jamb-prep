@@ -10,6 +10,7 @@ import { useAppState } from "@/lib/app-state";
 import { isFocusedPage } from "@/lib/games/session-route";
 import { clock, useStudyTimer } from "@/lib/study/session";
 import { cn } from "@/lib/utils";
+import { HOME_HREF } from "@/lib/path/flag";
 
 /** The sidebar order: the study timer sits with the other ways to learn. */
 const ITEMS = [
@@ -28,7 +29,7 @@ export function AppSidebar() {
   return (
     <aside aria-label="Sidebar" className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r-2 bg-background lg:flex">
       <div className="px-5 pt-5 pb-4">
-        <Logo href="/practice" />
+        <Logo href={HOME_HREF} />
       </div>
 
       <nav aria-label="Main" className="flex-1 overflow-y-auto px-3">

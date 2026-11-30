@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { HOME_HREF } from "@/lib/path/flag";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -6,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "JAMB Prep",
     description: "Free JAMB UTME practice: Quick Five, subject practice, timed drills and full CBT mock exams.",
     id: "/",
-    start_url: "/practice",
+    start_url: HOME_HREF,
     scope: "/",
     display: "standalone",
     orientation: "portrait",

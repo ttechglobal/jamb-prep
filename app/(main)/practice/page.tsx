@@ -1,15 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, BookOpenCheck, ChevronRight, Clock, Gamepad2, Loader2, Target, Trophy, Zap } from "lucide-react";
+import { BookOpenCheck, ChevronRight, Clock, Loader2, Target, Trophy, Zap } from "lucide-react";
 import { useState } from "react";
 import { LevelBar, SubjectIcon } from "@/components/game/game-ui";
 import { PartnerCard } from "@/components/partners/partner-card";
-import { PathCard } from "@/components/path/path-card";
-import { QuickFiveCard } from "@/components/practice/quick-five-card";
-import { WorkOnThis } from "@/components/practice/work-on-this";
-import { StudyCard } from "@/components/study/study-card";
-import { StudyTimesPrompt } from "@/components/study/study-times";
 import { Button } from "@/components/ui/button";
 import { useStartSession } from "@/hooks/use-start-session";
 import { useAppState } from "@/lib/app-state";
@@ -21,28 +16,26 @@ import { totalTarget } from "@/lib/profile";
 import { cn } from "@/lib/utils";
 
 /**
- * Home. A phone gets one column: level and goal, the path, then a grid of small mode cards (Quick Five is one of
- * them). A desktop gets two: the path, Quick Five and the modes on the left, and level, goal and extras on the right.
+ * Practice: the other ways in. Home is the path, so this page is just Quick Five and the three modes, with the
+ * student's level and desired score kept here. A phone gets one column; a desktop puts level and goal on the right.
  */
 export default function PracticePage() {
   const { profile, progress } = useAppState();
 
   if (!profile) return null;
 
-  const firstName = profile.displayName.trim().split(/\s+/)[0];
-
   return (
     <div>
-      <header className="mb-4 lg:mb-6">
-        <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">Welcome, {firstName}!</h1>
-        <p className="mt-0.5 text-muted-foreground">Ready to practice today?</p>
-      </header>
+      <h1 className="mb-4 text-3xl font-semibold leading-tight sm:text-4xl lg:mb-6">Practice</h1>
 
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-6">
-        {/* Phone: level and goal first. Desktop: they move to the right-hand column. */}
-        <aside aria-label="Your progress" className="flex flex-col gap-4 lg:order-2">
+        <aside aria-label="Your progress" className="lg:order-2">
           <section className="game-card p-4">
-            <Link href="/levels" aria-label="Your level and ranks" className="-mx-2 block rounded-xl px-2 py-1 transition hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+            <Link
+              href="/levels"
+              aria-label="Your level and ranks"
+              className="-mx-2 block rounded-xl px-2 py-1 transition hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
               <LevelBar xp={progress.xp} />
             </Link>
             <Link
@@ -59,72 +52,46 @@ export default function PracticePage() {
               <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
             </Link>
           </section>
-
-          {/* Desktop only: these sit under the level card. On a phone they live elsewhere (profile, bottom bar, below). */}
-          <div className="hidden flex-col gap-4 lg:flex">
-            <WorkOnThis />
-            <ModeCard href="/games" icon={Gamepad2} tint="bg-gold-soft text-gold-ink" title="Games" description="Practise by playing" row />
-            <StudyTimesPrompt />
-          </div>
         </aside>
 
         <div className="flex flex-col gap-4 lg:order-1">
-          <PathCard />
-          <StudyCard />
-
-          {/* Desktop: the big Quick Five block. */}
-          <QuickFiveBlock className="hidden lg:block" />
+          <QuickFiveBlock />
 
           {PARTNERS_VISIBLE ? <PartnerCard /> : null}
 
-          <section aria-label="More practice" className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-            <QuickFiveCard subjectIds={profile.subjectIds} className="lg:hidden" />
-            <ModeCard href="/read" icon={BookOpen} tint="bg-sky-soft text-sky" title="Read" description="Notes by topic" className="hidden lg:flex" />
-            <ModeCard
-              href="/practice/subject"
-              icon={BookOpenCheck}
-              tint="bg-sky-soft text-sky"
-              title="Subject Practice"
-              description="Pick a subject and topic"
-            />
-            <ModeCard href="/practice/timed" icon={Clock} tint="bg-flame-soft text-flame" title="Timed Practice" description="Beat the clock" />
+          <section aria-label="More practice" className="flex flex-col gap-3 lg:grid lg:grid-cols-3">
             <ModeCard href="/practice/mock" icon={Trophy} tint="bg-violet-soft text-violet" title="Mock Exam" description="Full UTME CBT, 2 hours" />
+            <ModeCard href="/practice/subject" icon={BookOpenCheck} tint="bg-sky-soft text-sky" title="Subject Practice" description="Pick a subject and topic" />
+            <ModeCard href="/practice/timed" icon={Clock} tint="bg-flame-soft text-flame" title="Timed Practice" description="Beat the clock" />
           </section>
-
-          <div className="lg:hidden">
-            <StudyTimesPrompt />
-          </div>
         </div>
       </div>
     </div>
   );
 }
 
-/** The large green Quick Five block with a button for each subject. Desktop only: a phone has the small card. */
-function QuickFiveBlock({ className }: { className?: string }) {
+/** The green Quick Five block with a button for each of the student's subjects. */
+function QuickFiveBlock() {
   const { profile } = useAppState();
   const { start, starting } = useStartSession();
   const [chosen, setChosen] = useState<string | null>(null);
   if (!profile) return null;
 
   return (
-    <section
-      aria-labelledby="quick-five-title"
-      className={cn("rounded-3xl border-b-[6px] border-primary-edge bg-primary p-7 text-primary-foreground", className)}
-    >
+    <section aria-labelledby="quick-five-title" className="rounded-3xl border-b-[6px] border-primary-edge bg-primary p-5 text-primary-foreground lg:p-7">
       <div className="flex items-center gap-3">
         <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gold text-gold-ink">
           <Zap className="size-6 fill-gold text-gold-edge" strokeWidth={2.2} />
         </span>
         <div className="min-w-0">
-          <h2 id="quick-five-title" className="text-4xl font-semibold leading-tight">
+          <h2 id="quick-five-title" className="text-3xl font-semibold leading-tight lg:text-4xl">
             Quick Five
           </h2>
           <p className="mt-0.5 text-[0.95rem] leading-snug text-primary-foreground/85">Five questions. Pick a subject to start.</p>
         </div>
       </div>
 
-      <ul className="mt-5 grid grid-cols-4 gap-2.5">
+      <ul className="mt-4 grid grid-cols-2 gap-2.5 lg:mt-5 lg:grid-cols-4">
         {profile.subjectIds.map((id) => {
           const subject = SUBJECTS.find((s) => s.id === id);
           const busy = starting && chosen === id;
@@ -153,41 +120,36 @@ function QuickFiveBlock({ className }: { className?: string }) {
   );
 }
 
+/** A wide row on a phone, a tall card on a desktop. */
 function ModeCard({
   href,
   icon: Icon,
   tint,
   title,
   description,
-  className,
-  row,
 }: {
   href: string;
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
   tint: string;
   title: string;
   description: string;
-  className?: string;
-  /** A wide, one-line card for the side column. */
-  row?: boolean;
 }) {
   return (
     <Link
       href={href}
       className={cn(
-        "game-card game-tap group flex p-4 text-left",
-        row ? "items-center gap-3" : "min-h-30 flex-col",
+        "game-card game-tap group flex items-center gap-3.5 p-4 text-left lg:min-h-30 lg:flex-col lg:items-start lg:gap-0",
         "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-        className,
       )}
     >
-      <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", tint)}>
-        <Icon className="size-5" strokeWidth={2.4} />
+      <span className={cn("grid size-12 shrink-0 place-items-center rounded-2xl lg:size-10 lg:rounded-xl", tint)}>
+        <Icon className="size-6 lg:size-5" strokeWidth={2.4} />
       </span>
-      <span className={row ? "min-w-0" : "contents"}>
-        <span className={cn("block font-display text-[1.05rem] font-semibold leading-tight", !row && "mt-auto pt-3")}>{title}</span>
-        <span className="mt-0.5 block text-xs text-muted-foreground">{description}</span>
+      <span className="min-w-0 flex-1 lg:mt-auto lg:flex-none lg:pt-3">
+        <span className="block font-display text-lg font-semibold leading-tight lg:text-[1.05rem]">{title}</span>
+        <span className="block text-sm text-muted-foreground lg:text-xs">{description}</span>
       </span>
+      <ChevronRight className="size-5 shrink-0 text-muted-foreground lg:hidden" aria-hidden />
     </Link>
   );
 }
