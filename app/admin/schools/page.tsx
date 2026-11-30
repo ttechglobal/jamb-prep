@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AdminPage } from "@/components/admin/gate";
-import { ago, formatDate, PeriodNav, periodFrom, Stat, Th } from "@/components/admin/period-nav";
+import { ago, PeriodNav, periodFrom, Stat, Th } from "@/components/admin/period-nav";
 import { adminDb } from "@/lib/admin/auth";
 
 interface School {
@@ -67,14 +67,12 @@ async function SchoolsData({ searchParams }: { searchParams: Params }) {
 
       <section className="game-card overflow-x-auto">
         {shown.length ? (
-          <table className="w-full min-w-[46rem] text-left text-sm">
+          <table className="w-full min-w-[36rem] text-left text-sm">
             <thead className="border-b text-muted-foreground">
               <tr>
                 <Th>School</Th>
-                <Th>Registered</Th>
                 <Th>Last seen</Th>
                 <Th right>Computers</Th>
-                <Th right>Active days</Th>
                 <Th right>Rounds</Th>
                 <Th right>Questions</Th>
               </tr>
@@ -90,12 +88,10 @@ async function SchoolsData({ searchParams }: { searchParams: Params }) {
                       {s.area}, {s.state} · {s.phone}
                     </p>
                   </td>
-                  <td className="px-3 py-2">{formatDate(s.created_at)}</td>
                   <td className="px-3 py-2">{ago(s.last_seen_at)}</td>
                   <td className="px-3 py-2 text-right">
                     {s.active_devices} of {s.devices}
                   </td>
-                  <td className="px-3 py-2 text-right">{s.active_days}</td>
                   <td className="px-3 py-2 text-right font-semibold">{s.sessions_completed}</td>
                   <td className="px-3 py-2 text-right">{s.questions_answered}</td>
                 </tr>

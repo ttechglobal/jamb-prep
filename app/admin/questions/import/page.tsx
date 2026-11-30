@@ -1,4 +1,5 @@
 import { AdminPage } from "@/components/admin/gate";
+import { QuestionTabs } from "@/components/admin/question-tabs";
 import { adminDb } from "@/lib/admin/auth";
 import { MYQUEST_SUBJECTS, SET_TEXTS } from "@/lib/myquest/subjects";
 import { ImportFlow } from "./import-flow";
@@ -21,12 +22,9 @@ async function ImportData() {
   ]);
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-3xl font-semibold">Import questions</h1>
-        <p className="mt-1 text-muted-foreground">
-          Choose a subject to see the years with no questions yet. Fetch one paper, check that it adds up, and see what would be imported before anything touches the question bank. This page does not publish yet.
-        </p>
-      </div>
+      <h1 className="text-3xl font-semibold">Questions</h1>
+      <QuestionTabs current="/admin/questions/import" />
+      <p className="text-sm text-muted-foreground">Pick a subject, fetch one paper, check it adds up, and review what would be imported before anything touches the bank.</p>
       <ImportFlow subjects={options} />
     </div>
   );

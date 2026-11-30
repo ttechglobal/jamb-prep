@@ -3,7 +3,7 @@
 import { adminDb, isAdmin } from "@/lib/admin/auth";
 import { publishBatchWith, REASON, type PublishResult } from "@/lib/myquest/enrich/server";
 import { shuffleOptions } from "@/lib/myquest/enrich/shuffle";
-import { loadPaper, publishedRefs } from "./load-paper";
+import { loadPaper } from "./load-paper";
 import type { Outcome, PaperInput } from "./types";
 
 export type { PublishResult };

@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { AdminPage } from "@/components/admin/gate";
+import { QuestionTabs } from "@/components/admin/question-tabs";
 import { adminDb } from "@/lib/admin/auth";
 import { JAMB_FIRST_YEAR, JAMB_LAST_YEAR, MYQUEST_SUBJECTS } from "@/lib/myquest/subjects";
 import { cn } from "@/lib/utils";
@@ -44,20 +44,12 @@ async function Coverage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-3xl font-semibold">Question coverage</h1>
-        <p className="mt-1 text-muted-foreground">
-          What the bank already holds for each subject and year, so a paper is never fetched twice. MyQuest charges for every page, so check here before fetching.
-        </p>
-      </div>
-
+      <h1 className="text-3xl font-semibold">Questions</h1>
+      <QuestionTabs current="/admin/questions" />
       <section aria-label="Legend" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-        <Key className="bg-primary/15 text-foreground" label="In the bank (number of questions)" />
+        <Key className="bg-primary/15 text-foreground" label="In the bank" />
         <Key className="bg-gold-soft text-gold-ink" label="Fetched, not in the bank yet" />
-        <Key className="bg-muted text-muted-foreground" label="Nothing yet. A gap to fill" />
-        <Link href="/admin/questions/topics" className="ml-auto font-semibold text-primary underline-offset-2 hover:underline">
-          Topic frequency →
-        </Link>
+        <Key className="bg-muted text-muted-foreground" label="Nothing yet" />
       </section>
 
       <section className="game-card overflow-x-auto p-0" aria-label="Questions by subject and year">
@@ -118,35 +110,10 @@ async function Coverage() {
       </section>
 
       <p className="text-sm text-muted-foreground">
-        {total.toLocaleString()} questions across {rows.length} subjects. Years run {JAMB_FIRST_YEAR} to {JAMB_LAST_YEAR}, the range MyQuest lists for JAMB. Drafts count as held, not live.
+        {total.toLocaleString()} questions across {rows.length} subjects, {JAMB_FIRST_YEAR} to {JAMB_LAST_YEAR}. MyQuest charges per page, so check here before fetching.
       </p>
 
-      <Gaps rows={rows} have={have} fetched={fetched} />
     </div>
-  );
-}
-
-function Gaps({ rows, have, fetched }: { rows: { id: string; name: string }[]; have: Map<string, Cell>; fetched: Map<string, Staged> }) {
-  const list = rows
-    .map((s) => ({
-      name: s.name,
-      years: YEARS.filter((y) => !have.has(`${s.id}:${y}`) && !fetched.has(`${s.id}:${y}`)).reverse(),
-    }))
-    .filter((s) => s.years.length);
-  if (!list.length) return null;
-  return (
-    <section className="game-card p-4" aria-labelledby="gaps-t">
-      <h2 id="gaps-t" className="text-lg font-semibold">Years with nothing yet</h2>
-      <p className="text-sm text-muted-foreground">These are the only papers worth fetching. Whether MyQuest has a paper for each one is still unchecked.</p>
-      <dl className="mt-3 space-y-2 text-sm">
-        {list.map((s) => (
-          <div key={s.name} className="flex gap-3">
-            <dt className="w-44 shrink-0 font-semibold">{s.name}</dt>
-            <dd className="text-muted-foreground">{s.years.join(", ")}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
   );
 }
 

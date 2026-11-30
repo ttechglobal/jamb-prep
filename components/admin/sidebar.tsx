@@ -1,42 +1,24 @@
 "use client";
 
-import { Bell, ChartNoAxesColumn, Handshake, Download, LayoutDashboard, LibraryBig, Menu, School, Settings, Users, X } from "lucide-react";
+import { Bell, Handshake, LayoutDashboard, LibraryBig, Menu, School, Settings, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LogoMark } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 
-const GROUPS = [
-  {
-    label: null,
-    items: [{ href: "/admin", label: "Overview", icon: LayoutDashboard }],
-  },
-  {
-    label: "Question bank",
-    items: [
-      { href: "/admin/questions", label: "Coverage", icon: LibraryBig },
-      { href: "/admin/questions/topics", label: "Topic frequency", icon: ChartNoAxesColumn },
-      { href: "/admin/questions/import", label: "Import", icon: Download },
-    ],
-  },
-  {
-    label: "Students",
-    items: [
-      { href: "/admin/users", label: "Users", icon: Users },
-      { href: "/admin/schools", label: "Schools", icon: School },
-      { href: "/admin/ambassadors", label: "Ambassadors", icon: Handshake },
-      { href: "/admin/notifications", label: "Notifications", icon: Bell },
-    ],
-  },
-  {
-    label: "Admin",
-    items: [{ href: "/admin/settings", label: "Settings", icon: Settings }],
-  },
+const ITEMS = [
+  { href: "/admin", label: "Overview", icon: LayoutDashboard },
+  { href: "/admin/users", label: "Users", icon: Users },
+  { href: "/admin/ambassadors", label: "Ambassadors", icon: Handshake },
+  { href: "/admin/schools", label: "Schools", icon: School },
+  { href: "/admin/notifications", label: "Notifications", icon: Bell },
+  { href: "/admin/questions", label: "Questions", icon: LibraryBig },
+  { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
-/** Exact match, so Coverage is not lit up while Topic frequency is open. */
-const isActive = (pathname: string, href: string) => pathname === href || pathname === `${href}/`;
+/** A page is current for its own address and everything under it, except Overview which owns only /admin. */
+const isActive = (pathname: string, href: string) => (href === "/admin" ? pathname === href || pathname === `${href}/` : pathname === href || pathname.startsWith(`${href}/`));
 
 function AdminBrand() {
   return (
@@ -49,27 +31,22 @@ function AdminBrand() {
 
 function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
   return (
-    <nav aria-label="Admin" className="space-y-5">
-      {GROUPS.map((g, i) => (
-        <div key={g.label ?? i}>
-          {g.label ? <p className="mb-1 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g.label}</p> : null}
-          <ul className="space-y-0.5">
-            {g.items.map(({ href, label, icon: Icon }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  onClick={onNavigate}
-                  aria-current={isActive(pathname, href) ? "page" : undefined}
-                  className="flex h-11 items-center gap-3 rounded-xl px-3 font-display font-semibold text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary"
-                >
-                  <Icon className="size-5 shrink-0" aria-hidden />
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+    <nav aria-label="Admin">
+      <ul className="space-y-0.5">
+        {ITEMS.map(({ href, label, icon: Icon }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              onClick={onNavigate}
+              aria-current={isActive(pathname, href) ? "page" : undefined}
+              className="flex h-11 items-center gap-3 rounded-xl px-3 font-display font-semibold text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary"
+            >
+              <Icon className="size-5 shrink-0" aria-hidden />
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </nav>
   );
 }
