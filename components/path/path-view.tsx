@@ -37,10 +37,8 @@ function unitTarget(ordered: PathUnit[], index: number): SheetTarget {
 export function PathView() {
   const { profile } = useAppState();
   const params = useSearchParams();
-  // English has few topics, so it stays off the path. Its practice is in the other tabs.
-  const all = profile?.subjectIds ?? [];
-  const others = all.filter((id) => id !== "english");
-  const subjects = others.length > 0 ? others : all;
+  // English is in the list like any subject, but it is never the one the path opens on by itself.
+  const subjects = profile?.subjectIds ?? [];
   const [overview, setOverview] = useState<PathOverview | null>(null);
   const [overviewFailed, setOverviewFailed] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
@@ -63,7 +61,11 @@ export function PathView() {
   // With no choice made, the subject changes each day: round through the ones that have a path.
   const ready = overview !== null || overviewFailed;
   const withPath = subjects.filter(hasPath);
-  const pool = withPath.length > 0 ? withPath : subjects;
+  const byDefault = (ids: string[]) => {
+    const others = ids.filter((id) => id !== "english");
+    return others.length > 0 ? others : ids;
+  };
+  const pool = byDefault(withPath.length > 0 ? withPath : subjects);
   const subjectId = chosen ?? (ready ? (pool[today % pool.length] ?? null) : null);
 
   if (!profile || subjects.length === 0) return null;
@@ -89,6 +91,20 @@ export function PathView() {
     </div>
   );
 }
+
+/**
+ * A short name for the subject button, so a long one (Chemistry, Literature) never pushes the order switch beside it
+ * out of shape. The list under the button still shows the full short name.
+ */
+const BUTTON_NAME: Record<string, string> = {
+  chemistry: "Chem",
+  literature: "Lit",
+  economics: "Econ",
+  accounting: "Acct",
+  commerce: "Comm",
+  biology: "Bio",
+  physics: "Phys",
+};
 
 /** The subject button. It opens a short list under itself. */
 function SubjectPicker({
@@ -128,12 +144,12 @@ function SubjectPicker({
         aria-expanded={open}
         onClick={() => setOpen(!open)}
         className={cn(
-          "flex h-10 items-center gap-2 rounded-2xl border-2 border-b-4 bg-card pr-2.5 pl-1.5 font-display font-semibold transition focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+          "flex h-10 shrink-0 items-center gap-2 rounded-2xl border-2 border-b-4 bg-card pr-2.5 pl-1.5 font-display font-semibold transition focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
           open && "border-violet bg-violet-soft text-[#4C1D95]",
         )}
       >
         <SubjectIcon id={active} className="size-7 rounded-lg" iconClassName="size-4" />
-        {current?.shortName}
+        {BUTTON_NAME[active] ?? current?.shortName}
         <ChevronDown className="size-4 text-muted-foreground" aria-hidden />
       </button>
 

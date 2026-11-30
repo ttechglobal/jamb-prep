@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { SUBJECTS } from "@/lib/catalog";
 import type { Inline, Mark } from "@/lib/content/types";
+import type { KPAnim, KPBlock, KPChoice, KPLesson, KPQuestion, KPSection } from "./keypoints";
 import type { ReadBlock, ReadCatalogue, ReadLesson, ReadLessonSummary, ReadSection, ReadSubject } from "./types";
 
 /**
@@ -106,6 +107,105 @@ export async function readEmbedHtml(id: string): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * A Read & Learn lesson as data, without EXL's page or styling. The drawings come as SVG text, so they are cleaned
+ * here: no scripts, no event handlers, nothing that can reach outside the drawing. Fetched once and kept for hours.
+ */
+function cleanSvg(svg: string): string {
+  const start = svg.indexOf("<svg");
+  if (start < 0) return "";
+  return svg
+    .slice(start)
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, "")
+    .replace(/<(iframe|object|embed|style)\b[\s\S]*?(<\/(iframe|object|embed|style)>|\/>)/gi, "")
+    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*')/gi, "")
+    // Only links to another part of the same drawing (#id) are kept.
+    .replace(/(xlink:)?href\s*=\s*("(?!#)[^"]*"|'(?!#)[^']*')/gi, "");
+}
+
+const str = (v: unknown) => (typeof v === "string" ? v : "");
+const strs = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+
+function kpChoices(v: unknown): KPChoice[] {
+  return (Array.isArray(v) ? (v as Record<string, unknown>[]) : [])
+    .map((c) => ({ text: str(c.text), correct: c.correct === true, feedback: str(c.feedback) }))
+    .filter((c) => c.text);
+}
+
+type RawInteract = { hint?: string; start?: unknown; replaces?: unknown; choices?: { id?: unknown; label?: unknown; show?: unknown }[] };
+
+function kpBlock(b: Record<string, unknown>): KPBlock | null {
+  switch (b.type) {
+    case "text":
+      return str(b.text) ? { type: "text", text: str(b.text) } : null;
+    case "watchout":
+      return str(b.text) ? { type: "watchout", text: str(b.text) } : null;
+    case "table":
+      return { type: "table", head: strs(b.head), rows: (Array.isArray(b.rows) ? b.rows : []).map(strs) };
+    case "figure": {
+      const svg = cleanSvg(str(b.svg));
+      if (!svg) return null;
+      const i = b.interact as RawInteract | undefined;
+      const anim = b.anim as { dur?: unknown; parts?: unknown } | undefined;
+      return {
+        type: "figure",
+        alt: str(b.alt),
+        svg,
+        ...(i && Array.isArray(i.choices) && i.choices.length
+          ? {
+              interact: {
+                hint: str(i.hint) || undefined,
+                start: strs(i.start),
+                replaces: strs(i.replaces),
+                choices: i.choices.map((c) => ({ id: str(c.id), label: str(c.label), show: strs(c.show) })),
+              },
+            }
+          : {}),
+        ...(anim && typeof anim.dur === "number" && Array.isArray(anim.parts) ? { anim: anim as KPAnim } : {}),
+      };
+    }
+    case "example":
+      return { type: "example", label: str(b.label) || "Example", question: str(b.question), steps: strs(b.steps), answer: str(b.answer) };
+    case "check": {
+      const c = kpChoices(b.choices);
+      return c.length ? { type: "check", question: str(b.question), choices: c } : null;
+    }
+    default:
+      return null;
+  }
+}
+
+async function fetchKeypoints(id: string): Promise<KPLesson | null> {
+  "use cache";
+  cacheLife("hours");
+  const res = await fetch(`${BASE}/api/v1/read-and-learn/lessons/${id}/content`, { headers: { accept: "application/json" } });
+  // A missing lesson is an answer worth keeping. Any other failure throws, so it is never cached.
+  if (res.status === 404 || res.status === 400) return null;
+  if (!res.ok) throw new Error(`EXL ${res.status}`);
+  const raw = (await res.json()) as { data?: { content?: Record<string, unknown> } };
+  const c = raw.data?.content;
+  // A lesson in a format this app cannot show yet is "no data", and the reader falls back to EXL's own page.
+  if (!c || c.format !== "exl-keypoints-1" || !Array.isArray(c.sections)) return null;
+  const sections: KPSection[] = (c.sections as Record<string, unknown>[])
+    .map((s) => ({
+      id: str(s.id),
+      title: str(s.title),
+      blocks: (Array.isArray(s.blocks) ? (s.blocks as Record<string, unknown>[]) : []).map(kpBlock).filter((x): x is KPBlock => x !== null),
+    }))
+    .filter((s) => s.blocks.length > 0);
+  if (sections.length === 0) return null;
+  const practice: KPQuestion[] = (Array.isArray(c.practice) ? (c.practice as Record<string, unknown>[]) : [])
+    .map((q) => ({ level: str(q.level), question: str(q.question), choices: kpChoices(q.choices), solution: str(q.solution) }))
+    .filter((q) => q.question && q.choices.length > 0);
+  return { id, title: str(c.title), sections, practice, remember: str(c.remember) };
+}
+
+export async function readKeypoints(id: string): Promise<KPLesson | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  return fetchKeypoints(id);
 }
 
 /* Lesson content --------------------------------------------------------------------------------------- */

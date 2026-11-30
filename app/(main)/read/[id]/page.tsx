@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Loader2, X, Zap } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { KeypointsReader } from "@/components/read/keypoints-reader";
 import { LessonBlocks } from "@/components/read/lesson-blocks";
 import { StudyTimePrompt } from "@/components/study/study-time-prompt";
 import {
@@ -25,7 +26,8 @@ import { stillRunningNote, useStudyTimer } from "@/lib/study/session";
 import { data } from "@/lib/data";
 import { subjectPractice } from "@/lib/engine/presets";
 import { useAppState } from "@/lib/app-state";
-import { awardRead, getReadLesson, prefetchLesson } from "@/lib/read/client";
+import { awardRead, getReadContent, getReadLesson, prefetchLesson } from "@/lib/read/client";
+import type { KPLesson } from "@/lib/read/keypoints";
 import { READ_XP } from "@/lib/read/xp";
 import { cn } from "@/lib/utils";
 import { matchTopic } from "@/lib/read/match";
@@ -71,7 +73,7 @@ export default function ReaderPage() {
   }
 
   if (lesson.format === "embed") {
-    return <EmbedReader key={lesson.id} lesson={lesson} topicId={topic?.id ?? null} />;
+    return <LessonScreen key={lesson.id} lesson={lesson} topicId={topic?.id ?? null} />;
   }
 
   const sections = lesson.sections;
@@ -141,19 +143,119 @@ export default function ReaderPage() {
   );
 }
 
-/**
- * A Read & Learn lesson on its own full screen, like a game round: a close button, a progress bar that fills as the
- * student moves through the lesson, and XP at the end. The lesson itself is EXL's reader, in a frame.
- */
-function EmbedReader({ lesson, topicId }: { lesson: ReadLesson; topicId: string | null }) {
-  const router = useRouter();
-  const { start, starting } = useStartSession();
+/** Marks a lesson finished once and asks the server for the XP (20 the first time, nothing after). */
+function useFinish(lessonId: string) {
   const { isGuest, progress, setProgress } = useAppState();
-  const [frac, setFrac] = useState(0);
   const [done, setDone] = useState(false);
   const [award, setAward] = useState<{ awarded: number } | null>(null);
-  const frame = useRef<HTMLIFrameElement>(null);
   const finished = useRef(false);
+
+  const finish = useCallback(() => {
+    if (finished.current) return;
+    finished.current = true;
+    setDone(true);
+    if (isGuest) return;
+    awardRead(lessonId).then((r) => {
+      invalidate("user:read-done");
+      if (!r) return;
+      setAward(r);
+      if (r.awarded > 0) setProgress({ ...progress, xp: progress.xp + r.awarded });
+    });
+  }, [lessonId, isGuest, progress, setProgress]);
+
+  return { done, award, finish };
+}
+
+/**
+ * A Read & Learn lesson. The content comes as plain data and is shown in this app's own look; if a lesson has no
+ * data we can show (a newer format), EXL's own page is used in a frame instead.
+ */
+function LessonScreen({ lesson, topicId }: { lesson: ReadLesson; topicId: string | null }) {
+  const [content, setContent] = useState<KPLesson | null | undefined>(undefined);
+  const [frac, setFrac] = useState(0);
+  const { done, award, finish } = useFinish(lesson.id);
+
+  useEffect(() => {
+    let live = true;
+    getReadContent(lesson.id)
+      .then((c) => live && setContent(c))
+      .catch(() => live && setContent(null));
+    return () => {
+      live = false;
+    };
+  }, [lesson.id]);
+
+  const onProgress = useCallback((f: number) => setFrac(f), []);
+  const onFrame = useCallback((f: number) => setFrac((cur) => Math.max(cur, f)), []);
+
+  return (
+    <ReaderShell lesson={lesson} topicId={topicId} frac={done ? 1 : frac} done={done} award={award}>
+      {content === undefined ? (
+        <div className="min-w-0 flex-1 space-y-3 px-4 pt-3" aria-busy="true" aria-label="Loading the lesson">
+          <Skeleton className="h-7 w-2/3" />
+          <Skeleton className="h-20 w-full" />
+          <Skeleton className="h-40 w-full" />
+        </div>
+      ) : content ? (
+        <KeypointsReader key={lesson.id} lesson={content} finished={done} onProgress={onProgress} onFinish={finish} />
+      ) : (
+        <EmbedFrame lesson={lesson} onProgress={onFrame} onFinish={finish} />
+      )}
+    </ReaderShell>
+  );
+}
+
+/** EXL's own lesson page in a sandboxed frame. It tells us where the student is and when they reach the end. */
+function EmbedFrame({ lesson, onProgress, onFinish }: { lesson: ReadLesson; onProgress: (f: number) => void; onFinish: () => void }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+
+  useEffect(() => {
+    function onMessage(e: MessageEvent) {
+      if (e.source !== frame.current?.contentWindow) return;
+      const m = e.data as { source?: string; type?: string; section?: number; sections?: number };
+      if (m?.source !== "exl-lesson") return;
+      if (typeof m.section === "number" && typeof m.sections === "number" && m.sections > 0) {
+        onProgress(Math.min(1, Math.max(0, (m.section - 1) / m.sections)));
+      }
+      if (m.type === "complete" || m.type === "finish") onFinish();
+    }
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [onProgress, onFinish]);
+
+  return (
+    <iframe
+      ref={frame}
+      title={lesson.title}
+      src={`/api/read/embed/${lesson.id}`}
+      // No sandbox attribute: the page itself arrives with a CSP sandbox header (scripts only, no access to this app).
+      className="min-h-0 min-w-0 flex-1 border-0 bg-background"
+    />
+  );
+}
+
+/**
+ * A lesson on its own full screen, like a game round: a close button, a progress bar that fills as the student moves
+ * through the lesson, XP at the end, and on a desktop the topic's other lessons beside it.
+ */
+function ReaderShell({
+  lesson,
+  topicId,
+  frac,
+  done,
+  award,
+  children,
+}: {
+  lesson: ReadLesson;
+  topicId: string | null;
+  frac: number;
+  done: boolean;
+  award: { awarded: number } | null;
+  children: React.ReactNode;
+}) {
+  const router = useRouter();
+  const { start, starting } = useStartSession();
+  const { isGuest } = useAppState();
   const studyTimer = useStudyTimer();
   const runningNote = stillRunningNote(studyTimer);
   const [confirmLeave, setConfirmLeave] = useState(false);
@@ -161,34 +263,6 @@ function EmbedReader({ lesson, topicId }: { lesson: ReadLesson; topicId: string 
   const where = useMemo(() => (catalogue ? locateLesson(catalogue, lesson.id) : null), [catalogue, lesson.id]);
   // The lesson just finished counts as read straight away, before the saved list catches up.
   const isRead = (id: string) => readIds.has(id) || (done && id === lesson.id);
-
-  // The lesson reports where the student is and when they reach the end.
-  useEffect(() => {
-    function onMessage(e: MessageEvent) {
-      if (e.source !== frame.current?.contentWindow) return;
-      const m = e.data as { source?: string; type?: string; section?: number; sections?: number };
-      if (m?.source !== "exl-lesson") return;
-      if (typeof m.section === "number" && typeof m.sections === "number" && m.sections > 0) {
-        const next = Math.min(1, Math.max(0, (m.section - 1) / m.sections));
-        setFrac((f) => Math.max(f, next));
-      }
-      if ((m.type === "complete" || m.type === "finish") && !finished.current) {
-        finished.current = true;
-        setFrac(1);
-        setDone(true);
-        if (!isGuest) {
-          awardRead(lesson.id).then((r) => {
-            invalidate("user:read-done");
-            if (!r) return;
-            setAward(r);
-            if (r.awarded > 0) setProgress({ ...progress, xp: progress.xp + r.awarded });
-          });
-        }
-      }
-    }
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
-  }, [lesson.id, isGuest, progress, setProgress]);
 
   // Back to wherever the student came from, usually their study path.
   const leave = () => (window.history.length > 1 ? router.back() : router.push("/read"));
@@ -251,13 +325,7 @@ function EmbedReader({ lesson, topicId }: { lesson: ReadLesson; topicId: string 
       </div>
 
       <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 gap-5 lg:px-3">
-        <iframe
-          ref={frame}
-          title={lesson.title}
-          src={`/api/read/embed/${lesson.id}`}
-          // No sandbox attribute: the page itself arrives with a CSP sandbox header (scripts only, no access to this app).
-          className="min-h-0 min-w-0 flex-1 border-0 bg-background"
-        />
+        {children}
 
         {/* On a desktop, the topic's lessons sit beside the lesson so the student can see where they are. */}
         {where ? (

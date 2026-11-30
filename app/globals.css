@@ -211,3 +211,8 @@
   }
   [data-confetti] { display: none; }
 }
+
+/* Lesson drawings come with their own handwriting-style font stack; they are drawn in the app's font instead. */
+.kp-figure svg text {
+  font-family: var(--font-display), system-ui, sans-serif !important;
+}
