@@ -5,7 +5,7 @@ import { Logo } from "@/components/brand/logo";
 import { Meter } from "@/components/game/game-ui";
 import { LaunchVideo } from "@/components/landing/launch-video";
 import { StartPractisingButton } from "@/components/landing/start-practising-button";
-import { InstallButton } from "@/components/pwa/install-button";
+import { LandingInstall } from "@/components/apk/landing-install";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -88,7 +88,7 @@ export function LandingPage({ from = null }: { from?: string | null }) {
             <p className="mt-3 text-sm text-white/70 max-sm:text-center">
               {from ? `${from}'s invite stays with you until you sign up.` : "No sign-up needed to start."}
             </p>
-            <InstallButton className="mt-2" />
+            <LandingInstall referred={Boolean(from)} className="mt-2" />
           </div>
 
           <HeroPreview />

@@ -1,11 +1,15 @@
 "use client";
 
-import { Bell, Download, Share, X } from "lucide-react";
+import { Bell, Download, Share, WifiOff, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { ApkDialog } from "@/components/apk/apk-dialog";
 import { usePwa } from "@/components/pwa/pwa-provider";
+import { useApkOffer } from "@/hooks/use-apk";
+import { apkDownloaded } from "@/lib/apk";
+import { useAppState } from "@/lib/app-state";
 import { Button } from "@/components/ui/button";
 
-type Kind = "install" | "reminders";
+type Kind = "offline" | "install" | "reminders";
 
 const DELAY_MS = 30_000; // a student gets settled before being asked anything
 const REPEAT_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
@@ -52,7 +56,10 @@ const nudgedThisSession = () => {
  */
 export function AppNudges() {
   const pwa = usePwa();
+  const apk = useApkOffer();
+  const { isGuest } = useAppState();
   const [kind, setKind] = useState<Kind | null>(null);
+  const [apkOpen, setApkOpen] = useState(false);
 
   const installable = pwa.canInstall || pwa.needsIosSteps;
   const remindable = pwa.reminders === "off";
@@ -60,16 +67,36 @@ export function AppNudges() {
   useEffect(() => {
     if (kind || nudgedThisSession()) return;
     const id = window.setTimeout(() => {
-      const next: Kind | null = installable && due("install") ? "install" : remindable && due("reminders") ? "reminders" : null;
+      // The offline app comes first for a signed-in student on Android, once the file is ready and not yet downloaded here.
+      const next: Kind | null =
+        apk && !isGuest && !apkDownloaded() && due("offline")
+          ? "offline"
+          : installable && due("install")
+            ? "install"
+            : remindable && due("reminders")
+              ? "reminders"
+              : null;
       if (!next) return;
       markShown(next);
       setKind(next);
     }, DELAY_MS);
     return () => window.clearTimeout(id);
-  }, [kind, installable, remindable]);
+  }, [kind, installable, remindable, apk, isGuest]);
 
   // Once the thing has been done (installed, or reminders on), the sheet goes away by itself.
   const finished = (kind === "install" && !installable) || (kind === "reminders" && !remindable);
+  if (apkOpen) {
+    return (
+      <ApkDialog
+        open
+        onClose={() => {
+          setApkOpen(false);
+          setKind(null);
+        }}
+        onDownload={() => setKind(null)}
+      />
+    );
+  }
   if (!kind || finished) return null;
 
   const close = () => setKind(null);
@@ -78,14 +105,33 @@ export function AppNudges() {
     <div className="pointer-events-none fixed inset-x-0 bottom-20 z-40 p-3 sm:bottom-0 sm:left-auto sm:right-4 sm:max-w-sm sm:p-0 sm:pb-4">
       <section
         role="dialog"
-        aria-label={kind === "install" ? "Install JAMB Prep" : "Practice reminders"}
+        aria-label={kind === "offline" ? "Study offline" : kind === "install" ? "Install JAMB Prep" : "Practice reminders"}
         className="game-card pointer-events-auto relative flex items-start gap-3 p-4 shadow-lg animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none"
       >
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gold-soft text-gold-ink">
-          {kind === "install" ? <Download className="size-5" aria-hidden /> : <Bell className="size-5" aria-hidden />}
+          {kind === "offline" ? (
+            <WifiOff className="size-5" aria-hidden />
+          ) : kind === "install" ? (
+            <Download className="size-5" aria-hidden />
+          ) : (
+            <Bell className="size-5" aria-hidden />
+          )}
         </span>
         <div className="min-w-0 flex-1 pr-8">
-          {kind === "install" ? (
+          {kind === "offline" ? (
+            <>
+              <h2 className="text-lg font-semibold leading-tight">Study offline</h2>
+              <p className="mt-0.5 text-sm text-muted-foreground">Get the Android app, download your subjects once, and practise with no data.</p>
+              <div className="mt-3 flex gap-2">
+                <Button size="lg" onClick={() => setApkOpen(true)}>
+                  Get the app
+                </Button>
+                <Button variant="ghost" size="lg" onClick={close}>
+                  Not now
+                </Button>
+              </div>
+            </>
+          ) : kind === "install" ? (
             <>
               <h2 className="text-lg font-semibold leading-tight">Add JAMB Prep to your phone</h2>
               <p className="mt-0.5 text-sm text-muted-foreground">
