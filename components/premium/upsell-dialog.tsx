@@ -4,7 +4,6 @@ import Link from "next/link";
 import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { FREE_TOPIC_LIMIT } from "@/lib/free-access";
 import { PREMIUM_LENGTH, PREMIUM_PRICE_NAIRA } from "@/lib/premium";
 import { cn } from "@/lib/utils";
 
@@ -24,9 +23,8 @@ export function UpsellDialog({ open, onClose, what = "This topic" }: { open: boo
           </span>
           <DialogTitle className="font-display text-xl leading-tight font-semibold">{what} is on Premium</DialogTitle>
         </div>
-        <DialogDescription className="leading-snug">
-          Free accounts get the first {FREE_TOPIC_LIMIT} topics of every subject, plus Quick Five and the games. Premium opens every topic and unlimited mocks:
-          ₦{PREMIUM_PRICE_NAIRA.toLocaleString("en-NG")} for {PREMIUM_LENGTH}.
+        <DialogDescription className="font-display text-lg font-semibold text-foreground">
+          ₦{PREMIUM_PRICE_NAIRA.toLocaleString("en-NG")} for {PREMIUM_LENGTH}
         </DialogDescription>
         <Link href="/upgrade" className="mt-1 flex h-13 items-center justify-center rounded-2xl border-b-4 border-gold-edge bg-gold font-display text-lg font-semibold text-gold-ink">
           Subscribe

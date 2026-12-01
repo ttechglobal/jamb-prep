@@ -73,7 +73,6 @@ export default function ReaderPage() {
           <Lock className="size-7" strokeWidth={2.4} />
         </span>
         <h1 className="mt-4 text-2xl font-semibold">This lesson is on Premium</h1>
-        <p className="mt-1 text-muted-foreground">Free accounts read the first 5 topics of each subject. Subscribe to read the rest.</p>
         <Link href="/upgrade" className="mt-5 flex h-13 items-center justify-center rounded-2xl border-b-4 border-gold-edge bg-gold font-display text-lg font-semibold text-gold-ink">
           Subscribe
         </Link>
