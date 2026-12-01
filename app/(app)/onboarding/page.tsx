@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/logo";
@@ -12,6 +12,8 @@ import { SubjectPicker, isValidSubjectSelection } from "@/components/profile/sub
 import { SubjectTargets } from "@/components/profile/subject-targets";
 import { StartChoice } from "@/components/path/start-choice";
 import { track } from "@/lib/analytics";
+import { data } from "@/lib/data";
+import { quickFive } from "@/lib/engine/presets";
 import { setPathPrefs } from "@/lib/path/client";
 import { HOME_HREF, PATH_ENABLED } from "@/lib/path/flag";
 import type { PathMode } from "@/lib/path/types";
@@ -44,6 +46,10 @@ export default function OnboardingPage() {
   );
   const [targets, setTargets] = useState<Record<string, number>>(profile?.subjectTargets ?? {});
   const [startMode, setStartMode] = useState<PathMode>("path");
+  // Saving and opening the app can take several seconds on a phone network, so the button has to show it.
+  const [saving, setSaving] = useState(false);
+  // Next keeps visited pages alive, so a return to this one must not still be "saving".
+  useEffect(() => () => setSaving(false), []);
 
   useEffect(() => {
     if (hydrated && !account) router.replace("/register");
@@ -53,8 +59,10 @@ export default function OnboardingPage() {
   const last = step === STEPS.length - 1;
 
   async function next() {
-    if (!canContinue) return;
+    if (!canContinue || saving) return;
     if (!last) return setStep(step + 1);
+    setSaving(true);
+    const firstTime = !profile;
     try {
       await saveProfile({ displayName: name.trim(), subjectIds: subjects, subjectTargets: targetsFor(subjects, targets) });
       void track("onboarding_done");
@@ -62,8 +70,13 @@ export default function OnboardingPage() {
         // A failed save only means the Home card asks again later, so it never blocks setup.
         await setPathPrefs(startMode, null).catch(() => {});
       }
-      router.push(HOME_HREF);
+      // A new student goes straight into five questions, in the first subject they picked after English.
+      // If the round can't be started, they land on Home as before.
+      const first = firstTime ? await data.startSession(quickFive([subjects[1]])).catch(() => null) : null;
+      if (first) router.replace(`/session/${first.id}`);
+      else router.push(HOME_HREF);
     } catch (err) {
+      setSaving(false);
       toast.error(err instanceof Error ? err.message : "Couldn't save. Try again.");
     }
   }
@@ -129,12 +142,13 @@ export default function OnboardingPage() {
 
           <div className="sticky bottom-0 mt-8 flex gap-3 bg-background pb-2 pt-3">
             {step > 0 ? (
-              <Button type="button" variant="outline" size="xl" onClick={() => setStep(step - 1)} aria-label="Back">
+              <Button type="button" variant="outline" size="xl" disabled={saving} onClick={() => setStep(step - 1)} aria-label="Back">
                 <ArrowLeft aria-hidden />
               </Button>
             ) : null}
-            <Button type="submit" size="xl" className="flex-1" disabled={!canContinue}>
-              {last ? (PATH_ENABLED && startMode === "path" ? "Start with my path" : "Start practising") : "Continue"}
+            <Button type="submit" size="xl" className="flex-1" disabled={!canContinue || saving}>
+              {saving ? <Loader2 className="animate-spin" aria-hidden /> : null}
+              {saving ? "Setting up…" : !last ? "Continue" : profile ? "Save" : "Answer 5 questions"}
             </Button>
           </div>
         </form>

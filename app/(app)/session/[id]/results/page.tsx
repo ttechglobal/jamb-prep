@@ -13,6 +13,7 @@ import { partnerAction } from "@/lib/partners/client";
 import { useAppState } from "@/lib/app-state";
 import { data } from "@/lib/data";
 import { MODE_LABEL } from "@/lib/engine/presets";
+import { HOME_HREF } from "@/lib/path/flag";
 import { GUEST_FREE_ROUNDS } from "@/lib/game/rules";
 import { subjectStyle } from "@/lib/game/subject-style";
 import { SUBJECTS } from "@/lib/catalog";
@@ -176,7 +177,7 @@ function Results() {
           Review answers
         </Link>
         {!isGuest ? (
-          <Link href="/practice" className="py-2 text-center font-display font-semibold text-muted-foreground hover:text-foreground">
+          <Link href={HOME_HREF} className="py-2 text-center font-display font-semibold text-muted-foreground hover:text-foreground">
             Done
           </Link>
         ) : null}

@@ -23,11 +23,16 @@ function askedTitle(index: number) {
   return ["Most asked", "Often asked", "Rounding out"][index] ?? `More topics ${index - 2}`;
 }
 
+/** On Premium for a free account: past the first `freeLimit` units of the syllabus. No limit means nothing is. */
+const locked = (u: PathUnit, freeLimit: number | undefined) => freeLimit !== undefined && u.syllabusRank > freeLimit;
+
 /**
  * Splits the ordered units into sections. Syllabus order follows the syllabus themes ("Algebra"), and
- * a topic nobody has themed yet lands under "More topics". Most-asked order is groups of five.
+ * a topic nobody has themed yet lands under "More topics". Most-asked order is groups of five. For a free
+ * account (`freeLimit` set) the open topics come first there, so the trail never starts on a padlock; in
+ * syllabus order they are first already.
  */
-export function buildSections(units: PathUnit[], order: PathOrder, checkpoints: PathCheckpoint[]): PathSection[] {
+export function buildSections(units: PathUnit[], order: PathOrder, checkpoints: PathCheckpoint[], freeLimit?: number): PathSection[] {
   const ordered = orderUnits(units, order);
   const groups: { title: string; units: PathUnit[] }[] = [];
 
@@ -39,8 +44,11 @@ export function buildSections(units: PathUnit[], order: PathOrder, checkpoints: 
       else groups.push({ title, units: [unit] });
     }
   } else {
-    for (let i = 0; i < ordered.length; i += SECTION_SIZE) {
-      groups.push({ title: askedTitle(groups.length), units: ordered.slice(i, i + SECTION_SIZE) });
+    const open = freeLimit === undefined ? [] : ordered.filter((u) => !locked(u, freeLimit));
+    const rest = freeLimit === undefined ? ordered : ordered.filter((u) => locked(u, freeLimit));
+    if (open.length) groups.push({ title: "Free topics", units: open });
+    for (let i = 0; i < rest.length; i += SECTION_SIZE) {
+      groups.push({ title: askedTitle(i / SECTION_SIZE), units: rest.slice(i, i + SECTION_SIZE) });
     }
   }
 

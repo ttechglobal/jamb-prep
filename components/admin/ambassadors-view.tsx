@@ -28,6 +28,12 @@ const owed = (r: AmbassadorRow) => Math.max(r.earned_kobo - r.paid_out_kobo, 0);
 /** Each ambassador as one row. Opening one loads the people they brought in and their payouts, in one call. */
 export function AmbassadorsView({ rows }: { rows: AmbassadorRow[] }) {
   const [list, setList] = useState(rows);
+  // A refresh hands down new rows. Search, sort and anything open stay as they were.
+  const [from, setFrom] = useState(rows);
+  if (from !== rows) {
+    setFrom(rows);
+    setList(rows);
+  }
   const [openId, setOpenId] = useState<string | null>(null);
   const open = list.find((r) => r.id === openId);
 

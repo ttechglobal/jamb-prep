@@ -1,6 +1,7 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import Link from "next/link";
 import { AdminPage } from "@/components/admin/gate";
+import { RefreshButton } from "@/components/admin/refresh-button";
 import { DailyChart, type DayPoint } from "@/components/admin/daily-chart";
 import { adminDb } from "@/lib/admin/auth";
 import { naira } from "@/lib/admin/premium";
@@ -46,7 +47,12 @@ async function OverviewData({ searchParams }: { searchParams: Promise<{ days?: s
   const days = PERIODS.includes(asked) ? asked : 14;
   const db = adminDb();
   const [current, previous] = await Promise.all([db.rpc("admin_overview", { p_days: days }), db.rpc("admin_overview_prev", { p_days: days })]);
-  if (current.error || !current.data) return <p role="alert">Couldn&apos;t load the numbers. Refresh to try again.</p>;
+  if (current.error || !current.data) return (
+      <div className="space-y-3">
+        <p role="alert">Couldn&apos;t load the numbers. Press Refresh to try again.</p>
+        <RefreshButton />
+      </div>
+    );
   const o = current.data as Overview;
   const prev = (previous.data ?? null) as Prev | null;
 
@@ -55,6 +61,7 @@ async function OverviewData({ searchParams }: { searchParams: Promise<{ days?: s
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-semibold">Overview</h1>
+        <RefreshButton />
         <nav aria-label="Period" className="ml-auto flex rounded-xl bg-muted p-1">
           {PERIODS.map((p) => (
             <Link

@@ -27,6 +27,12 @@ const SORTS = { recent: "Last active", rounds: "Most rounds", newest: "Newest" }
  */
 export function UsersView({ rows, days }: { rows: UserRow[]; days: number }) {
   const [list, setList] = useState(rows);
+  // A refresh hands down new rows. Search, sort and anything open stay as they were.
+  const [from, setFrom] = useState(rows);
+  if (from !== rows) {
+    setFrom(rows);
+    setList(rows);
+  }
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<keyof typeof SORTS>("recent");
   const [premiumOnly, setPremiumOnly] = useState(false);

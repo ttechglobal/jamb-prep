@@ -17,7 +17,7 @@ import { useAppState } from "@/lib/app-state";
 import { SUBJECTS } from "@/lib/catalog";
 import { quickFive } from "@/lib/engine/presets";
 import { getPath, getPathOverview, setPathPrefs } from "@/lib/path/client";
-import { buildSections, isStarted, nextUnit, orderUnits } from "@/lib/path/layout";
+import { buildSections, isStarted, nextUnit } from "@/lib/path/layout";
 import type { PathData, PathOrder, PathOverview, PathUnit } from "@/lib/path/types";
 import { cn } from "@/lib/utils";
 
@@ -226,6 +226,7 @@ function SubjectPath({ subjectId, openId, picker }: { subjectId: string; openId:
   const [sheet, setSheet] = useState<SheetTarget | null>(null);
   const [upsell, setUpsell] = useState(false);
   const premium = usePremium();
+  const freeLimit = premium ? undefined : FREE_TOPIC_LIMIT;
   // A free account gets the first five topics of the syllabus. The rest show a lock and open the Premium sheet.
   const isLocked = (u: PathUnit) => !premium && u.syllabusRank > FREE_TOPIC_LIMIT;
   const subject = SUBJECTS.find((s) => s.id === subjectId);
@@ -240,7 +241,7 @@ function SubjectPath({ subjectId, openId, picker }: { subjectId: string; openId:
         setOrder(initial);
         // A link that names a topic opens that topic's sheet straight away.
         if (openId) {
-          const list = orderUnits(d.units, initial);
+          const list = buildSections(d.units, initial, d.checkpoints, freeLimit).flatMap((s) => s.units);
           const i = list.findIndex((u) => u.id === openId);
           if (i >= 0) {
             if (!premium && list[i].syllabusRank > FREE_TOPIC_LIMIT) setUpsell(true);
@@ -256,8 +257,9 @@ function SubjectPath({ subjectId, openId, picker }: { subjectId: string; openId:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [subjectId]);
 
-  const sections = useMemo(() => (data ? buildSections(data.units, order, data.checkpoints) : []), [data, order]);
-  const ordered = useMemo(() => (data ? orderUnits(data.units, order) : []), [data, order]);
+  const sections = useMemo(() => (data ? buildSections(data.units, order, data.checkpoints, freeLimit) : []), [data, order, freeLimit]);
+  // The same order as on screen, so a topic's number matches its place on the trail.
+  const ordered = useMemo(() => sections.flatMap((s) => s.units), [sections]);
   // "Next up" only points at a topic this student can open.
   const next = data ? nextUnit(data.units.filter((u) => !isLocked(u)), order) : null;
 
