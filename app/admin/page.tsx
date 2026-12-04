@@ -8,11 +8,18 @@ import { naira } from "@/lib/admin/premium";
 import { MODE_LABEL } from "@/lib/engine/presets";
 import { cn } from "@/lib/utils";
 
+interface Mode {
+  mode: keyof typeof MODE_LABEL | "path";
+  started: number;
+  completed: number;
+  students: number;
+}
+
 interface Overview {
   days: number;
   funnel: { step: string; visitors: number }[];
   daily: DayPoint[];
-  modes: { mode: keyof typeof MODE_LABEL; started: number; completed: number; students: number }[];
+  modes: Mode[];
   users: {
     members: number;
     joined: number;
@@ -22,6 +29,17 @@ interface Overview {
     premium_active: number;
     payers: number;
     revenue_kobo: number;
+  };
+}
+interface Features {
+  modes: Mode[];
+  read: {
+    opened_read: number;
+    opened_lesson: number;
+    lessons_opened: number;
+    finished_students: number;
+    lessons_finished: number;
+    counting_since: string | null;
   };
 }
 interface Prev {
@@ -46,7 +64,11 @@ async function OverviewData({ searchParams }: { searchParams: Promise<{ days?: s
   const asked = Number((await searchParams).days);
   const days = PERIODS.includes(asked) ? asked : 14;
   const db = adminDb();
-  const [current, previous] = await Promise.all([db.rpc("admin_overview", { p_days: days }), db.rpc("admin_overview_prev", { p_days: days })]);
+  const [current, previous, extra] = await Promise.all([
+    db.rpc("admin_overview", { p_days: days }),
+    db.rpc("admin_overview_prev", { p_days: days }),
+    db.rpc("admin_features", { p_days: days }),
+  ]);
   if (current.error || !current.data) return (
       <div className="space-y-3">
         <p role="alert">Couldn&apos;t load the numbers. Press Refresh to try again.</p>
@@ -55,7 +77,9 @@ async function OverviewData({ searchParams }: { searchParams: Promise<{ days?: s
     );
   const o = current.data as Overview;
   const prev = (previous.data ?? null) as Prev | null;
-
+  // Until the database has this function, the older list (with the path inside Subject Practice) still shows.
+  const features = (extra.data ?? null) as Features | null;
+  const modes = features?.modes ?? o.modes;
 
   return (
     <div className="space-y-5">
@@ -100,18 +124,18 @@ async function OverviewData({ searchParams }: { searchParams: Promise<{ days?: s
             <span className="mr-1 inline-block size-2.5 rounded-sm bg-brand-bright/35 align-middle" /> started
             <span className="mx-1 ml-3 inline-block size-2.5 rounded-sm bg-primary align-middle" /> finished
           </p>
-          {o.modes.length ? (
+          {modes.length ? (
             <ul className="mt-3 space-y-3">
-              {o.modes.map((m) => (
+              {modes.map((m) => (
                 <li key={m.mode}>
                   <div className="flex items-baseline gap-2 text-sm">
-                    <span className="font-semibold">{MODE_LABEL[m.mode] ?? m.mode}</span>
+                    <span className="font-semibold">{m.mode === "path" ? "Study path" : (MODE_LABEL[m.mode] ?? m.mode)}</span>
                     <span className="ml-auto text-muted-foreground">
                       {m.completed} of {m.started} finished ({pct(m.completed, m.started)}%) · {m.students} {m.students === 1 ? "student" : "students"}
                     </span>
                   </div>
                   <div className="mt-1 h-3 rounded-full bg-muted">
-                    <div className="relative h-3 rounded-full bg-brand-bright/35" style={{ width: `${pct(m.started, Math.max(...o.modes.map((x) => x.started)))}%` }}>
+                    <div className="relative h-3 rounded-full bg-brand-bright/35" style={{ width: `${pct(m.started, Math.max(...modes.map((x) => x.started)))}%` }}>
                       <div className="absolute inset-y-0 left-0 rounded-full bg-primary" style={{ width: `${pct(m.completed, m.started)}%` }} />
                     </div>
                   </div>
@@ -122,9 +146,32 @@ async function OverviewData({ searchParams }: { searchParams: Promise<{ days?: s
             <p className="mt-2 text-muted-foreground">No rounds in this period yet.</p>
           )}
         </section>
-
       </div>
+
+      {features ? <ReadUsage read={features.read} days={days} /> : null}
     </div>
+  );
+}
+
+function ReadUsage({ read, days }: { read: Features["read"]; days: number }) {
+  const since = read.counting_since
+    ? new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", timeZone: "Africa/Lagos" }).format(new Date(read.counting_since))
+    : null;
+  return (
+    <section aria-labelledby="read-t">
+      <h2 id="read-t" className="text-lg font-semibold">
+        Read
+      </h2>
+      <p className="text-sm text-muted-foreground">
+        Last {days} days. {since ? `Opening has been counted since ${since}.` : "Opening is counted from now on. Nothing has arrived yet."}
+      </p>
+      <div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Card label="Opened Read" value={read.opened_read} note="people who saw the Read page" />
+        <Card label="Opened a lesson" value={read.opened_lesson} note={`${read.lessons_opened} lesson opens`} />
+        <Card label="Finished a lesson" value={read.finished_students} note="members who reached the end" />
+        <Card label="Lessons finished" value={read.lessons_finished} note="counted once per student" />
+      </div>
+    </section>
   );
 }
 

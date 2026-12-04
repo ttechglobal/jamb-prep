@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { BookOpen, ChevronRight, Lock, Search } from "lucide-react";
 import { useEffect, useState } from "react";
+import { TrackView } from "@/components/analytics/track-view";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePremium } from "@/hooks/use-premium";
@@ -51,6 +52,7 @@ export default function ReadPage() {
 
   return (
     <div>
+      <TrackView name="read_view" />
       <header>
         <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">Read</h1>
         <p className="mt-0.5 text-muted-foreground">Short notes by topic. Read, then practise.</p>

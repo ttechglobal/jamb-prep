@@ -1,7 +1,7 @@
 # Mobile app usage tracking: brief for the app chat
 
 Status 2026-12-01: `app_sync` is written in `supabase/migrations/20261201000004_mobile_app_usage.sql` and tested
-with `npm run db:test:usage`. It works once that migration is applied to the live database (`npm run db:push`).
+with `npm run db:test:usage`. The migration was applied to the live database on 2026-12-04, so it works now.
 Admin shows the numbers under **Mobile app**.
 
 ## What is true today

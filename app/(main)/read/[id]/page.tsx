@@ -21,6 +21,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { usePremium } from "@/hooks/use-premium";
 import { useReadData } from "@/hooks/use-read-data";
 import { useStartSession } from "@/hooks/use-start-session";
+import { trackOnce } from "@/lib/analytics";
 import { invalidate } from "@/lib/cache";
 import { isLessonLocked, locateLesson } from "@/lib/read/next";
 import { stillRunningNote, useStudyTimer } from "@/lib/study/session";
@@ -94,7 +95,12 @@ export default function ReaderPage() {
   }
 
   if (lesson.format === "embed") {
-    return <LessonScreen key={lesson.id} lesson={lesson} topicId={topic?.id ?? null} />;
+    return (
+      <>
+        <LessonOpened key={`seen-${lesson.id}`} id={lesson.id} />
+        <LessonScreen key={lesson.id} lesson={lesson} topicId={topic?.id ?? null} />
+      </>
+    );
   }
 
   const sections = lesson.sections;
@@ -104,6 +110,7 @@ export default function ReaderPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
+      <LessonOpened key={lesson.id} id={lesson.id} />
       <Link href="/read" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" aria-hidden /> All notes
       </Link>
@@ -162,6 +169,14 @@ export default function ReaderPage() {
       ) : null}
     </div>
   );
+}
+
+/** Counts a lesson as opened, once per visit to the site. Only rendered when the student can actually read it. */
+function LessonOpened({ id }: { id: string }) {
+  useEffect(() => {
+    trackOnce("lesson_open", { lesson: id }, `lesson_open:${id}`);
+  }, [id]);
+  return null;
 }
 
 /** Marks a lesson finished once and asks the server for the XP (20 the first time, nothing after). */
