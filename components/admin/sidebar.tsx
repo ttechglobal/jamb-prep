@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Handshake, LayoutDashboard, LibraryBig, Menu, School, Settings, Users, X } from "lucide-react";
+import { Bell, Handshake, LayoutDashboard, LibraryBig, Menu, School, Settings, Smartphone, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -12,6 +12,7 @@ const ITEMS = [
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/ambassadors", label: "Ambassadors", icon: Handshake },
   { href: "/admin/schools", label: "Schools", icon: School },
+  { href: "/admin/app", label: "Mobile app", icon: Smartphone },
   { href: "/admin/notifications", label: "Notifications", icon: Bell },
   { href: "/admin/questions", label: "Questions", icon: LibraryBig },
   { href: "/admin/settings", label: "Settings", icon: Settings },

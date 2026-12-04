@@ -12,6 +12,7 @@
     "path:suggest": "node --env-file=.env.local scripts/path-suggest.mjs",
     "db:test:path": "node --env-file=.env.local supabase/tests/path.test.mjs",
     "db:test:offline": "node --env-file=.env.local supabase/tests/offline.test.mjs",
+    "db:test:usage": "node --env-file=.env.local supabase/tests/app-usage.test.mjs",
     "db:check": "node --env-file=.env.local scripts/check-bank.mjs",
     "bank:gaps": "node --disable-warning=ExperimentalWarning --env-file=.env.local scripts/gap-report.mjs",
     "ai:import": "node --disable-warning=ExperimentalWarning --env-file=.env.local scripts/ai-import.mjs",

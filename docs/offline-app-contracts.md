@@ -43,6 +43,12 @@ Queue events locally and upload with `school_sync` when online (on launch, after
 
 No names and no personal data. Props up to 4000 characters; the server drops the rest.
 
+### Student mode usage
+
+`app_sync(p_install_id, p_events, p_app_version, p_platform)`, max 100 events, returns `{accepted:n}`, error
+`bad_batch`. Events and screen names are in `docs/mobile-usage-tracking.md`. `school_sync` also accepts
+`screen_view` `{screen}`.
+
 ### Campaigns and settings
 
 | Function | Returns |
