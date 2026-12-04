@@ -6,6 +6,7 @@ import postgres from "postgres";
 
 const sql = postgres(process.env.SUPABASE_DB_URL, { max: 1, prepare: false, onnotice: () => {} });
 const MIGRATION = new URL("../migrations/20261204000001_path_and_read_usage.sql", import.meta.url);
+const STUDY = new URL("../migrations/20261204000002_admin_study.sql", import.meta.url);
 
 let passed = 0;
 const failures = [];
@@ -56,6 +57,34 @@ try {
       from public.practice_sessions where started_at >= ((now() at time zone 'Africa/Lagos')::date - 6)::timestamp at time zone 'Africa/Lagos'`;
     const started = (m) => after.modes.find((x) => x.mode === m)?.started ?? 0;
     check("path rounds are listed apart from Subject Practice", started("path") === path && started("subject") === subject, after.modes);
+
+    // What people study, by subject, topic and lesson.
+    await tx.unsafe("reset role");
+    const [{ study }] = await tx`select to_regprocedure('public.admin_study(int)') is not null as study`;
+    if (!study) await tx.unsafe(readFileSync(STUDY, "utf8"));
+    const LESSON = "00000000-0000-4000-8000-00000000abcd";
+    await as("anon");
+    for (const visitor of ["zz-test-visitor-1", "zz-test-visitor-1", "zz-test-visitor-2"]) {
+      await tx`select public.track_event(${visitor}, 'lesson_open', ${tx.json({ lesson: LESSON })})`;
+    }
+    try {
+      await tx.savepoint((s) => s`select public.admin_study(7)`);
+      check("the app cannot read the study numbers", false, "was allowed");
+    } catch (e) {
+      check("the app cannot read the study numbers", e.message.includes("permission denied"), e.message);
+    }
+    await as("service_role");
+    const s = (await tx`select public.admin_study(7) as r`)[0].r;
+    const lesson = s.lessons.find((l) => l.lesson === LESSON);
+    check("lesson opens are listed by lesson", lesson?.opens === 3 && lesson.openers === 2 && lesson.finished === 0, lesson);
+
+    await tx.unsafe("reset role");
+    const [{ total }] = await tx`
+      select count(*)::int total from public.practice_answers
+      where answered_at >= ((now() at time zone 'Africa/Lagos')::date - 6)::timestamp at time zone 'Africa/Lagos'`;
+    const sum = s.subjects.reduce((n, x) => n + x.answers, 0);
+    check("subjects add up to every answer in the period", sum === total, { sum, total });
+    check("correct never exceeds marked", [...s.subjects, ...s.topics].every((x) => x.correct <= x.marked && x.marked <= x.answers));
 
     throw new Rollback();
   });
