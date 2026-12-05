@@ -23,7 +23,19 @@ const QUOTED_WORD = /(?<![A-Za-z])'([^']+)'(?![A-Za-z])/g;
 /** s'ur'gical: the quotes sit inside one word. */
 const QUOTED_LETTERS = /'([A-Za-z]+)'/g;
 
+/** "Choose the option ... to the word underlined: sentence", with the word written in quotes. */
+const UNDERLINED = /^\s*(Choose the option [^:]*\bunderlined)\s*:\s*([\s\S]+)$/i;
+
+function underlined(raw: string): string | null {
+  const m = raw.match(UNDERLINED);
+  // With no quoted target, or more than one, nothing says which is meant.
+  if (!m || m[2].match(QUOTED_WORD)?.length !== 1) return null;
+  return `${m[1]}.\n\n${m[2].trim().replace(QUOTED_WORD, "<u>$1</u>")}`;
+}
+
 function instructed(raw: string): string {
+  const marked = underlined(raw);
+  if (marked) return marked;
   const m = raw.match(INSTRUCTED);
   if (!m) return raw;
   const instruction = m[1].trim();

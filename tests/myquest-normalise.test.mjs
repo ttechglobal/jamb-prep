@@ -144,3 +144,12 @@ test("Literature: an inline extract is set apart, and a set poem named by title 
   assert.ok(!normaliseRow(ref, row("In the poem 'The Stone', the lover was careless because he")).reasons.includes("missing_extract"));
   assert.ok(normaliseRow(ref, row("In the poem, the lover was careless because he")).reasons.includes("missing_extract"));
 });
+
+test("Use of English: a quoted word the question calls underlined is underlined", () => {
+  const ref = { exam: "JAMB", exam_year_id: "2025", subject: "Use of English" };
+  const row = (question) => ({ id: 1, question, options: { A: "one", B: "two", C: "three", D: "four" }, correct_answer: "A", explanation: "Because it is so." });
+  const q = normaliseRow(ref, row("Choose the option opposite in meaning to the word underlined: The man's 'audacious' plan failed."));
+  assert.deepEqual(q.stem.flatMap((b) => b.content).filter((c) => c.marks).map((c) => [c.text, c.marks[0]]), [["audacious", "underline"]]);
+  assert.ok(!q.reasons.includes("unresolved_marked_text"));
+  assert.ok(normaliseRow(ref, row("Choose the option opposite in meaning to the word underlined: The plan failed.")).reasons.includes("unresolved_marked_text"));
+});
