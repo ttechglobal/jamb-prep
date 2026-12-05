@@ -33,7 +33,18 @@ import { cn } from "@/lib/utils";
 
 const KEY_MAP: Record<string, OptionKey> = { a: "A", b: "B", c: "C", d: "D", "1": "A", "2": "B", "3": "C", "4": "D" };
 
-export function SessionRunner({ initial }: { initial: PracticeSession }) {
+/** For a paper that isn't a practice session, such as a community quiz: where its answers go, and what it is called. */
+export interface SessionHost {
+  title: string;
+  subtitle: string;
+  leaveHref: string;
+  /** Throws SessionClosedError when the paper has already been taken in. */
+  save: (questionId: string, option: OptionKey) => Promise<void>;
+  /** Sends the paper for marking and moves the student on. */
+  submit: () => Promise<void>;
+}
+
+export function SessionRunner({ initial, host }: { initial: PracticeSession; host?: SessionHost }) {
   const router = useRouter();
   const [session, setSession] = useState(initial);
   const [index, setIndex] = useState(() => firstUnansweredIndex(initial));
@@ -79,15 +90,16 @@ export function SessionRunner({ initial }: { initial: PracticeSession }) {
       if (submitting) return;
       setSubmitting(true);
       try {
-        await data.submitSession(session.id);
+        if (host) await host.submit();
+        else await data.submitSession(session.id);
         if (reason === "timeout") toast.info("Time's up! Your answers have been submitted.");
-        router.replace(`/session/${session.id}/results`);
+        if (!host) router.replace(`/session/${session.id}/results`);
       } catch {
         toast.error("Couldn't submit. Check your connection and try again.");
         setSubmitting(false);
       }
     },
-    [router, session.id, submitting],
+    [host, router, session.id, submitting],
   );
 
   const remainingMs = useCountdown(session.deadlineAt, () => submit("timeout"));
@@ -95,7 +107,7 @@ export function SessionRunner({ initial }: { initial: PracticeSession }) {
   const persist = useCallback(
     async (questionId: string, option: OptionKey) => {
       try {
-        const { reveal } = await data.saveAnswer(session.id, questionId, option);
+        const reveal = host ? (await host.save(questionId, option), null) : (await data.saveAnswer(session.id, questionId, option)).reveal;
         unsynced.current.delete(questionId);
         if (reveal) setSession((s) => ({ ...s, reveals: { ...s.reveals, [questionId]: reveal } }));
       } catch (err) {
@@ -104,7 +116,7 @@ export function SessionRunner({ initial }: { initial: PracticeSession }) {
         toast.warning("You're offline. Your answer will be saved when you reconnect.", { id: "offline" });
       }
     },
-    [session.id, submit],
+    [host, session.id, submit],
   );
 
   // Instant feedback: keep the connection to the server warm while the student reads the question,
@@ -220,6 +232,7 @@ export function SessionRunner({ initial }: { initial: PracticeSession }) {
   const lowTime = remainingMs !== null && remainingMs <= (isMock ? 5 * 60_000 : 60_000);
   const subjectLabel = SUBJECTS.find((s) => s.id === config.subjectIds[0])?.name;
   const answeredPercent = Math.round((answeredIds.size / total) * 100);
+  const subjectTabs = isMock || (!!host && subjectStarts.length > 1);
 
   const navigator = (
     <QuestionNavigator
@@ -277,9 +290,9 @@ export function SessionRunner({ initial }: { initial: PracticeSession }) {
               <X aria-hidden />
             </Button>
             <div className="min-w-0 flex-1">
-              <p className="truncate font-display text-sm font-semibold leading-tight sm:text-base">{MODE_LABEL[config.mode]}</p>
+              <p className="truncate font-display text-sm font-semibold leading-tight sm:text-base">{host?.title ?? MODE_LABEL[config.mode]}</p>
               <p className={cn("truncate text-xs", isMock ? "text-white/75" : "text-muted-foreground")}>
-                {isMock ? "UTME simulation" : subjectLabel}
+                {host?.subtitle ?? (isMock ? "UTME simulation" : subjectLabel)}
               </p>
             </div>
             {timer}
@@ -302,7 +315,7 @@ export function SessionRunner({ initial }: { initial: PracticeSession }) {
               Submit
             </Button>
           </div>
-          {isMock ? (
+          {subjectTabs ? (
             <div className="bg-background text-foreground">
               <div className="mx-auto grid max-w-5xl grid-cols-4 gap-1.5 px-2 py-2 sm:px-4" role="tablist" aria-label="Subjects">
                 {subjectStarts.map((s) => {
@@ -350,11 +363,14 @@ export function SessionRunner({ initial }: { initial: PracticeSession }) {
             reveal={reveal}
             disabled={submitting || checking}
             onSelect={select}
-            onReport={() =>
-              data.reportQuestion(current.question.id).then(
-                () => toast.success("Thanks! We'll review this question."),
-                (err: Error) => toast.error(err.message),
-              )
+            onReport={
+              host
+                ? undefined
+                : () =>
+                    data.reportQuestion(current.question.id).then(
+                      () => toast.success("Thanks! We'll review this question."),
+                      (err: Error) => toast.error(err.message),
+                    )
             }
           />
           {reveal ? (
@@ -516,7 +532,7 @@ export function SessionRunner({ initial }: { initial: PracticeSession }) {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel size="lg">{runningNote ? "Keep studying" : "Stay"}</AlertDialogCancel>
-            <Button size="lg" variant="destructive" onClick={() => router.push(HOME_HREF)}>
+            <Button size="lg" variant="destructive" onClick={() => router.push(host?.leaveHref ?? HOME_HREF)}>
               Leave
             </Button>
           </AlertDialogFooter>

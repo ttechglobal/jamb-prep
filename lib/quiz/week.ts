@@ -25,6 +25,21 @@ export function thisWeek(now = new Date()) {
   return week.subjects ? week : null;
 }
 
+/** The practice week before the season starts: one subject, one topic, and it counts for nothing. */
+const WARM_UP = {
+  code: "WEEK00",
+  heading: "Week 0: warm-up",
+  topics: [{ id: "english", name: "Use of English", topic: "Concord" }],
+};
+
+/** The quiz the community should be taking today, or null once the weekly quizzes are over. */
+export function activeQuiz(now = new Date()) {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(now);
+  if (today < plan.weeks[0].from) return WARM_UP;
+  const week = thisWeek(now);
+  return week ? { code: weekCode(week.week), heading: `Week ${week.week}: ${week.dates}`, topics: weekTopics(week.week) } : null;
+}
+
 export function weekTopics(week: number) {
   const subjects = plan.weeks.find((w) => w.week === week)?.subjects as Record<string, { label: string } | undefined> | null | undefined;
   return Object.entries(subjects ?? {}).map(([id, s]) => ({ id, name: NAMES[id] ?? id, topic: s?.label ?? "" }));

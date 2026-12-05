@@ -18,7 +18,16 @@ type Filter = "all" | "missed";
  * The standard way to review in every mode: back through the questions, one at a time.
  * A mock exam is reviewed one subject at a time, like the exam itself.
  */
-export function AnswerReview({ result, initialSubject }: { result: SessionResult; initialSubject?: string | null }) {
+export function AnswerReview({
+  result,
+  initialSubject,
+  onClose,
+}: {
+  result: SessionResult;
+  initialSubject?: string | null;
+  /** For a review shown in place, with no results page of its own to go back to. */
+  onClose?: () => void;
+}) {
   const [filter, setFilter] = useState<Filter>("all");
   const [index, setIndex] = useState(0);
   const [navOpen, setNavOpen] = useState(false);
@@ -69,9 +78,15 @@ export function AnswerReview({ result, initialSubject }: { result: SessionResult
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-30 bg-background">
         <div className="mx-auto flex h-15 max-w-2xl items-center gap-2 px-2 sm:px-4">
-          <Link href={resultsHref} aria-label="Back to results" className={buttonVariants({ variant: "ghost", size: "icon-lg" })}>
-            <X aria-hidden className="size-5!" />
-          </Link>
+          {onClose ? (
+            <Button variant="ghost" size="icon-lg" aria-label="Back to results" onClick={onClose}>
+              <X aria-hidden className="size-5!" />
+            </Button>
+          ) : (
+            <Link href={resultsHref} aria-label="Back to results" className={buttonVariants({ variant: "ghost", size: "icon-lg" })}>
+              <X aria-hidden className="size-5!" />
+            </Link>
+          )}
           <Meter
             percent={rows.length ? ((index + 1) / rows.length) * 100 : 0}
             label="Review progress"
@@ -162,7 +177,11 @@ export function AnswerReview({ result, initialSubject }: { result: SessionResult
           <Button variant="outline" size="xl" disabled={index === 0} onClick={() => go(index - 1)} aria-label="Previous question">
             <ArrowLeft aria-hidden />
           </Button>
-          {isLast ? (
+          {isLast && onClose ? (
+            <Button size="xl" className="flex-1" onClick={onClose}>
+              Back to results
+            </Button>
+          ) : isLast ? (
             <Link href={resultsHref} className={buttonVariants({ size: "xl", className: "flex-1" })}>
               Back to results
             </Link>
