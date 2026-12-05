@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { AdminPage } from "@/components/admin/gate";
 import { ago, PeriodNav, periodFrom, Stat, Th } from "@/components/admin/period-nav";
-import { adminDb } from "@/lib/admin/auth";
+import { RefreshButton } from "@/components/admin/refresh-button";
+import { adminRpc } from "@/lib/admin/data";
 
 interface School {
   id: string;
@@ -33,9 +34,14 @@ async function SchoolsData({ searchParams }: { searchParams: Params }) {
   const sp = await searchParams;
   const days = periodFrom(sp.days);
   const q = (sp.q ?? "").trim().toLowerCase().slice(0, 60);
-  const { data, error } = await adminDb().rpc("admin_schools", { p_days: days });
-  if (error || !data) return <p role="alert">Couldn&apos;t load the schools. Refresh to try again.</p>;
-  const all = (data as { schools: School[] }).schools;
+  const result = await adminRpc<{ schools: School[] }>("admin_schools", { p_days: days });
+  if (!result) return (
+      <div className="space-y-3">
+        <p role="alert">Couldn&apos;t load the schools. Press Refresh to try again.</p>
+        <RefreshButton />
+      </div>
+    );
+  const all = result.data.schools;
   const shown = all.filter((s) => !q || `${s.name} ${s.state} ${s.area}`.toLowerCase().includes(q));
 
   const active = all.filter((s) => s.sessions_started > 0).length;
@@ -47,6 +53,7 @@ async function SchoolsData({ searchParams }: { searchParams: Params }) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-semibold">Schools</h1>
+        <RefreshButton at={result.at} />
         <PeriodNav href={`/admin/schools${q ? `?q=${encodeURIComponent(q)}` : ""}`} days={days} />
       </div>
 

@@ -159,7 +159,7 @@ create table settings (key text primary key, value text not null);              
 Keep these in one shared test file (inputs and expected outputs) that both the SQL and the Dart code pass.
 
 - Scoring: each subject out of 100 (`round(correct * 100 / total)`), mock total is the sum. Unanswered is wrong.
-- XP: `correct * 2 + 2`, plus 2 when 3 stars (90% or more), none when nothing was answered. Stars: 90+ is 3, 70+ is 2, 40+ is 1.
+- XP: `correct * 2 + 2`, plus 2 when 3 stars (90% or more), none when nothing was answered. A mock is different: `round(correct / 4) + 5`, plus 5 when 3 stars (at most 55). Stars: 90+ is 3, 70+ is 2, 40+ is 1.
 - Streak and level: as in `finalise_session` and `level_for`.
 - Mock: English 60 questions, others 40. Time is 2/3 of a minute per question (180 questions = 120 minutes), may be lowered, never raised.
 - Practice timer default: 2/3 of a minute per question.

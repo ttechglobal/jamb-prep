@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowLeft, Check, MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
+import { track } from "@/lib/analytics";
 import { useAppState } from "@/lib/app-state";
 import { accountLabel } from "@/lib/auth/phone";
 import { isPremium, PREMIUM_LENGTH, PREMIUM_PRICE_NAIRA, subscribeLink } from "@/lib/premium";
@@ -53,6 +54,7 @@ export default function UpgradePage() {
           href={link}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => void track("subscribe_tap")}
           className="mt-4 flex h-14 items-center justify-center gap-2 rounded-2xl bg-primary px-4 font-display text-lg font-semibold text-primary-foreground"
         >
           <MessageCircle className="size-5" aria-hidden /> {active ? "Add 6 more months" : "Subscribe"}

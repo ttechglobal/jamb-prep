@@ -1,9 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import * as webpush from "web-push";
 import { HOME_HREF } from "@/lib/path/flag";
 import { adminDb, endAdminSession, isAdmin, startAdminSession, usingEnvPassword, verifyEnvPassword } from "@/lib/admin/auth";
+import { ADMIN_TAG } from "@/lib/admin/data";
 import { readEnvPassword } from "@/lib/admin/env-password";
 import type { AmbassadorPanel, PanelResult, UserPanel } from "@/lib/admin/types";
 
@@ -41,6 +42,12 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
 export async function logout() {
   await endAdminSession();
   revalidatePath("/admin", "layout");
+}
+
+/** Drops the kept copy of the admin numbers, so the page being looked at reads them again. */
+export async function refreshAdmin() {
+  if (!(await isAdmin())) return;
+  updateTag(ADMIN_TAG);
 }
 
 export async function changePassword(_: FormState, form: FormData): Promise<FormState> {
@@ -182,6 +189,7 @@ export async function grantPremium(id: string, naira: number): Promise<PanelResu
   if (!UUID.test(id) || !Number.isFinite(naira) || naira <= 0 || naira > 1_000_000) return { error: "Enter a valid amount." };
   const { error } = await adminDb().rpc("admin_grant_premium", { p_user: id, p_amount_kobo: Math.round(naira * 100) });
   if (error) return { error: "Couldn't save. Try again." };
+  updateTag(ADMIN_TAG);
   return userPanel(id);
 }
 
@@ -191,6 +199,7 @@ export async function revokePremium(id: string): Promise<PanelResult<UserPanel>>
   if (!UUID.test(id)) return { error: "Unknown student." };
   const { error } = await adminDb().rpc("admin_revoke_premium", { p_user: id });
   if (error) return { error: "Couldn't save. Try again." };
+  updateTag(ADMIN_TAG);
   return userPanel(id);
 }
 
@@ -212,6 +221,7 @@ export async function payPayout(ambassadorId: string, requestId: string): Promis
   if (!UUID.test(ambassadorId) || !UUID.test(requestId)) return { error: "Unknown request." };
   const { error } = await adminDb().rpc("admin_pay_payout", { p_request: requestId });
   if (error) return { error: "Couldn't save. Try again." };
+  updateTag(ADMIN_TAG);
   return ambassadorPanel(ambassadorId);
 }
 
@@ -224,5 +234,6 @@ export async function recordPayout(ambassadorId: string, naira: number): Promise
     const why = error.message;
     return { error: why === "exceeds_balance" ? "That is more than the balance." : why === "has_open_request" ? "There is an open request. Mark that one as paid instead." : "Couldn't save. Try again." };
   }
+  updateTag(ADMIN_TAG);
   return ambassadorPanel(ambassadorId);
 }

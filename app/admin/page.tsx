@@ -3,7 +3,9 @@ import Link from "next/link";
 import { AdminPage } from "@/components/admin/gate";
 import { RefreshButton } from "@/components/admin/refresh-button";
 import { DailyChart, type DayPoint } from "@/components/admin/daily-chart";
-import { adminDb } from "@/lib/admin/auth";
+import { LikelyToPay, type Likely } from "@/components/admin/likely-to-pay";
+import { Th } from "@/components/admin/period-nav";
+import { adminRpc } from "@/lib/admin/data";
 import { naira } from "@/lib/admin/premium";
 import { MODE_LABEL } from "@/lib/engine/presets";
 import { cn } from "@/lib/utils";
@@ -31,8 +33,18 @@ interface Overview {
     revenue_kobo: number;
   };
 }
-interface Features {
-  modes: Mode[];
+interface Newcomers {
+  referred: boolean;
+  joined: number;
+  answered: number;
+  practised: number;
+  returned: number;
+}
+interface Home extends Overview {
+  joined_before: number;
+  newcomers: Newcomers[];
+  likely: Likely[];
+  subscribe: { people: number; counting_since: string | null };
   read: {
     opened_read: number;
     opened_lesson: number;
@@ -41,12 +53,6 @@ interface Features {
     lessons_finished: number;
     counting_since: string | null;
   };
-}
-interface Prev {
-  joined: number;
-  rounds: number;
-  finished: number;
-  active_members: number;
 }
 
 const PERIODS = [7, 14, 30, 90];
@@ -63,29 +69,22 @@ export default function AdminOverviewPage({ searchParams }: { searchParams: Prom
 async function OverviewData({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
   const asked = Number((await searchParams).days);
   const days = PERIODS.includes(asked) ? asked : 14;
-  const db = adminDb();
-  const [current, previous, extra] = await Promise.all([
-    db.rpc("admin_overview", { p_days: days }),
-    db.rpc("admin_overview_prev", { p_days: days }),
-    db.rpc("admin_features", { p_days: days }),
-  ]);
-  if (current.error || !current.data) return (
+  // The whole page is one call.
+  const result = await adminRpc<Home>("admin_home", { p_days: days });
+  if (!result) return (
       <div className="space-y-3">
         <p role="alert">Couldn&apos;t load the numbers. Press Refresh to try again.</p>
         <RefreshButton />
       </div>
     );
-  const o = current.data as Overview;
-  const prev = (previous.data ?? null) as Prev | null;
-  // Until the database has this function, the older list (with the path inside Subject Practice) still shows.
-  const features = (extra.data ?? null) as Features | null;
-  const modes = features?.modes ?? o.modes;
+  const o = result.data;
+  const modes = o.modes;
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-semibold">Overview</h1>
-        <RefreshButton />
+        <RefreshButton at={result.at} />
         <nav aria-label="Period" className="ml-auto flex rounded-xl bg-muted p-1">
           {PERIODS.map((p) => (
             <Link
@@ -102,12 +101,14 @@ async function OverviewData({ searchParams }: { searchParams: Promise<{ days?: s
 
       <section aria-label="Key numbers" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Card label="Members" value={o.users.members} note="signed up and set up" />
-        <Card label="New members" value={o.users.joined} now={o.users.joined} before={prev?.joined} days={days} />
+        <Card label="New members" value={o.users.joined} now={o.users.joined} before={o.joined_before} days={days} />
         <Card label="Premium" value={o.users.premium_active} note={`${o.users.payers} ever paid · ${pct(o.users.payers, o.users.members)}% of members`} />
         <Card label="Revenue" value={naira(o.users.revenue_kobo)} note="all time" />
         <Card label="Active this week" value={o.users.active_7d} note={`${o.users.active_today} today`} />
         <Card label="Came back" value={o.users.practised_on_2plus_days} note="practised on 2+ days" />
       </section>
+
+      <NewStudents rows={o.newcomers} days={days} />
 
       <section className="game-card p-4" aria-labelledby="daily-t">
         <h2 id="daily-t" className="text-lg font-semibold">Practice each day</h2>
@@ -148,12 +149,76 @@ async function OverviewData({ searchParams }: { searchParams: Promise<{ days?: s
         </section>
       </div>
 
-      {features ? <ReadUsage read={features.read} days={days} /> : null}
+      <LikelyToPay rows={o.likely} taps={o.subscribe.people} countingTaps={o.subscribe.counting_since !== null} days={days} />
+
+      <ReadUsage read={o.read} days={days} />
     </div>
   );
 }
 
-function ReadUsage({ read, days }: { read: Features["read"]; days: number }) {
+/** What members who joined in the period have done since, with those an ambassador brought in kept apart. */
+function NewStudents({ rows, days }: { rows: Newcomers[]; days: number }) {
+  const none = { joined: 0, answered: 0, practised: 0, returned: 0 };
+  const referred = rows.find((r) => r.referred) ?? none;
+  const direct = rows.find((r) => !r.referred) ?? none;
+  const all = {
+    joined: referred.joined + direct.joined,
+    answered: referred.answered + direct.answered,
+    practised: referred.practised + direct.practised,
+    returned: referred.returned + direct.returned,
+  };
+  const cell = (n: number, of: number) => (
+    <td className="px-3 py-2 text-right">
+      <span className="font-display text-lg font-semibold">{n}</span>
+      <span className="block text-xs text-muted-foreground">{pct(n, of)}%</span>
+    </td>
+  );
+
+  return (
+    <section className="game-card overflow-x-auto p-4" aria-labelledby="new-t">
+      <h2 id="new-t" className="text-lg font-semibold">
+        New students
+      </h2>
+      <p className="text-sm text-muted-foreground">Members who joined in the last {days} days, and how far they have got. Those who joined today have not had a second day yet.</p>
+      {all.joined ? (
+        <table className="mt-2 w-full min-w-[32rem] text-sm">
+          <thead className="border-b text-left text-muted-foreground">
+            <tr>
+              <Th>Came from</Th>
+              <Th right>Joined</Th>
+              <Th right>Answered a question</Th>
+              <Th right>Answered 5 or more</Th>
+              <Th right>Practised on 2+ days</Th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {(
+              [
+                ["An ambassador", referred],
+                ["On their own", direct],
+                ["All", all],
+              ] as const
+            ).map(([label, r]) => (
+              <tr key={label} className={label === "All" ? "bg-muted/40" : undefined}>
+                <th scope="row" className="px-3 py-2 text-left font-semibold">
+                  {label}
+                </th>
+                <td className="px-3 py-2 text-right font-display text-lg font-semibold">{r.joined}</td>
+                {cell(r.answered, r.joined)}
+                {cell(r.practised, r.joined)}
+                {cell(r.returned, r.joined)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p className="mt-2 text-sm text-muted-foreground">Nobody joined in this period.</p>
+      )}
+    </section>
+  );
+}
+
+function ReadUsage({ read, days }: { read: Home["read"]; days: number }) {
   const since = read.counting_since
     ? new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", timeZone: "Africa/Lagos" }).format(new Date(read.counting_since))
     : null;

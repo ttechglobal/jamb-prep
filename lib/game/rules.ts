@@ -6,6 +6,8 @@ import type { PlayerProgress, SessionResult, SessionReward } from "@/lib/types";
  */
 
 export const XP = { correct: 2, finish: 2, threeStars: 2 } as const;
+/** A mock is 180 questions, so it pays 1 XP for every few correct answers, with bigger bonuses. At most 55. */
+export const MOCK_XP = { correctPerPoint: 4, finish: 5, threeStars: 5 } as const;
 export const DAILY_GOAL_QUESTIONS = 15;
 /** Rounds a guest can start before they must create an account. */
 export const GUEST_FREE_ROUNDS = 2;
@@ -79,8 +81,11 @@ export function starsFor(accuracy: number): SessionReward["stars"] {
   return 0;
 }
 
-export function xpForResult(result: Pick<SessionResult, "correct" | "answered" | "accuracy">) {
+export function xpForResult(result: Pick<SessionResult, "correct" | "answered" | "accuracy"> & { config?: Pick<SessionResult["config"], "mode"> }) {
   if (result.answered === 0) return 0;
+  if (result.config?.mode === "mock") {
+    return Math.round(result.correct / MOCK_XP.correctPerPoint) + MOCK_XP.finish + (starsFor(result.accuracy) === 3 ? MOCK_XP.threeStars : 0);
+  }
   return result.correct * XP.correct + XP.finish + (starsFor(result.accuracy) === 3 ? XP.threeStars : 0);
 }
 

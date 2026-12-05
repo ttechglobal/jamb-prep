@@ -1,6 +1,7 @@
 import { AdminPage } from "@/components/admin/gate";
 import { QuestionTabs } from "@/components/admin/question-tabs";
-import { adminDb } from "@/lib/admin/auth";
+import { RefreshButton } from "@/components/admin/refresh-button";
+import { adminCached, adminRpc } from "@/lib/admin/data";
 import { JAMB_FIRST_YEAR, JAMB_LAST_YEAR, MYQUEST_SUBJECTS } from "@/lib/myquest/subjects";
 import { cn } from "@/lib/utils";
 
@@ -28,10 +29,17 @@ export default function QuestionCoveragePage() {
 }
 
 async function Coverage() {
-  const db = adminDb();
-  const [coverage, subjects] = await Promise.all([db.rpc("admin_question_coverage"), db.from("subjects").select("id, name, sort_order").order("sort_order")]);
-  if (coverage.error || !coverage.data) return <p role="alert">Couldn&apos;t load coverage. Refresh to try again.</p>;
-  const { cells, staged } = coverage.data as { cells: Cell[]; staged: Staged[] };
+  const [coverage, subjects] = await Promise.all([
+    adminRpc<{ cells: Cell[]; staged: Staged[] }>("admin_question_coverage"),
+    adminCached<{ id: string; name: string }[]>("subjects", (db) => db.from("subjects").select("id, name, sort_order").order("sort_order")),
+  ]);
+  if (!coverage || !subjects) return (
+      <div className="space-y-3">
+        <p role="alert">Couldn&apos;t load coverage. Press Refresh to try again.</p>
+        <RefreshButton />
+      </div>
+    );
+  const { cells, staged } = coverage.data;
 
   const have = new Map(cells.map((c) => [`${c.subject_id}:${c.year}`, c]));
   const fetched = new Map<string, Staged>();
@@ -39,12 +47,15 @@ async function Coverage() {
     const id = MYQUEST_SUBJECTS[s.provider_subject];
     if (id) fetched.set(`${id}:${s.year}`, s);
   }
-  const rows = (subjects.data ?? []).filter((s) => cells.some((c) => c.subject_id === s.id));
+  const rows = subjects.data.filter((s) => cells.some((c) => c.subject_id === s.id));
   const total = cells.reduce((n, c) => n + c.published + c.draft, 0);
 
   return (
     <div className="space-y-5">
-      <h1 className="text-3xl font-semibold">Questions</h1>
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-3xl font-semibold">Questions</h1>
+        <RefreshButton at={coverage.at} />
+      </div>
       <QuestionTabs current="/admin/questions" />
       <section aria-label="Legend" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
         <Key className="bg-primary/15 text-foreground" label="In the bank" />

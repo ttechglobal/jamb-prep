@@ -16,6 +16,8 @@ export interface AmbassadorRow {
   code: string;
   created_at: string;
   signups: number;
+  /** Referred students who have answered five or more questions. */
+  practised: number;
   paid: number;
   earned_kobo: number;
   paid_out_kobo: number;
@@ -47,7 +49,7 @@ export function AmbassadorsView({ rows }: { rows: AmbassadorRow[] }) {
               <span className="rounded-lg bg-muted px-2 py-0.5 font-mono text-sm font-semibold">{r.code}</span>
               {r.requested_kobo > 0 ? <span className="rounded-lg bg-gold-soft px-2 py-0.5 text-xs font-semibold text-gold-ink">Payout requested {naira(r.requested_kobo)}</span> : null}
               <span className="ml-auto text-sm">
-                <b>{r.signups}</b> signed up · <b>{r.paid}</b> paid · <b>{naira(owed(r))}</b> owed
+                <b>{r.signups}</b> signed up · <b>{r.practised}</b> practised · <b>{r.paid}</b> paid · <b>{naira(owed(r))}</b> owed
               </span>
             </button>
           </li>

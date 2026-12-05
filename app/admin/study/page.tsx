@@ -1,7 +1,7 @@
 import { AdminPage } from "@/components/admin/gate";
 import { PeriodNav, periodFrom, Th } from "@/components/admin/period-nav";
 import { RefreshButton } from "@/components/admin/refresh-button";
-import { adminDb } from "@/lib/admin/auth";
+import { adminRpc } from "@/lib/admin/data";
 import { readCatalogue } from "@/lib/read/exl";
 import type { ReadCatalogue } from "@/lib/read/types";
 
@@ -46,19 +46,19 @@ function lessonNames(catalogue: ReadCatalogue) {
 
 async function StudyData({ searchParams }: { searchParams: Params }) {
   const days = periodFrom((await searchParams).days);
-  const [{ data, error }, names] = await Promise.all([
-    adminDb().rpc("admin_study", { p_days: days }),
+  const [result, names] = await Promise.all([
+    adminRpc<Study>("admin_study", { p_days: days }),
     // Without EXL the numbers still show; only the lesson names are missing.
     readCatalogue().then(lessonNames, () => null),
   ]);
   const header = (
     <div className="flex flex-wrap items-center gap-3">
       <h1 className="text-3xl font-semibold">Subjects and topics</h1>
-      <RefreshButton />
+      <RefreshButton at={result?.at} />
       <PeriodNav href="/admin/study" days={days} />
     </div>
   );
-  if (error || !data) {
+  if (!result) {
     return (
       <div className="space-y-5">
         {header}
@@ -66,7 +66,7 @@ async function StudyData({ searchParams }: { searchParams: Params }) {
       </div>
     );
   }
-  const study = data as Study;
+  const study = result.data;
 
   const subjects = new Map<string, { name: string; practice?: Practice; opens: number; finished: number }>(
     study.subjects.map((p) => [p.id, { name: p.name, practice: p, opens: 0, finished: 0 }]),

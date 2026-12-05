@@ -1,7 +1,7 @@
 import { AdminPage } from "@/components/admin/gate";
 import { PeriodNav, periodFrom, Stat, Th } from "@/components/admin/period-nav";
 import { RefreshButton } from "@/components/admin/refresh-button";
-import { adminDb } from "@/lib/admin/auth";
+import { adminRpc } from "@/lib/admin/data";
 
 interface Screen {
   screen: string;
@@ -45,15 +45,15 @@ const screenName = (s: string) => (s.charAt(0).toUpperCase() + s.slice(1)).repla
 
 async function AppData({ searchParams }: { searchParams: Params }) {
   const days = periodFrom((await searchParams).days);
-  const { data, error } = await adminDb().rpc("admin_app_usage", { p_days: days });
+  const result = await adminRpc<Usage>("admin_app_usage", { p_days: days });
   const header = (
     <div className="flex flex-wrap items-center gap-3">
       <h1 className="text-3xl font-semibold">Mobile app</h1>
-      <RefreshButton />
+      <RefreshButton at={result?.at} />
       <PeriodNav href="/admin/app" days={days} />
     </div>
   );
-  if (error || !data) {
+  if (!result) {
     return (
       <div className="space-y-5">
         {header}
@@ -61,7 +61,7 @@ async function AppData({ searchParams }: { searchParams: Params }) {
       </div>
     );
   }
-  const u = data as Usage;
+  const u = result.data;
   const t = u.totals;
 
   return (

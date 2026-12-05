@@ -3,7 +3,7 @@ import { AmbassadorsView, type AmbassadorRow } from "@/components/admin/ambassad
 import { Stat } from "@/components/admin/period-nav";
 import { RefreshButton } from "@/components/admin/refresh-button";
 import { TopAmbassadors, type Referral } from "@/components/admin/top-ambassadors";
-import { adminDb } from "@/lib/admin/auth";
+import { adminRpc } from "@/lib/admin/data";
 import { naira } from "@/lib/admin/premium";
 
 export default function AdminAmbassadorsPage() {
@@ -15,16 +15,16 @@ export default function AdminAmbassadorsPage() {
 }
 
 async function Data() {
-  // One call for the list. The people behind each ambassador load when one is opened.
-  const db = adminDb();
-  const [{ data, error }, referrals] = await Promise.all([db.rpc("admin_ambassadors"), loadReferrals(db)]);
-  if (error || !data) return (
+  // One call for the list and the boards. The people behind each ambassador load when one is opened.
+  const result = await adminRpc<{ rows: AmbassadorRow[]; referrals: Referral[] }>("admin_ambassadors_page");
+  if (!result) return (
       <div className="space-y-3">
         <p role="alert">Couldn&apos;t load the ambassadors. Press Refresh to try again.</p>
         <RefreshButton />
       </div>
     );
-  const rows = data as AmbassadorRow[];
+  const { rows, referrals } = result.data;
+  const practised = rows.reduce((n, r) => n + r.practised, 0);
   const signups = rows.reduce((n, r) => n + r.signups, 0);
   const paid = rows.reduce((n, r) => n + r.paid, 0);
   const owed = rows.reduce((n, r) => n + Math.max(r.earned_kobo - r.paid_out_kobo, 0), 0);
@@ -34,11 +34,12 @@ async function Data() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-semibold">Ambassadors</h1>
-        <RefreshButton />
+        <RefreshButton at={result.at} />
       </div>
-      <section aria-label="Key numbers" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <section aria-label="Key numbers" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         <Stat label="Ambassadors" value={rows.length} />
         <Stat label="Referred sign-ups" value={signups} note={`${paid} have paid`} />
+        <Stat label="Practised" value={practised} note="answered 5 or more questions" />
         <Stat label="Commission owed" value={naira(owed)} note="20% of what referred students paid, less payouts" />
         <Stat label="Payout requests" value={requests} note={requests ? "waiting to be paid" : "none waiting"} />
       </section>
@@ -55,21 +56,4 @@ async function Data() {
       )}
     </div>
   );
-}
-
-/** Every referred sign-up as (ambassador, day joined). The database hands out 1,000 rows at a time. */
-async function loadReferrals(db: ReturnType<typeof adminDb>): Promise<Referral[] | null> {
-  const all: Referral[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await db
-      .from("profiles")
-      .select("id, referred_by, created_at")
-      .not("referred_by", "is", null)
-      .order("created_at")
-      .order("id")
-      .range(from, from + 999);
-    if (error || !data) return null;
-    all.push(...data.map((p) => ({ by: p.referred_by as string, at: p.created_at as string })));
-    if (data.length < 1000) return all;
-  }
 }
