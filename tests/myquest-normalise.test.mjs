@@ -153,3 +153,47 @@ test("Use of English: a quoted word the question calls underlined is underlined"
   assert.ok(!q.reasons.includes("unresolved_marked_text"));
   assert.ok(normaliseRow(ref, row("Choose the option opposite in meaning to the word underlined: The plan failed.")).reasons.includes("unresolved_marked_text"));
 });
+
+test("Use of English: other ways of marking the underlined word", () => {
+  const ref = { exam: "JAMB", exam_year_id: "2013", subject: "Use of English" };
+  const row = (question) => ({ id: 1, question, options: { A: "one", B: "two", C: "three", D: "four" }, correct_answer: "A", explanation: "Because it is so." });
+  const marks = (question) => normaliseRow(ref, row(question)).stem.flatMap((b) => b.content).filter((c) => c.marks?.includes("underline")).map((c) => c.text);
+  assert.deepEqual(marks("Choose the word/phrase nearest in meaning to the underlined word: His 'penury' lasted."), ["penury"]);
+  assert.deepEqual(marks("Choose the word nearest in meaning to the underlined word: His _penury_ lasted."), ["penury"]);
+});
+
+test("Literature: section headings are dropped and a quoted excerpt is set apart", () => {
+  const ref = { exam: "JAMB", exam_year_id: "2003", subject: "Literature in English" };
+  const row = (question) => ({ id: 1, question, options: { A: "one", B: "two", C: "three", D: "four" }, correct_answer: "A", explanation: "Because it is so." });
+  const plain = (blocks) => (blocks ?? []).flatMap((b) => b.content ?? []).map((c) => c.text).join("");
+  assert.equal(plain(normaliseRow(ref, row("Based on General Literary Principles: A poem mourning a death is called")).stem), "A poem mourning a death is called");
+  const q = normaliseRow(ref, row("Based on the excerpt from Robert Burns’ *A Red, Red Rose*: ‘My love is like a red, red rose,’ what is the figure of speech?"));
+  assert.equal(plain(q.stem), "What is the figure of speech?");
+  assert.ok(!q.reasons.includes("missing_extract"));
+});
+
+test("Use of English: a passage run into the question is set apart", () => {
+  const ref = { exam: "JAMB", exam_year_id: "2015", subject: "Use of English" };
+  const row = (question) => ({ id: 1, question, options: { A: "one", B: "two", C: "three", D: "four" }, correct_answer: "A", explanation: "Because it is so." });
+  const plain = (blocks) => (blocks ?? []).flatMap((b) => b.content ?? []).map((c) => c.text).join("");
+  for (const text of [
+    "Read the passage and answer the question: Cities grow fast. They are crowded. What is one challenge mentioned?",
+    "Read the passage: Cities grow fast. They are crowded. Question: What is one challenge mentioned?",
+    "Passage: 'Cities grow fast. They are crowded. Question: 'What is one challenge mentioned'",
+    "What is one challenge mentioned? Passage: Cities grow fast. They are crowded.",
+  ]) {
+    const q = normaliseRow(ref, row(text));
+    assert.equal(plain(q.stem), "What is one challenge mentioned?", text);
+    assert.equal(plain(q.passage), "Cities grow fast. They are crowded.", text);
+    assert.ok(!q.reasons.includes("missing_extract"), text);
+  }
+});
+
+test("Literature: a credit the source gets wrong is dropped and the line kept", () => {
+  const ref = { exam: "JAMB", exam_year_id: "2021", subject: "Literature in English" };
+  const row = (question) => ({ id: 1, question, options: { A: "one", B: "two", C: "three", D: "four" }, correct_answer: "A", explanation: "Because it is so." });
+  const plain = (blocks) => (blocks ?? []).flatMap((b) => b.content ?? []).map((c) => c.text).join("");
+  const q = normaliseRow(ref, row("From *Becoming* by Michelle Obama (2018): 'Love was a garden.' The literary device used is"));
+  assert.equal(plain(q.stem), "'Love was a garden.' The literary device used is");
+  assert.match(plain(normaliseRow(ref, row("From *Night* by Wole Soyinka: 'Hide me now.' The mood is")).stem), /^From Night by/);
+});
