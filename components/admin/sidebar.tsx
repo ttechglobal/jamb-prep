@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, BookOpen, Handshake, LayoutDashboard, LibraryBig, Menu, School, Settings, Smartphone, Users, X } from "lucide-react";
+import { Bell, BookOpen, CalendarDays, Handshake, LayoutDashboard, LibraryBig, Menu, School, Settings, Smartphone, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
+  { href: "/admin/community", label: "Community plan", icon: CalendarDays },
   { href: "/admin/study", label: "Subjects", icon: BookOpen },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/ambassadors", label: "Ambassadors", icon: Handshake },

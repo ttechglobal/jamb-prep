@@ -1,0 +1,836 @@
+{
+ "season": "2026-27",
+ "streams": [
+  "Science (medical)",
+  "Science (engineering)",
+  "Commercial",
+  "Commercial (with Maths)",
+  "Arts"
+ ],
+ "weeks": [
+  {
+   "week": 1,
+   "from": "2026-12-07",
+   "dates": "7 Dec to 13 Dec",
+   "title": "Study week 1",
+   "note": null,
+   "mock": null,
+   "english": "Concord, first half (the first 6 levels)",
+   "subjects": {
+    "physics": {
+     "label": "Measurements and motion",
+     "topics": [
+      "Measurements and Units",
+      "Motion"
+     ]
+    },
+    "chemistry": {
+     "label": "Atomic structure and bonding",
+     "topics": [
+      "Atomic Structure and Bonding"
+     ]
+    },
+    "accounting": {
+     "label": "Nature of book keeping and accounting",
+     "topics": [
+      "Nature and Significance of Book Keeping and Accounting"
+     ]
+    },
+    "economics": {
+     "label": "Economics as a science and its tools",
+     "topics": [
+      "Economics as a Science",
+      "Methods and Tools of Economic Analysis"
+     ]
+    },
+    "government": {
+     "label": "Basic concepts and the constitution",
+     "topics": [
+      "Basic Concepts of Government",
+      "Constitution"
+     ]
+    },
+    "literature": {
+     "label": "Poetic devices",
+     "topics": [
+      "Poetry"
+     ]
+    }
+   },
+   "messages": {
+    "Science (medical)": "JambPrep 300+ | Week 1 (7 Dec to 13 Dec) | Science (medical)\n\nThis week we focus on two topics:\n1. Physics: Measurements and motion\n2. Chemistry: Atomic structure and bonding\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord, first half (the first 6 levels).",
+    "Science (engineering)": "JambPrep 300+ | Week 1 (7 Dec to 13 Dec) | Science (engineering)\n\nThis week we focus on two topics:\n1. Physics: Measurements and motion\n2. Chemistry: Atomic structure and bonding\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord, first half (the first 6 levels).",
+    "Commercial": "JambPrep 300+ | Week 1 (7 Dec to 13 Dec) | Commercial\n\nThis week we focus on two topics:\n1. Accounting: Nature of book keeping and accounting\n2. Economics: Economics as a science and its tools\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord, first half (the first 6 levels).",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 1 (7 Dec to 13 Dec) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Accounting: Nature of book keeping and accounting\n2. Economics: Economics as a science and its tools\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord, first half (the first 6 levels).",
+    "Arts": "JambPrep 300+ | Week 1 (7 Dec to 13 Dec) | Arts\n\nThis week we focus on two topics:\n1. Government: Basic concepts and the constitution\n2. Literature: Poetic devices\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord, first half (the first 6 levels)."
+   }
+  },
+  {
+   "week": 2,
+   "from": "2026-12-14",
+   "dates": "14 Dec to 20 Dec",
+   "title": "Study week 2",
+   "note": null,
+   "mock": null,
+   "english": "Concord, second half (the last 6 levels)",
+   "subjects": {
+    "physics": {
+     "label": "Work, energy and power",
+     "topics": [
+      "Work, Energy and Power"
+     ]
+    },
+    "biology": {
+     "label": "Cells, living organisms and classification",
+     "topics": [
+      "Living Organisms: Characteristics, Cell Structure and Levels of Organization",
+      "Evolution and Classification Among the Kingdoms"
+     ]
+    },
+    "mathematics": {
+     "label": "Fractions, percentages, indices and logarithms",
+     "topics": [
+      "Fractions, decimals, approximations and percentages",
+      "Indices, logarithms and surds"
+     ]
+    },
+    "accounting": {
+     "label": "Principles of double entry",
+     "topics": [
+      "Principles of Double Entry"
+     ]
+    },
+    "commerce": {
+     "label": "Production",
+     "topics": [
+      "Production"
+     ]
+    },
+    "government": {
+     "label": "Arms of government",
+     "topics": [
+      "Arms of Government"
+     ]
+    },
+    "crk": {
+     "label": "Sovereignty of God and the Covenant",
+     "topics": [
+      "The Sovereignty of God",
+      "The Covenant"
+     ]
+    }
+   },
+   "messages": {
+    "Science (medical)": "JambPrep 300+ | Week 2 (14 Dec to 20 Dec) | Science (medical)\n\nThis week we focus on two topics:\n1. Physics: Work, energy and power\n2. Biology: Cells, living organisms and classification\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord, second half (the last 6 levels).",
+    "Science (engineering)": "JambPrep 300+ | Week 2 (14 Dec to 20 Dec) | Science (engineering)\n\nThis week we focus on two topics:\n1. Physics: Work, energy and power\n2. Mathematics: Fractions, percentages, indices and logarithms\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord, second half (the last 6 levels).",
+    "Commercial": "JambPrep 300+ | Week 2 (14 Dec to 20 Dec) | Commercial\n\nThis week we focus on two topics:\n1. Accounting: Principles of double entry\n2. Commerce: Production\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord, second half (the last 6 levels).",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 2 (14 Dec to 20 Dec) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Accounting: Principles of double entry\n2. Mathematics: Fractions, percentages, indices and logarithms\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord, second half (the last 6 levels).",
+    "Arts": "JambPrep 300+ | Week 2 (14 Dec to 20 Dec) | Arts\n\nThis week we focus on two topics:\n1. Government: Arms of government\n2. CRK: Sovereignty of God and the Covenant\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord, second half (the last 6 levels)."
+   }
+  },
+  {
+   "week": 3,
+   "from": "2026-12-21",
+   "dates": "21 Dec to 27 Dec",
+   "title": "Study week 3",
+   "note": "Christmas week. Catch up on anything missed.",
+   "mock": null,
+   "english": "Meaning Match (all 4 levels)",
+   "subjects": {
+    "chemistry": {
+     "label": "Chemical combination",
+     "topics": [
+      "Chemical Combination"
+     ]
+    },
+    "biology": {
+     "label": "Nutrition",
+     "topics": [
+      "Nutrition"
+     ]
+    },
+    "mathematics": {
+     "label": "Polynomials and equations",
+     "topics": [
+      "Polynomials and equations"
+     ]
+    },
+    "economics": {
+     "label": "Demand and consumer behaviour",
+     "topics": [
+      "The Theory of Demand",
+      "The Theory of Consumer Behaviour"
+     ]
+    },
+    "commerce": {
+     "label": "Trade, purchase and sale of goods",
+     "topics": [
+      "Trade",
+      "Purchase and sale of goods"
+     ]
+    },
+    "crk": {
+     "label": "Leadership and David",
+     "topics": [
+      "Leadership Qualities",
+      "A Man After God's Own Heart (David)"
+     ]
+    },
+    "literature": {
+     "label": "Types of poetry",
+     "topics": [
+      "Poetry"
+     ]
+    }
+   },
+   "messages": {
+    "Science (medical)": "JambPrep 300+ | Week 3 (21 Dec to 27 Dec) | Science (medical)\n\nThis week we focus on two topics:\n1. Chemistry: Chemical combination\n2. Biology: Nutrition\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Meaning Match (all 4 levels).\n\nChristmas week. Catch up on anything missed.",
+    "Science (engineering)": "JambPrep 300+ | Week 3 (21 Dec to 27 Dec) | Science (engineering)\n\nThis week we focus on two topics:\n1. Chemistry: Chemical combination\n2. Mathematics: Polynomials and equations\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Meaning Match (all 4 levels).\n\nChristmas week. Catch up on anything missed.",
+    "Commercial": "JambPrep 300+ | Week 3 (21 Dec to 27 Dec) | Commercial\n\nThis week we focus on two topics:\n1. Economics: Demand and consumer behaviour\n2. Commerce: Trade, purchase and sale of goods\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Meaning Match (all 4 levels).\n\nChristmas week. Catch up on anything missed.",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 3 (21 Dec to 27 Dec) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Economics: Demand and consumer behaviour\n2. Mathematics: Polynomials and equations\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Meaning Match (all 4 levels).\n\nChristmas week. Catch up on anything missed.",
+    "Arts": "JambPrep 300+ | Week 3 (21 Dec to 27 Dec) | Arts\n\nThis week we focus on two topics:\n1. Literature: Types of poetry\n2. CRK: Leadership and David\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Meaning Match (all 4 levels).\n\nChristmas week. Catch up on anything missed."
+   }
+  },
+  {
+   "week": 4,
+   "from": "2026-12-28",
+   "dates": "28 Dec to 3 Jan",
+   "title": "Study week 4",
+   "note": null,
+   "mock": null,
+   "english": "Opposite Hunt (all 4 levels)",
+   "subjects": {
+    "physics": {
+     "label": "Heat and gas laws",
+     "topics": [
+      "Quantity of Heat",
+      "Gas Laws"
+     ]
+    },
+    "chemistry": {
+     "label": "Gas laws and kinetic theory",
+     "topics": [
+      "Kinetic Theory of Matter and Gas Laws"
+     ]
+    },
+    "accounting": {
+     "label": "Cash book and bank reconciliation",
+     "topics": [
+      "Cash Book",
+      "Bank Transactions and Reconciliation Statements"
+     ]
+    },
+    "economics": {
+     "label": "Supply and price",
+     "topics": [
+      "The Theory of Supply",
+      "The Theory of Price Determination"
+     ]
+    },
+    "government": {
+     "label": "Democracy and systems of governance",
+     "topics": [
+      "Principles of Democratic Government",
+      "Systems of Governance"
+     ]
+    },
+    "literature": {
+     "label": "Dramatic techniques",
+     "topics": [
+      "Drama"
+     ]
+    }
+   },
+   "messages": {
+    "Science (medical)": "JambPrep 300+ | Week 4 (28 Dec to 3 Jan) | Science (medical)\n\nThis week we focus on two topics:\n1. Physics: Heat and gas laws\n2. Chemistry: Gas laws and kinetic theory\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Opposite Hunt (all 4 levels).",
+    "Science (engineering)": "JambPrep 300+ | Week 4 (28 Dec to 3 Jan) | Science (engineering)\n\nThis week we focus on two topics:\n1. Physics: Heat and gas laws\n2. Chemistry: Gas laws and kinetic theory\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Opposite Hunt (all 4 levels).",
+    "Commercial": "JambPrep 300+ | Week 4 (28 Dec to 3 Jan) | Commercial\n\nThis week we focus on two topics:\n1. Accounting: Cash book and bank reconciliation\n2. Economics: Supply and price\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Opposite Hunt (all 4 levels).",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 4 (28 Dec to 3 Jan) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Accounting: Cash book and bank reconciliation\n2. Economics: Supply and price\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Opposite Hunt (all 4 levels).",
+    "Arts": "JambPrep 300+ | Week 4 (28 Dec to 3 Jan) | Arts\n\nThis week we focus on two topics:\n1. Government: Democracy and systems of governance\n2. Literature: Dramatic techniques\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Opposite Hunt (all 4 levels)."
+   }
+  },
+  {
+   "week": 5,
+   "from": "2027-01-04",
+   "dates": "4 Jan to 10 Jan",
+   "title": "Study week 5",
+   "note": null,
+   "mock": "Community Mock 1",
+   "english": "Sound Detective (all 4 levels)",
+   "subjects": {
+    "physics": {
+     "label": "Waves and sound",
+     "topics": [
+      "Waves",
+      "Characteristics of Sound Waves"
+     ]
+    },
+    "biology": {
+     "label": "Transport, respiration and excretion",
+     "topics": [
+      "Transport",
+      "Respiration",
+      "Excretion"
+     ]
+    },
+    "mathematics": {
+     "label": "Progression and inequalities",
+     "topics": [
+      "Progression",
+      "Inequalities"
+     ]
+    },
+    "accounting": {
+     "label": "Control accounts and stock valuation",
+     "topics": [
+      "Control Accounts",
+      "Stock Valuation"
+     ]
+    },
+    "commerce": {
+     "label": "Aids to trade",
+     "topics": [
+      "Aids to trade"
+     ]
+    },
+    "government": {
+     "label": "Political parties and the electoral process",
+     "topics": [
+      "Political Parties and Party Systems",
+      "The Electoral Process"
+     ]
+    },
+    "crk": {
+     "label": "Obedience and disobedience",
+     "topics": [
+      "Obedience and Disobedience"
+     ]
+    }
+   },
+   "messages": {
+    "Science (medical)": "JambPrep 300+ | Week 5 (4 Jan to 10 Jan) | Science (medical)\n\nThis week we focus on two topics:\n1. Physics: Waves and sound\n2. Biology: Transport, respiration and excretion\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Sound Detective (all 4 levels).\n\nAlso this week: Community Mock 1.",
+    "Science (engineering)": "JambPrep 300+ | Week 5 (4 Jan to 10 Jan) | Science (engineering)\n\nThis week we focus on two topics:\n1. Physics: Waves and sound\n2. Mathematics: Progression and inequalities\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Sound Detective (all 4 levels).\n\nAlso this week: Community Mock 1.",
+    "Commercial": "JambPrep 300+ | Week 5 (4 Jan to 10 Jan) | Commercial\n\nThis week we focus on two topics:\n1. Accounting: Control accounts and stock valuation\n2. Commerce: Aids to trade\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Sound Detective (all 4 levels).\n\nAlso this week: Community Mock 1.",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 5 (4 Jan to 10 Jan) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Accounting: Control accounts and stock valuation\n2. Mathematics: Progression and inequalities\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Sound Detective (all 4 levels).\n\nAlso this week: Community Mock 1.",
+    "Arts": "JambPrep 300+ | Week 5 (4 Jan to 10 Jan) | Arts\n\nThis week we focus on two topics:\n1. Government: Political parties and the electoral process\n2. CRK: Obedience and disobedience\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Sound Detective (all 4 levels).\n\nAlso this week: Community Mock 1."
+   }
+  },
+  {
+   "week": 6,
+   "from": "2027-01-11",
+   "dates": "11 Jan to 17 Jan",
+   "title": "Study week 6",
+   "note": null,
+   "mock": null,
+   "english": "Stress Master (all 4 levels)",
+   "subjects": {
+    "chemistry": {
+     "label": "Acids, bases and salts",
+     "topics": [
+      "Acids, Bases and Salts"
+     ]
+    },
+    "biology": {
+     "label": "Support, movement and co-ordination",
+     "topics": [
+      "Support and Movement",
+      "Co-ordination and Control"
+     ]
+    },
+    "mathematics": {
+     "label": "Euclidean and coordinate geometry",
+     "topics": [
+      "Euclidean geometry",
+      "Coordinate geometry"
+     ]
+    },
+    "economics": {
+     "label": "Production and factors of production",
+     "topics": [
+      "The Theory of Production",
+      "Factors of Production and Their Theories"
+     ]
+    },
+    "commerce": {
+     "label": "Business units",
+     "topics": [
+      "Business units"
+     ]
+    },
+    "crk": {
+     "label": "Divine providence and forgiveness",
+     "topics": [
+      "Divine Providence, Guidance and Protection",
+      "Forgiveness"
+     ]
+    },
+    "literature": {
+     "label": "Prose: theme, plot and setting",
+     "topics": [
+      "Prose"
+     ]
+    }
+   },
+   "messages": {
+    "Science (medical)": "JambPrep 300+ | Week 6 (11 Jan to 17 Jan) | Science (medical)\n\nThis week we focus on two topics:\n1. Chemistry: Acids, bases and salts\n2. Biology: Support, movement and co-ordination\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Stress Master (all 4 levels).",
+    "Science (engineering)": "JambPrep 300+ | Week 6 (11 Jan to 17 Jan) | Science (engineering)\n\nThis week we focus on two topics:\n1. Chemistry: Acids, bases and salts\n2. Mathematics: Euclidean and coordinate geometry\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Stress Master (all 4 levels).",
+    "Commercial": "JambPrep 300+ | Week 6 (11 Jan to 17 Jan) | Commercial\n\nThis week we focus on two topics:\n1. Economics: Production and factors of production\n2. Commerce: Business units\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Stress Master (all 4 levels).",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 6 (11 Jan to 17 Jan) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Economics: Production and factors of production\n2. Mathematics: Euclidean and coordinate geometry\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Stress Master (all 4 levels).",
+    "Arts": "JambPrep 300+ | Week 6 (11 Jan to 17 Jan) | Arts\n\nThis week we focus on two topics:\n1. Literature: Prose: theme, plot and setting\n2. CRK: Divine providence and forgiveness\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Stress Master (all 4 levels)."
+   }
+  },
+  {
+   "week": 7,
+   "from": "2027-01-18",
+   "dates": "18 Jan to 24 Jan",
+   "title": "Study week 7",
+   "note": null,
+   "mock": null,
+   "english": "Grammar Quest (all 5 levels)",
+   "subjects": {
+    "physics": {
+     "label": "Light: reflection and refraction",
+     "topics": [
+      "Reflection of Light at Plane and Curved Surfaces",
+      "Refraction of Light Through Plane and Curved Surfaces"
+     ]
+    },
+    "chemistry": {
+     "label": "Redox and electrolysis",
+     "topics": [
+      "Oxidation and Reduction (Redox)",
+      "Electrolysis"
+     ]
+    },
+    "accounting": {
+     "label": "Final accounts of a sole trader",
+     "topics": [
+      "Final Accounts of a Sole Trader/Proprietor"
+     ]
+    },
+    "economics": {
+     "label": "Business organisations and market structures",
+     "topics": [
+      "Business Organizations",
+      "Market Structures"
+     ]
+    },
+    "government": {
+     "label": "Colonial rule and constitutional development",
+     "topics": [
+      "Imperialist Penetration",
+      "Constitutional Development in Nigeria"
+     ]
+    },
+    "literature": {
+     "label": "Set drama text",
+     "topics": [
+      "Drama"
+     ]
+    }
+   },
+   "messages": {
+    "Science (medical)": "JambPrep 300+ | Week 7 (18 Jan to 24 Jan) | Science (medical)\n\nThis week we focus on two topics:\n1. Physics: Light: reflection and refraction\n2. Chemistry: Redox and electrolysis\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Grammar Quest (all 5 levels).",
+    "Science (engineering)": "JambPrep 300+ | Week 7 (18 Jan to 24 Jan) | Science (engineering)\n\nThis week we focus on two topics:\n1. Physics: Light: reflection and refraction\n2. Chemistry: Redox and electrolysis\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Grammar Quest (all 5 levels).",
+    "Commercial": "JambPrep 300+ | Week 7 (18 Jan to 24 Jan) | Commercial\n\nThis week we focus on two topics:\n1. Accounting: Final accounts of a sole trader\n2. Economics: Business organisations and market structures\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Grammar Quest (all 5 levels).",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 7 (18 Jan to 24 Jan) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Accounting: Final accounts of a sole trader\n2. Economics: Business organisations and market structures\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Grammar Quest (all 5 levels).",
+    "Arts": "JambPrep 300+ | Week 7 (18 Jan to 24 Jan) | Arts\n\nThis week we focus on two topics:\n1. Government: Colonial rule and constitutional development\n2. Literature: Set drama text\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Grammar Quest (all 5 levels)."
+   }
+  },
+  {
+   "week": 8,
+   "from": "2027-01-25",
+   "dates": "25 Jan to 31 Jan",
+   "title": "Study week 8",
+   "note": null,
+   "mock": null,
+   "english": "Idiom Decoder (all 4 levels)",
+   "subjects": {
+    "physics": {
+     "label": "Electrostatics and capacitors",
+     "topics": [
+      "Electrostatics",
+      "Capacitors"
+     ]
+    },
+    "biology": {
+     "label": "Reproduction",
+     "topics": [
+      "Reproduction"
+     ]
+    },
+    "mathematics": {
+     "label": "Mensuration",
+     "topics": [
+      "Mensuration"
+     ]
+    },
+    "accounting": {
+     "label": "Manufacturing accounts",
+     "topics": [
+      "Manufacturing Accounts"
+     ]
+    },
+    "commerce": {
+     "label": "Financing business and the stock exchange",
+     "topics": [
+      "Financing business",
+      "Stock exchange"
+     ]
+    },
+    "government": {
+     "label": "Decolonisation and post-independence constitutions",
+     "topics": [
+      "Process of Decolonization",
+      "Post-Independence Constitutions"
+     ]
+    },
+    "crk": {
+     "label": "Teaching, miracles and parables of Jesus",
+     "topics": [
+      "Jesus' Teachings About Himself",
+      "Miracles of Jesus",
+      "The Parables of Jesus"
+     ]
+    }
+   },
+   "messages": {
+    "Science (medical)": "JambPrep 300+ | Week 8 (25 Jan to 31 Jan) | Science (medical)\n\nThis week we focus on two topics:\n1. Physics: Electrostatics and capacitors\n2. Biology: Reproduction\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Idiom Decoder (all 4 levels).",
+    "Science (engineering)": "JambPrep 300+ | Week 8 (25 Jan to 31 Jan) | Science (engineering)\n\nThis week we focus on two topics:\n1. Physics: Electrostatics and capacitors\n2. Mathematics: Mensuration\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Idiom Decoder (all 4 levels).",
+    "Commercial": "JambPrep 300+ | Week 8 (25 Jan to 31 Jan) | Commercial\n\nThis week we focus on two topics:\n1. Accounting: Manufacturing accounts\n2. Commerce: Financing business and the stock exchange\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Idiom Decoder (all 4 levels).",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 8 (25 Jan to 31 Jan) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Accounting: Manufacturing accounts\n2. Mathematics: Mensuration\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Idiom Decoder (all 4 levels).",
+    "Arts": "JambPrep 300+ | Week 8 (25 Jan to 31 Jan) | Arts\n\nThis week we focus on two topics:\n1. Government: Decolonisation and post-independence constitutions\n2. CRK: Teaching, miracles and parables of Jesus\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Idiom Decoder (all 4 levels)."
+   }
+  },
+  {
+   "week": 9,
+   "from": "2027-02-01",
+   "dates": "1 Feb to 7 Feb",
+   "title": "Study week 9",
+   "note": null,
+   "mock": "Community Mock 2",
+   "english": "Context Clues (all 4 levels)",
+   "subjects": {
+    "chemistry": {
+     "label": "Non-metals and their compounds",
+     "topics": [
+      "Non-metals and their Compounds"
+     ]
+    },
+    "biology": {
+     "label": "Heredity and variation",
+     "topics": [
+      "Heredity",
+      "Variation in Population"
+     ]
+    },
+    "mathematics": {
+     "label": "Trigonometry",
+     "topics": [
+      "Trigonometry"
+     ]
+    },
+    "economics": {
+     "label": "Money and financial institutions",
+     "topics": [
+      "Money and Inflation",
+      "Financial Institutions"
+     ]
+    },
+    "commerce": {
+     "label": "Elements of marketing",
+     "topics": [
+      "Elements of marketing"
+     ]
+    },
+    "crk": {
+     "label": "Death of Jesus, justification, law and grace",
+     "topics": [
+      "The Trials and Death of Jesus",
+      "Justification by Faith",
+      "The Law and Grace"
+     ]
+    },
+    "literature": {
+     "label": "Set prose text",
+     "topics": [
+      "Prose"
+     ]
+    }
+   },
+   "messages": {
+    "Science (medical)": "JambPrep 300+ | Week 9 (1 Feb to 7 Feb) | Science (medical)\n\nThis week we focus on two topics:\n1. Chemistry: Non-metals and their compounds\n2. Biology: Heredity and variation\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Context Clues (all 4 levels).\n\nAlso this week: Community Mock 2.",
+    "Science (engineering)": "JambPrep 300+ | Week 9 (1 Feb to 7 Feb) | Science (engineering)\n\nThis week we focus on two topics:\n1. Chemistry: Non-metals and their compounds\n2. Mathematics: Trigonometry\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Context Clues (all 4 levels).\n\nAlso this week: Community Mock 2.",
+    "Commercial": "JambPrep 300+ | Week 9 (1 Feb to 7 Feb) | Commercial\n\nThis week we focus on two topics:\n1. Economics: Money and financial institutions\n2. Commerce: Elements of marketing\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Context Clues (all 4 levels).\n\nAlso this week: Community Mock 2.",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 9 (1 Feb to 7 Feb) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Economics: Money and financial institutions\n2. Mathematics: Trigonometry\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Context Clues (all 4 levels).\n\nAlso this week: Community Mock 2.",
+    "Arts": "JambPrep 300+ | Week 9 (1 Feb to 7 Feb) | Arts\n\nThis week we focus on two topics:\n1. Literature: Set prose text\n2. CRK: Death of Jesus, justification, law and grace\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Context Clues (all 4 levels).\n\nAlso this week: Community Mock 2."
+   }
+  },
+  {
+   "week": 10,
+   "from": "2027-02-08",
+   "dates": "8 Feb to 14 Feb",
+   "title": "Study week 10",
+   "note": null,
+   "mock": null,
+   "english": "Concord again",
+   "subjects": {
+    "physics": {
+     "label": "Current electricity and electrical power",
+     "topics": [
+      "Current Electricity",
+      "Electrical Energy and Power"
+     ]
+    },
+    "chemistry": {
+     "label": "Organic chemistry 1",
+     "topics": [
+      "Organic Compounds"
+     ]
+    },
+    "accounting": {
+     "label": "Not-for-profit organisations",
+     "topics": [
+      "Accounts of Not-For-Profit-Making Organizations"
+     ]
+    },
+    "economics": {
+     "label": "National income and public finance",
+     "topics": [
+      "National Income",
+      "Public Finance"
+     ]
+    },
+    "government": {
+     "label": "Nigerian federalism and local government",
+     "topics": [
+      "Structure and Workings of Nigerian Federalism",
+      "Local Government"
+     ]
+    },
+    "literature": {
+     "label": "Set poems (African)",
+     "topics": [
+      "Poetry"
+     ]
+    }
+   },
+   "messages": {
+    "Science (medical)": "JambPrep 300+ | Week 10 (8 Feb to 14 Feb) | Science (medical)\n\nThis week we focus on two topics:\n1. Physics: Current electricity and electrical power\n2. Chemistry: Organic chemistry 1\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord again.",
+    "Science (engineering)": "JambPrep 300+ | Week 10 (8 Feb to 14 Feb) | Science (engineering)\n\nThis week we focus on two topics:\n1. Physics: Current electricity and electrical power\n2. Chemistry: Organic chemistry 1\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord again.",
+    "Commercial": "JambPrep 300+ | Week 10 (8 Feb to 14 Feb) | Commercial\n\nThis week we focus on two topics:\n1. Accounting: Not-for-profit organisations\n2. Economics: National income and public finance\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord again.",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 10 (8 Feb to 14 Feb) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Accounting: Not-for-profit organisations\n2. Economics: National income and public finance\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord again.",
+    "Arts": "JambPrep 300+ | Week 10 (8 Feb to 14 Feb) | Arts\n\nThis week we focus on two topics:\n1. Government: Nigerian federalism and local government\n2. Literature: Set poems (African)\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord again."
+   }
+  },
+  {
+   "week": 11,
+   "from": "2027-02-15",
+   "dates": "15 Feb to 21 Feb",
+   "title": "Study week 11",
+   "note": null,
+   "mock": "Community Mock 3 (before JAMB's mock on 20 February)",
+   "english": "Grammar Quest again",
+   "subjects": {
+    "physics": {
+     "label": "Magnetic force and electromagnetic induction",
+     "topics": [
+      "Force on a Current-Carrying Conductor in a Magnetic Field",
+      "Electromagnetic Induction"
+     ]
+    },
+    "biology": {
+     "label": "Adaptation and evolution",
+     "topics": [
+      "Structural, Functional and Behavioural Adaptations of Organisms",
+      "Evolution"
+     ]
+    },
+    "mathematics": {
+     "label": "Statistics",
+     "topics": [
+      "Measures of location",
+      "Representation of data",
+      "Measures of dispersion"
+     ]
+    },
+    "accounting": {
+     "label": "Partnership accounts",
+     "topics": [
+      "Partnership Accounts"
+     ]
+    },
+    "commerce": {
+     "label": "Business management",
+     "topics": [
+      "Elements of business management"
+     ]
+    },
+    "government": {
+     "label": "The military in Nigerian politics",
+     "topics": [
+      "The Military in Nigerian Politics"
+     ]
+    },
+    "crk": {
+     "label": "The Holy Spirit, the early church and mission",
+     "topics": [
+      "The Holy Spirit and the Mission of the Church",
+      "Fellowship in the Early Church",
+      "Mission to the Gentiles",
+      "Opposition to the Gospel Message"
+     ]
+    }
+   },
+   "messages": {
+    "Science (medical)": "JambPrep 300+ | Week 11 (15 Feb to 21 Feb) | Science (medical)\n\nThis week we focus on two topics:\n1. Physics: Magnetic force and electromagnetic induction\n2. Biology: Adaptation and evolution\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Grammar Quest again.\n\nAlso this week: Community Mock 3 (before JAMB's mock on 20 February).",
+    "Science (engineering)": "JambPrep 300+ | Week 11 (15 Feb to 21 Feb) | Science (engineering)\n\nThis week we focus on two topics:\n1. Physics: Magnetic force and electromagnetic induction\n2. Mathematics: Statistics\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Grammar Quest again.\n\nAlso this week: Community Mock 3 (before JAMB's mock on 20 February).",
+    "Commercial": "JambPrep 300+ | Week 11 (15 Feb to 21 Feb) | Commercial\n\nThis week we focus on two topics:\n1. Accounting: Partnership accounts\n2. Commerce: Business management\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Grammar Quest again.\n\nAlso this week: Community Mock 3 (before JAMB's mock on 20 February).",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 11 (15 Feb to 21 Feb) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Accounting: Partnership accounts\n2. Mathematics: Statistics\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Grammar Quest again.\n\nAlso this week: Community Mock 3 (before JAMB's mock on 20 February).",
+    "Arts": "JambPrep 300+ | Week 11 (15 Feb to 21 Feb) | Arts\n\nThis week we focus on two topics:\n1. Government: The military in Nigerian politics\n2. CRK: The Holy Spirit, the early church and mission\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Grammar Quest again.\n\nAlso this week: Community Mock 3 (before JAMB's mock on 20 February)."
+   }
+  },
+  {
+   "week": 12,
+   "from": "2027-02-22",
+   "dates": "22 Feb to 28 Feb",
+   "title": "Study week 12",
+   "note": null,
+   "mock": null,
+   "english": "Sound Detective and its sounds again",
+   "subjects": {
+    "chemistry": {
+     "label": "Organic chemistry 2",
+     "topics": [
+      "Organic Compounds"
+     ]
+    },
+    "biology": {
+     "label": "Ecology and habitats",
+     "topics": [
+      "Symbiotic Interactions, Energy Flow and Nutrient Cycling",
+      "Natural Habitats and Local Nigerian Biomes"
+     ]
+    },
+    "mathematics": {
+     "label": "Probability and counting",
+     "topics": [
+      "Probability",
+      "Permutation and combination"
+     ]
+    },
+    "economics": {
+     "label": "Population, growth and development",
+     "topics": [
+      "Population",
+      "Economic Growth and Development"
+     ]
+    },
+    "commerce": {
+     "label": "Legal aspects and business environment",
+     "topics": [
+      "Legal aspects of business",
+      "Business environment and social responsibility"
+     ]
+    },
+    "crk": {
+     "label": "Christian living, social justice and the second coming",
+     "topics": [
+      "Christian Living in the Community",
+      "Social Justice, True Religion and Divine Love",
+      "Concern for Judah",
+      "The Second Coming of Christ"
+     ]
+    },
+    "literature": {
+     "label": "Set poems (non-African)",
+     "topics": [
+      "Poetry"
+     ]
+    }
+   },
+   "messages": {
+    "Science (medical)": "JambPrep 300+ | Week 12 (22 Feb to 28 Feb) | Science (medical)\n\nThis week we focus on two topics:\n1. Chemistry: Organic chemistry 2\n2. Biology: Ecology and habitats\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Sound Detective and its sounds again.",
+    "Science (engineering)": "JambPrep 300+ | Week 12 (22 Feb to 28 Feb) | Science (engineering)\n\nThis week we focus on two topics:\n1. Chemistry: Organic chemistry 2\n2. Mathematics: Probability and counting\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Sound Detective and its sounds again.",
+    "Commercial": "JambPrep 300+ | Week 12 (22 Feb to 28 Feb) | Commercial\n\nThis week we focus on two topics:\n1. Economics: Population, growth and development\n2. Commerce: Legal aspects and business environment\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Sound Detective and its sounds again.",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 12 (22 Feb to 28 Feb) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Economics: Population, growth and development\n2. Mathematics: Probability and counting\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Sound Detective and its sounds again.",
+    "Arts": "JambPrep 300+ | Week 12 (22 Feb to 28 Feb) | Arts\n\nThis week we focus on two topics:\n1. Literature: Set poems (non-African)\n2. CRK: Christian living, social justice and the second coming\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Sound Detective and its sounds again."
+   }
+  },
+  {
+   "week": 13,
+   "from": "2027-03-01",
+   "dates": "1 Mar to 7 Mar",
+   "title": "Study week 13",
+   "note": null,
+   "mock": null,
+   "english": "Your weakest English game again",
+   "subjects": {
+    "physics": {
+     "label": "Modern physics",
+     "topics": [
+      "Elementary Modern Physics"
+     ]
+    },
+    "chemistry": {
+     "label": "Metals and their compounds",
+     "topics": [
+      "Metals and their Compounds"
+     ]
+    },
+    "accounting": {
+     "label": "Company accounts",
+     "topics": [
+      "Introduction to Company Accounts"
+     ]
+    },
+    "economics": {
+     "label": "International trade and organisations",
+     "topics": [
+      "International Trade",
+      "International Economic Organizations"
+     ]
+    },
+    "government": {
+     "label": "Nigeria and international organisations",
+     "topics": [
+      "International Organizations",
+      "Nigeria in International Organizations"
+     ]
+    },
+    "literature": {
+     "label": "Unseen poetry, prose and drama",
+     "topics": [
+      "Poetry",
+      "Prose",
+      "Drama"
+     ]
+    }
+   },
+   "messages": {
+    "Science (medical)": "JambPrep 300+ | Week 13 (1 Mar to 7 Mar) | Science (medical)\n\nThis week we focus on two topics:\n1. Physics: Modern physics\n2. Chemistry: Metals and their compounds\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Your weakest English game again.",
+    "Science (engineering)": "JambPrep 300+ | Week 13 (1 Mar to 7 Mar) | Science (engineering)\n\nThis week we focus on two topics:\n1. Physics: Modern physics\n2. Chemistry: Metals and their compounds\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Your weakest English game again.",
+    "Commercial": "JambPrep 300+ | Week 13 (1 Mar to 7 Mar) | Commercial\n\nThis week we focus on two topics:\n1. Accounting: Company accounts\n2. Economics: International trade and organisations\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Your weakest English game again.",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 13 (1 Mar to 7 Mar) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Accounting: Company accounts\n2. Economics: International trade and organisations\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Your weakest English game again.",
+    "Arts": "JambPrep 300+ | Week 13 (1 Mar to 7 Mar) | Arts\n\nThis week we focus on two topics:\n1. Government: Nigeria and international organisations\n2. Literature: Unseen poetry, prose and drama\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Your weakest English game again."
+   }
+  },
+  {
+   "week": 14,
+   "from": "2027-03-08",
+   "dates": "8 Mar to 14 Mar",
+   "title": "Final revision",
+   "note": "No new topics. Redo your three weakest topics.",
+   "mock": "Final Community Mock (early in the week)",
+   "english": null,
+   "subjects": null,
+   "messages": {
+    "Science (medical)": "JambPrep 300+ | Week 14 (8 Mar to 14 Mar) | Science (medical)\n\nFinal revision. No new topics. Redo your three weakest topics.\n\nAlso this week: Final Community Mock (early in the week).",
+    "Science (engineering)": "JambPrep 300+ | Week 14 (8 Mar to 14 Mar) | Science (engineering)\n\nFinal revision. No new topics. Redo your three weakest topics.\n\nAlso this week: Final Community Mock (early in the week).",
+    "Commercial": "JambPrep 300+ | Week 14 (8 Mar to 14 Mar) | Commercial\n\nFinal revision. No new topics. Redo your three weakest topics.\n\nAlso this week: Final Community Mock (early in the week).",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 14 (8 Mar to 14 Mar) | Commercial (with Maths)\n\nFinal revision. No new topics. Redo your three weakest topics.\n\nAlso this week: Final Community Mock (early in the week).",
+    "Arts": "JambPrep 300+ | Week 14 (8 Mar to 14 Mar) | Arts\n\nFinal revision. No new topics. Redo your three weakest topics.\n\nAlso this week: Final Community Mock (early in the week)."
+   }
+  }
+ ]
+}
