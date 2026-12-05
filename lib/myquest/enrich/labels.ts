@@ -30,6 +30,7 @@ export const FLAG_LABEL: Record<string, string> = {
   missing_table: "Refers to a table that is not attached",
   missing_extract: "Refers to a passage that is not attached",
   unresolved_marked_text: "Refers to marked text that is not marked",
+  retired_set_text: "About a set book JAMB has replaced",
   figure_without_alt: "A diagram has no description",
   uneven_table: "Table rows are uneven",
   duplicate_in_paper: "The same question appears twice in this paper",

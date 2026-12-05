@@ -4,6 +4,7 @@
  * overrides it. A "warn" flag is for the reviewer's judgement.
  */
 import katex from "katex";
+import { setTextByProvider } from "../subjects.ts";
 import type { Block, OptionKey, QuestionOption, Solution } from "../../content/types.ts";
 import { plainText } from "../../content/validate.ts";
 import { mathIn, toSolution } from "./convert.ts";
@@ -99,6 +100,7 @@ export function checkBatch(subjectId: string, batch: BatchQuestion[], items: Raw
       if (SOURCE_BLOCK.has(r)) flag(r, "block");
       else if (SOURCE_WARN.has(r)) flag(r, "warn");
     }
+    if (q.setText && setTextByProvider(q.setText)?.retired) flag("retired_set_text", "block");
 
     const base: CheckedQuestion = {
       id: b.id,

@@ -59,6 +59,7 @@ export async function loadPaperWith(db: Db, input: PaperInput): Promise<Outcome<
   const subjectId = subjectForProvider(input.subject);
   const setText = setTextByProvider(input.subject);
   if (!subjectId) return { ok: false, error: "This subject is not in our list yet." };
+  if (setText?.retired) return { ok: false, error: `${setText.title} is no longer the set text, so its questions are not imported.` };
   const ref = { exam: input.exam, exam_year_id: input.year, subject: input.subject };
 
   const { data: paper } = await db.from("import_papers").select("id, status").eq("paper_key", paperKey(ref)).maybeSingle();

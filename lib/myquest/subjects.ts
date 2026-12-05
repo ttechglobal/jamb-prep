@@ -35,10 +35,15 @@ export interface SetText {
   author: string;
   /** The years MyQuest has this book for. Other years are not offered. */
   years: string[];
+  /** JAMB has replaced the book. Its questions are still recognised, so that none of them is imported. */
+  retired?: boolean;
 }
 export const SET_TEXTS: SetText[] = [
-  { key: "lekki-headmaster", provider: "The Lekki Headmaster", subjectId: "english", title: "The Lekki Headmaster", author: "Kabir Alabi Garba", years: ["2024", "2025"] },
+  { key: "lekki-headmaster", provider: "The Lekki Headmaster", subjectId: "english", title: "The Lekki Headmaster", author: "Kabir Alabi Garba", years: ["2024", "2025"], retired: true },
 ];
+
+/** The books students are still examined on. Only these are offered for import. */
+export const CURRENT_SET_TEXTS = SET_TEXTS.filter((t) => !t.retired);
 
 export const setTextByKey = (key: string) => SET_TEXTS.find((t) => t.key === key) ?? null;
 export const setTextByProvider = (name: string) => SET_TEXTS.find((t) => t.provider === name) ?? null;

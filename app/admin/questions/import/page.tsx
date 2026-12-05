@@ -1,7 +1,7 @@
 import { AdminPage } from "@/components/admin/gate";
 import { QuestionTabs } from "@/components/admin/question-tabs";
 import { adminDb } from "@/lib/admin/auth";
-import { MYQUEST_SUBJECTS, SET_TEXTS } from "@/lib/myquest/subjects";
+import { CURRENT_SET_TEXTS, MYQUEST_SUBJECTS } from "@/lib/myquest/subjects";
 import { ImportFlow } from "./import-flow";
 
 export default function ImportPage() {
@@ -18,7 +18,7 @@ async function ImportData() {
   // A set text sits straight after the subject it belongs to.
   const options = (data ?? []).flatMap((s) => [
     { id: s.id, name: s.name },
-    ...SET_TEXTS.filter((t) => t.subjectId === s.id).map((t) => ({ id: t.key, name: `${t.title} (set text, counts under ${s.name})` })),
+    ...CURRENT_SET_TEXTS.filter((t) => t.subjectId === s.id).map((t) => ({ id: t.key, name: `${t.title} (set text, counts under ${s.name})` })),
   ]);
   return (
     <div className="space-y-5">

@@ -4,7 +4,7 @@
 // Touches nothing and calls no MyQuest endpoint, so it costs nothing. A "gap" means the bank holds no
 // question for that subject and year. MyQuest may not have a paper for every gap, which the fetch step finds out.
 import postgres from "postgres";
-import { JAMB_FIRST_YEAR, JAMB_LAST_YEAR, MYQUEST_SUBJECTS, SET_TEXTS } from "../lib/myquest/subjects.ts";
+import { JAMB_FIRST_YEAR, JAMB_LAST_YEAR, CURRENT_SET_TEXTS, MYQUEST_SUBJECTS } from "../lib/myquest/subjects.ts";
 
 const only = process.argv[2];
 const sql = postgres(process.env.SUPABASE_DB_URL, { max: 1, prepare: false, onnotice: () => {} });
@@ -34,7 +34,7 @@ for (const s of subjects) {
   if (thin.length) console.log(`  thin years, under 20 questions: ${thin.map((y) => `${y} (${byYear.get(y)})`).join(", ")}`);
   if (importable) totalGaps += gaps.length;
 }
-for (const t of SET_TEXTS) {
+for (const t of CURRENT_SET_TEXTS) {
   const have = await sql`select year, count(*)::int as n from public.questions where subject_id = ${t.subjectId}
     and work_id is not null and status <> 'retired' group by 1 order by 1`.catch(() => []);
   const got = new Set(have.map((h) => String(h.year)));

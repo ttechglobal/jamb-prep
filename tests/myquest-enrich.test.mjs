@@ -437,3 +437,11 @@ test("questions whose options point at each other are never shuffled", () => {
   assert.equal(out.shuffled, false);
   assert.equal(out.correct, "C");
 });
+
+test("a question about a set book JAMB has replaced cannot go live", () => {
+  const batch = setup(1);
+  batch[0].question.setText = "The Lekki Headmaster";
+  const { questions } = checkBatch("physics", batch, [good(batch[0].id)], topics);
+  assert.ok(questions[0].flags.some((f) => f.code === "retired_set_text" && f.severity === "block"));
+  assert.equal(selectForPublish(questions, new Set([questions[0].id]), new Set()).include.length, 0);
+});
