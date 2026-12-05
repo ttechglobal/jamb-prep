@@ -6,6 +6,7 @@ import { useState } from "react";
 import { LevelBar, SubjectIcon } from "@/components/game/game-ui";
 import { PartnerCard } from "@/components/partners/partner-card";
 import { JoinQuizForm } from "@/components/quiz/join-form";
+import { ThisWeekQuiz } from "@/components/quiz/this-week";
 import { Button } from "@/components/ui/button";
 import { useStartSession } from "@/hooks/use-start-session";
 import { useAppState } from "@/lib/app-state";
@@ -36,8 +37,11 @@ export default function PracticePage() {
 
         <section aria-labelledby="join-quiz" className="game-card p-4 lg:max-w-md">
           <h2 id="join-quiz" className="mb-2 text-lg font-semibold">
-            Join a quiz or mock
+            Community quiz
           </h2>
+          <div className="mb-3 empty:hidden">
+            <ThisWeekQuiz />
+          </div>
           <JoinQuizForm />
         </section>
 

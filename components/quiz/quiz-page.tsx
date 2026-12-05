@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAppState } from "@/lib/app-state";
 import { type LeaderRow, type QuizAttempt, type QuizInfo, type QuizResult, cleanQuizCode, quizInfo, quizLeaderboard, quizResult, startQuiz } from "@/lib/quiz/client";
+import { thisWeek, topicFor, weekCode } from "@/lib/quiz/week";
 import { cn } from "@/lib/utils";
 
 type Screen =
@@ -37,7 +38,11 @@ export function QuizPage() {
       if (info.mine === "running") return setScreen({ at: "running", attempt: await startQuiz(code, "", []) });
       setScreen({ at: "join", info });
     } catch (err) {
-      setScreen({ at: "error", message: err instanceof Error ? err.message : "Couldn't open the quiz." });
+      const message = err instanceof Error ? err.message : "Couldn't open the quiz.";
+      const week = thisWeek();
+      // This week's quiz may not be published yet. That is not a wrong code.
+      const waiting = week && code === weekCode(week.week) && message.startsWith("No quiz has that code");
+      setScreen({ at: "error", message: waiting ? "This week's quiz isn't ready yet. Check back soon." : message });
     }
   }, [code]);
 
@@ -68,7 +73,14 @@ export function QuizPage() {
 
 function Join({ info, defaultName, mine, onStart }: { info: QuizInfo; defaultName: string; mine: string[]; onStart: (a: QuizAttempt) => void }) {
   const [name, setName] = useState(defaultName);
-  const [picked, setPicked] = useState(() => info.subjects.filter((s) => mine.includes(s.id)).slice(0, info.maxSubjects).map((s) => s.id));
+  // Use of English is for everyone, so it starts chosen, with the student's own subjects after it.
+  const [picked, setPicked] = useState(() =>
+    info.subjects
+      .filter((s) => s.id === "english" || mine.includes(s.id))
+      .sort((a, b) => Number(b.id === "english") - Number(a.id === "english"))
+      .slice(0, info.maxSubjects)
+      .map((s) => s.id),
+  );
   const [busy, setBusy] = useState(false);
   const questions = info.subjects.filter((s) => picked.includes(s.id)).reduce((n, s) => n + s.questions, 0);
   const when = (iso: string) => new Date(iso).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" });
@@ -97,7 +109,7 @@ function Join({ info, defaultName, mine, onStart }: { info: QuizInfo; defaultNam
           <Input aria-label="Your name" placeholder="Your name" maxLength={30} value={name} onChange={(e) => setName(e.target.value)} />
           <fieldset>
             <legend className="mb-2 text-sm font-semibold">Choose up to {info.maxSubjects} subjects</legend>
-            <div className="flex flex-wrap gap-2">
+            <div className="space-y-2">
               {info.subjects.map((s) => {
                 const on = picked.includes(s.id);
                 return (
@@ -107,9 +119,13 @@ function Join({ info, defaultName, mine, onStart }: { info: QuizInfo; defaultNam
                     aria-pressed={on}
                     disabled={!on && picked.length >= info.maxSubjects}
                     onClick={() => setPicked(on ? picked.filter((p) => p !== s.id) : [...picked, s.id])}
-                    className={cn("rounded-full border-2 px-3 py-2 text-sm font-medium disabled:opacity-40", on && "border-primary bg-primary/10")}
+                    className={cn("block w-full rounded-2xl border-2 px-3 py-2 text-left disabled:opacity-40", on && "border-primary bg-primary/10")}
                   >
-                    {s.name} ({s.questions})
+                    <span className="flex justify-between gap-2 font-semibold">
+                      <span>{s.name}</span>
+                      <span className="text-sm font-normal text-muted-foreground">{s.questions} questions</span>
+                    </span>
+                    {info.week && info.kind === "weekly" && topicFor(info.week, s.id) ? <span className="block text-sm">{topicFor(info.week, s.id)}</span> : null}
                   </button>
                 );
               })}

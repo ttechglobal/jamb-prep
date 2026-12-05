@@ -1,0 +1,37 @@
+import plan from "@/lib/community/plan-2026-27.json";
+
+/** The community's weeks, read from this season's plan: which quiz is current, and each subject's topic in it. */
+
+const NAMES: Record<string, string> = {
+  english: "Use of English",
+  physics: "Physics",
+  chemistry: "Chemistry",
+  biology: "Biology",
+  mathematics: "Mathematics",
+  accounting: "Accounting",
+  economics: "Economics",
+  commerce: "Commerce",
+  government: "Government",
+  literature: "Literature",
+  crk: "CRK",
+};
+
+export const weekCode = (week: number) => `WEEK${String(week).padStart(2, "0")}`;
+
+/** The week running today in Lagos, or null once the weekly quizzes are over. Before the season it is week 1. */
+export function thisWeek(now = new Date()) {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(now);
+  const week = plan.weeks[(plan.weeks.filter((w) => w.from <= today).length || 1) - 1];
+  return week.subjects ? week : null;
+}
+
+export function weekTopics(week: number) {
+  const subjects = plan.weeks.find((w) => w.week === week)?.subjects as Record<string, { label: string } | undefined> | null | undefined;
+  return Object.entries(subjects ?? {}).map(([id, s]) => ({ id, name: NAMES[id] ?? id, topic: s?.label ?? "" }));
+}
+
+/** What a subject covers in a week's quiz, to show before a student starts. */
+export function topicFor(week: number, subjectId: string) {
+  if (subjectId === "english") return "This week's English questions";
+  return weekTopics(week).find((t) => t.id === subjectId)?.topic ?? null;
+}
