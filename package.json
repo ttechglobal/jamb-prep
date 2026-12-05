@@ -10,6 +10,8 @@
     "db:push": "node --env-file=.env.local scripts/db-push.mjs",
     "db:test": "node --env-file=.env.local supabase/tests/engine.test.mjs",
     "path:suggest": "node --env-file=.env.local scripts/path-suggest.mjs",
+    "db:test:quiz": "node --env-file=.env.local supabase/tests/quiz.test.mjs",
+    "quiz:create": "node --env-file=.env.local scripts/quiz-create.mjs",
     "db:test:path": "node --env-file=.env.local supabase/tests/path.test.mjs",
     "db:test:offline": "node --env-file=.env.local supabase/tests/offline.test.mjs",
     "db:test:features": "node --env-file=.env.local supabase/tests/features.test.mjs",

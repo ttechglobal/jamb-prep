@@ -1,0 +1,91 @@
+import type { Block, OptionKey, QuestionOption, SharedContext, Solution } from "@/lib/content/types";
+import { currentSession, ensureSession, supabase } from "@/lib/supabase/client";
+
+/** Community quizzes and mocks. Everything goes through database functions, so answers never reach the page early. */
+
+export interface QuizInfo {
+  code: string;
+  kind: "weekly" | "mock";
+  title: string;
+  week: number | null;
+  opensAt: string;
+  closesAt: string;
+  state: "upcoming" | "open" | "closed";
+  secondsPerQuestion: number;
+  maxSubjects: number;
+  subjects: { id: string; name: string; questions: number }[];
+  entrants: number;
+  mine: "running" | "done" | null;
+}
+
+export interface QuizQuestion {
+  subjectId: string;
+  topicName?: string | null;
+  instruction?: Block[] | null;
+  context?: SharedContext | null;
+  stem: Block[];
+  options: QuestionOption[];
+}
+
+export interface QuizAttempt {
+  deadlineAt: string;
+  serverNow: string;
+  subjectIds: string[];
+  answers: Record<string, OptionKey>;
+  questions: { position: number; question: QuizQuestion }[];
+}
+
+export interface QuizResult {
+  name: string;
+  correct: number;
+  total: number;
+  durationSec: number;
+  rank: number;
+  finishers: number;
+  bySubject: { id: string; name: string; correct: number; total: number }[];
+  /** Why the answers are held back, or null when they are shown. */
+  locked: "account" | "until_close" | null;
+  closesAt: string;
+  review: { position: number; question: QuizQuestion; selected: OptionKey | null; correctOption: OptionKey; solution: Solution | null }[] | null;
+}
+
+export interface LeaderRow {
+  rank: number;
+  name: string;
+  correct: number;
+  total: number;
+  me: boolean;
+}
+
+const MESSAGES: Record<string, string> = {
+  quiz_not_found: "No quiz has that code. Check it and try again.",
+  quiz_not_open: "This quiz hasn't opened yet.",
+  quiz_closed: "This quiz has closed.",
+  invalid_name: "Your name should be 2 to 30 characters.",
+  invalid_subjects: "Choose your subjects again.",
+};
+
+export const cleanQuizCode = (raw: string) => raw.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+
+async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase().rpc(name, args);
+  if (!error) return data as T;
+  throw new Error(MESSAGES[error.message] ?? "Something went wrong. Check your connection and try again.");
+}
+
+export const quizInfo = (code: string) => rpc<QuizInfo>("quiz_info", { p_code: code });
+
+export async function startQuiz(code: string, name: string, subjectIds: string[]) {
+  await ensureSession();
+  return rpc<QuizAttempt>("quiz_start", { p_code: code, p_name: name, p_subject_ids: subjectIds });
+}
+
+export const saveQuiz = (code: string, answers: Record<string, OptionKey>, submit: boolean) =>
+  rpc<{ submitted: boolean }>("quiz_save", { p_code: code, p_answers: answers, p_submit: submit });
+
+export async function quizResult(code: string) {
+  if (!(await currentSession())) return null;
+  return rpc<QuizResult | null>("quiz_result", { p_code: code });
+}
+
+export const quizLeaderboard = (code: string) => rpc<LeaderRow[]>("quiz_leaderboard", { p_code: code });

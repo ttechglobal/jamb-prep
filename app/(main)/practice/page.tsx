@@ -5,6 +5,7 @@ import { BookOpenCheck, ChevronRight, Clock, Loader2, Target, Trophy, Zap } from
 import { useState } from "react";
 import { LevelBar, SubjectIcon } from "@/components/game/game-ui";
 import { PartnerCard } from "@/components/partners/partner-card";
+import { JoinQuizForm } from "@/components/quiz/join-form";
 import { Button } from "@/components/ui/button";
 import { useStartSession } from "@/hooks/use-start-session";
 import { useAppState } from "@/lib/app-state";
@@ -32,6 +33,13 @@ export default function PracticePage() {
         <QuickFiveBlock />
 
         {PARTNERS_VISIBLE ? <PartnerCard /> : null}
+
+        <section aria-labelledby="join-quiz" className="game-card p-4 lg:max-w-md">
+          <h2 id="join-quiz" className="mb-2 text-lg font-semibold">
+            Join a quiz or mock
+          </h2>
+          <JoinQuizForm />
+        </section>
 
         <section aria-label="More practice" className="flex flex-col gap-3 lg:grid lg:grid-cols-3">
           <ModeCard href="/practice/mock" icon={Trophy} tint="bg-violet-soft text-violet" title="Mock Exam" description="Full UTME CBT, 2 hours" />
