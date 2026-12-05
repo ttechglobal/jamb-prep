@@ -24,6 +24,8 @@ export interface CheckedQuestion {
   providerId: string | number;
   sourceRef: string;
   stem: Block[];
+  passage: Block[] | null;
+  setText: string | null;
   options: QuestionOption[];
   providerKey: OptionKey | null;
   aiKey: OptionKey | null;
@@ -104,6 +106,8 @@ export function checkBatch(subjectId: string, batch: BatchQuestion[], items: Raw
       providerId: q.providerId,
       sourceRef: q.sourceRef,
       stem: q.stem,
+      passage: q.passage,
+      setText: q.setText,
       options: q.options,
       providerKey: q.correctOption,
       aiKey: null,
@@ -144,7 +148,7 @@ export function checkBatch(subjectId: string, batch: BatchQuestion[], items: Raw
 
     // Answer.
     const answer = asString(item.answer).toUpperCase();
-    if (opts.sourceKey) {
+    if (opts.sourceKey || q.setText) {
       // Book questions: the source's key is the answer. The explanation must be written for that same letter.
       if (!q.correctOption) flag("bad_answer", "block", "MyQuest gave no answer key for this question.");
       else {

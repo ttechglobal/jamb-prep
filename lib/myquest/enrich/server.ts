@@ -4,7 +4,7 @@
  * Callers are responsible for authorising the caller.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { paperKey, parsePage } from "../client.ts";
+import { paperKey, parsePage, sha256 } from "../client.ts";
 import { normalisePaper } from "../normalise.ts";
 import { checkImage, mediaPath, MIME } from "../media.ts";
 import { setTextByProvider, subjectForProvider, usesSourceKey } from "../subjects.ts";
@@ -42,6 +42,8 @@ export interface Loaded {
   subjectId: string;
   /** The prescribed book these questions are about, when the paper is a set text. */
   workId: string | null;
+  /** Set books by MyQuest name, for questions about them inside an ordinary paper. */
+  works: Map<string, string>;
   /** The source answer key is the answer (book questions). */
   sourceKey: boolean;
   subjectName: string;
@@ -74,6 +76,15 @@ export async function loadPaperWith(db: Db, input: PaperInput): Promise<Outcome<
     if (!work) return { ok: false, error: `${setText.title} is not set up as a prescribed book yet. Apply the latest database migration.` };
     workId = work.id;
   }
+  const rows = (pages ?? []).flatMap((p) => parsePage(p.raw).rows);
+  const { questions } = normalisePaper(ref, rows);
+  const works = new Map<string, string>();
+  for (const name of new Set(questions.flatMap((q) => (q.setText ? [q.setText] : [])))) {
+    const book = setTextByProvider(name)!;
+    const { data: work } = await db.from("prescribed_works").select("id").eq("title", book.title).eq("author", book.author).maybeSingle();
+    if (!work) return { ok: false, error: `${book.title} is not set up as a prescribed book yet. Apply the latest database migration.` };
+    works.set(name, work.id);
+  }
   const ids = (topicRows ?? []).map((t) => t.id);
   const { data: subRows } = ids.length ? await db.from("subtopics").select("id, name, topic_id").in("topic_id", ids).eq("active", true).order("sort_order").order("name") : { data: [] };
 
@@ -81,8 +92,6 @@ export async function loadPaperWith(db: Db, input: PaperInput): Promise<Outcome<
     (topicRows ?? []).map((t) => ({ id: t.id, name: t.name, subtopics: (subRows ?? []).filter((s) => s.topic_id === t.id).map((s) => ({ id: s.id, name: s.name })) })),
     PREFIX[subjectId] ?? subjectId.slice(0, 2).toUpperCase(),
   );
-  const rows = (pages ?? []).flatMap((p) => parsePage(p.raw).rows);
-  const { questions } = normalisePaper(ref, rows);
   return {
     ok: true,
     data: {
@@ -90,6 +99,7 @@ export async function loadPaperWith(db: Db, input: PaperInput): Promise<Outcome<
       paperKey: paperKey(ref),
       subjectId,
       workId,
+      works,
       sourceKey: usesSourceKey(subjectId, input.subject),
       subjectName: setText?.title ?? subject?.name ?? input.subject,
       year: /^\d{4}$/.test(input.year) ? Number(input.year) : null,
@@ -185,6 +195,26 @@ export async function saveFigure(db: Db, key: string, url: string): Promise<stri
   }
 }
 
+/** Stores each passage once and points its questions at it. Returns what went wrong, or null. */
+async function attachPassages(db: Db, key: string, subjectId: string, questions: CheckedQuestion[]): Promise<string | null> {
+  const groups = new Map<string, CheckedQuestion[]>();
+  for (const q of questions) {
+    const text = JSON.stringify(q.passage);
+    groups.set(text, [...(groups.get(text) ?? []), q]);
+  }
+  for (const [text, group] of groups) {
+    const { data, error } = await db
+      .from("shared_contexts")
+      .upsert({ subject_id: subjectId, kind: subjectId === "literature" ? "extract" : "passage", blocks: group[0].passage, source_ref: `mq:${key}:passage:${sha256(text).slice(0, 16)}` }, { onConflict: "source_ref" })
+      .select("id")
+      .single();
+    if (error || !data) return error?.message ?? "No passage row came back.";
+    const { error: linkError } = await db.from("questions").update({ context_id: data.id }).in("source_ref", group.map((q) => q.sourceRef));
+    if (linkError) return linkError.message;
+  }
+  return null;
+}
+
 /**
  * Publishes the reviewed questions of one batch to students. It uses the reply that was saved when the
  * batch was checked, never text passed in, and re-runs every check. `acceptAi` lists questions where the
@@ -193,7 +223,7 @@ export async function saveFigure(db: Db, key: string, url: string): Promise<stri
 export async function publishBatchWith(db: Db, input: PaperInput, batchNo: number, acceptAi: string[]): Promise<Outcome<{ result: PublishResult }>> {
   const l = await loadPaperWith(db, input);
   if (!l.ok) return l;
-  const { paperId, paperKey: key, subjectId, workId, sourceKey, year, topics, batches, rawById } = l.data;
+  const { paperId, paperKey: key, subjectId, workId, works, sourceKey, year, topics, batches, rawById } = l.data;
   const batch = batches[batchNo - 1];
   if (!batch) return { ok: false, error: "That batch does not exist." };
 
@@ -224,7 +254,7 @@ export async function publishBatchWith(db: Db, input: PaperInput, batchNo: numbe
       }
     }
     positionOf.set(q.sourceRef, q.position);
-    rows.push(buildRow(q, { subjectId, workId, sourceKey, year, raw: rawById.get(String(q.providerId)) ?? {}, figureSrc, model: saved.model, promptVersion: PROMPT_VERSION, overridden: overrides.has(q.id) && q.flags.some((f) => f.code === "key_disputed") }));
+    rows.push(buildRow(q, { subjectId, workId: q.setText ? works.get(q.setText) : workId, sourceKey, year, raw: rawById.get(String(q.providerId)) ?? {}, figureSrc, model: saved.model, promptVersion: PROMPT_VERSION, overridden: overrides.has(q.id) && q.flags.some((f) => f.code === "key_disputed") }));
   }
 
   if (!rows.length) return { ok: true, result: { batchId: null, published: 0, notPublished: notPublished.sort((a, b) => a.position - b.position) } };
@@ -232,6 +262,12 @@ export async function publishBatchWith(db: Db, input: PaperInput, batchNo: numbe
   const { data, error } = await db.rpc("import_publish", { p_paper: paperId, p_batch_no: batchNo, p_rows: rows });
   if (error || !data) return { ok: false, error: "Publishing failed and nothing was saved. Try again." };
   const out = data as { batch_id: string; inserted: number; skipped: { source_ref: string; reason: string }[] };
+  const skipped = new Set(out.skipped.map((s) => s.source_ref));
+  const problem = await attachPassages(db, key, subjectId, include.filter((q) => q.passage && positionOf.has(q.sourceRef) && !skipped.has(q.sourceRef)));
+  if (problem) {
+    await db.rpc("import_undo", { p_batch: out.batch_id });
+    return { ok: false, error: `A passage could not be saved, so the publish was undone. ${problem}` };
+  }
   for (const s of out.skipped) notPublished.push({ position: positionOf.get(s.source_ref) ?? 0, reason: REASON[s.reason] ?? s.reason });
 
   return { ok: true, result: { batchId: out.inserted ? out.batch_id : null, published: out.inserted, notPublished: notPublished.sort((a, b) => a.position - b.position) } };

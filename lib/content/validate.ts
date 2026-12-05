@@ -68,6 +68,8 @@ const REFERS_TO_TABLE = /\btable (above|below|shown|given)\b|\b(the following|th
 function needsSeparateExtract(wording: string) {
   const hit = wording.match(REFERS_TO_EXTRACT);
   if (!hit) return false;
+  // "In the poem 'The Stone'" names a set work by its title. Nothing is missing.
+  if (/^\s*['‘"“]/.test(wording.slice((hit.index ?? 0) + hit[0].length))) return false;
   return (hit.index ?? 0) < 25;
 }
 

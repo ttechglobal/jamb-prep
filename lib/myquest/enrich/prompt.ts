@@ -4,6 +4,7 @@
  */
 import { createHash } from "node:crypto";
 import { plainText } from "../../content/validate.ts";
+import type { Block } from "../../content/types.ts";
 import type { NormalisedQuestion } from "../normalise.ts";
 import { MODULE_FOR_SUBJECT, MODULE_TEXT } from "./modules.ts";
 
@@ -116,16 +117,28 @@ function topicBlock(topics: TopicEntry[]): string {
   return topics.map((t) => [`${t.code}  ${t.name}`, ...t.subs.map((s) => `    ${s.code}  ${s.name}`)].join("\n")).join("\n");
 }
 
+/** Plain text that keeps the marks a question may point at, such as an underlined sound. */
+function markedText(blocks: Block[]): string {
+  return blocks
+    .map((b) =>
+      b.type === "paragraph"
+        ? b.content.map((c) => ("math" in c ? c.math : c.marks?.includes("underline") ? `<u>${c.text}</u>` : c.marks?.includes("italic") ? `<i>${c.text}</i>` : c.text)).join("")
+        : plainText([b]),
+    )
+    .join(" ")
+    .trim();
+}
+
 function questionBlock(b: BatchQuestion, sourceKey = false): string {
   const q = b.question;
   return [
     `=== ${b.id} ===`,
     "Instruction: (none)",
     `Source figure: ${b.figure ? `${b.figure} (attached image)` : "none"}`,
-    "Passage: (none)",
-    ...(sourceKey ? [`Source answer key: ${b.question.correctOption ?? "none"}`] : []),
+    `Passage: ${q.passage ? plainText(q.passage) : "(none)"}`,
+    ...(sourceKey || q.setText ? [`Source answer key: ${b.question.correctOption ?? "none"}`] : []),
     "Question:",
-    plainText(q.stem),
+    markedText(q.stem),
     "Options:",
     q.options.map((o) => `${o.key}. ${plainText(o.blocks)}`).join("\n"),
     `Content notes: ${q.reasons.filter((r) => r !== "figure_needs_media" && r !== "option_label_stripped").join(", ") || "none"}`,
@@ -147,6 +160,13 @@ fits using only the wording of the question and options. Never invent a fact, qu
 character detail about the book. If the explanation would need a fact you were not given, keep it to what
 the question itself says. Use missing_context only if the question cannot be read at all.`
     : "Solve every question yourself. No answer key is given. Use only what is supplied."
+}${
+  !input.sourceKey && input.batch.some((b) => b.question.setText)
+    ? `
+The exception: some questions are about a book the students read and carry a Source answer key. For
+those only, that key IS the answer. Set "answer" to it and explain using only the wording of the
+question and options. Never invent a fact, quote or detail about the book.`
+    : ""
 }
 
 RULES

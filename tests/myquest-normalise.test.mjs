@@ -112,3 +112,35 @@ test("a skewed key is reported on a paper of 40", () => {
   const even = normalisePaper(REF, Array.from({ length: 40 }, (_, i) => base({ id: i + 1, question: `Question ${i + 1}`, correct_answer: "ABCD"[i % 4] })));
   assert.equal(even.report.keySkew, false);
 });
+
+test("Use of English: passage, marked words and set book are read from the source's own shapes", () => {
+  const ref = { exam: "JAMB", exam_year_id: "2026", subject: "Use of English" };
+  const row = (question) => ({ id: 1, question, options: { A: "one", B: "two", C: "three", D: "four" }, correct_answer: "A", explanation: "Because it is so." });
+  const text = (blocks) => blocks.map((b) => b.content.map((c) => c.text).join("")).join(" | ");
+  const marked = (q) => q.stem.flatMap((b) => b.content).filter((c) => c.marks).map((c) => c.text);
+
+  const p = normaliseRow(ref, row("Read the Passage: 'Schools are changing fast.' Question: The tone of the passage is"));
+  assert.equal(text(p.passage), "Schools are changing fast.");
+  assert.equal(text(p.stem), "The tone of the passage is");
+  assert.ok(!p.reasons.includes("missing_extract"));
+
+  const italic = normaliseRow(ref, row("In each of questions, choose the option nearest in meaning to the word or phrase in italics: The government's 'tenacious' effort paid off."));
+  assert.deepEqual(marked(italic), ["tenacious"]);
+  assert.match(text(italic.stem), /government's tenacious effort/);
+
+  const sound = normaliseRow(ref, row("In each of questions, choose the option that has the same vowel sound as the one represented by the letters underlined: s'ur'gical"));
+  assert.deepEqual(marked(sound), ["ur"]);
+  assert.ok(!sound.reasons.includes("unresolved_marked_text"));
+
+  assert.equal(normaliseRow(ref, row("Based on The Lekki Headmaster by Kabir Alabi Garba: Who is Bepo?")).setText, "The Lekki Headmaster");
+});
+
+test("Literature: an inline extract is set apart, and a set poem named by title is not a missing extract", () => {
+  const ref = { exam: "JAMB", exam_year_id: "2026", subject: "Literature in English" };
+  const row = (question) => ({ id: 1, question, options: { A: "one", B: "two", C: "three", D: "four" }, correct_answer: "A", explanation: "Because it is so." });
+  const e = normaliseRow(ref, row("Read the extract below and answer the question. In JULIET: O Romeo! | ROMEO: Shall I speak? (Culled from Romeo and Juliet).. Question: The major theme is"));
+  assert.deepEqual(e.passage.map((b) => b.content.map((c) => c.text).join("")), ["JULIET: O Romeo!", "ROMEO: Shall I speak?", "From Romeo and Juliet"]);
+  assert.ok(!e.reasons.includes("missing_extract"));
+  assert.ok(!normaliseRow(ref, row("In the poem 'The Stone', the lover was careless because he")).reasons.includes("missing_extract"));
+  assert.ok(normaliseRow(ref, row("In the poem, the lover was careless because he")).reasons.includes("missing_extract"));
+});

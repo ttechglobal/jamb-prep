@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import type { Block, Inline, Mark, OptionKey, QuestionOption, Solution } from "../content/types.ts";
 import { plainText, validateQuestion, type ContentIssue } from "../content/validate.ts";
 import { sourceRef, type PaperRef } from "./client.ts";
+import { shapeEnglish, shapeLiterature } from "./english.ts";
 
 export const NORMALISER_VERSION = "mq-1";
 
@@ -36,6 +37,10 @@ export interface NormalisedQuestion {
   sourceRef: string;
   providerId: string | number;
   stem: Block[];
+  /** A comprehension passage the question is read against. Stored once and shared. */
+  passage: Block[] | null;
+  /** The MyQuest name of the set book, when a question about it sits inside an ordinary paper. */
+  setText: string | null;
   options: QuestionOption[];
   correctOption: OptionKey | null;
   /** The text of the keyed option, kept beside the letter so a changed key is visible in review. */
@@ -180,7 +185,11 @@ export function normaliseRow(ref: PaperRef, row: Record<string, unknown>): Norma
   const id = row.id as string | number;
   if (id === undefined || id === null || id === "") reasons.add("bad_row");
 
-  const stem = blocks(row.question ?? row.question_text);
+  const rawStem = row.question ?? row.question_text;
+  const shaper = ref.subject === "Use of English" ? shapeEnglish : ref.subject === "Literature in English" ? shapeLiterature : null;
+  const shape = shaper && typeof rawStem === "string" ? shaper(rawStem) : null;
+  const stem = blocks(shape ? shape.question : rawStem);
+  const passage = shape?.passage ? blocks(shape.passage) : null;
   const options = readOptions(row.options ?? row.option, reasons);
 
   // Two options with the same text means the key cannot be told apart.
@@ -203,7 +212,7 @@ export function normaliseRow(ref: PaperRef, row: Record<string, unknown>): Norma
   if (image) reasons.add("figure_needs_media");
 
   // The shared content rules. A figure the stem points to counts as present only once it is attached.
-  for (const issue of validateQuestion({ stem, options, correctOption: key })) reasons.add(issue);
+  for (const issue of validateQuestion({ context: passage ? { blocks: passage } : null, stem, options, correctOption: key })) reasons.add(issue);
   if (image) reasons.delete("missing_figure");
 
   const list = [...reasons];
@@ -213,6 +222,8 @@ export function normaliseRow(ref: PaperRef, row: Record<string, unknown>): Norma
     sourceRef: sourceRef(ref, id),
     providerId: id,
     stem,
+    passage,
+    setText: shape?.setText ?? null,
     options,
     correctOption: key,
     correctText: keyedOption ? plainText(keyedOption.blocks) : null,
@@ -220,7 +231,7 @@ export function normaliseRow(ref: PaperRef, row: Record<string, unknown>): Norma
     remoteImage: image,
     reasons: list,
     status: rejected ? "rejected" : held ? "held" : "ready",
-    contentHash: fingerprint(stem, options),
+    contentHash: fingerprint(passage ? [...passage, ...stem] : stem, options),
     normaliserVersion: NORMALISER_VERSION,
   };
 }

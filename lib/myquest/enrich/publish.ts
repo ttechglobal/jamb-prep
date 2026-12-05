@@ -88,7 +88,7 @@ export function buildRow(
       model: ctx.model,
       promptVersion: ctx.promptVersion,
       keyOverridden: ctx.overridden,
-      keySource: ctx.sourceKey ? "source" : "ai",
+      keySource: ctx.sourceKey || q.setText ? "source" : "ai",
       optionsShuffled: mixed.shuffled,
     },
     notes: [...(ctx.overridden ? ["key_overridden"] : []), ...q.flags.filter((f) => f.severity === "warn").map((f) => f.code)],
