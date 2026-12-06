@@ -9,6 +9,10 @@
 export const FREE_TOPIC_LIMIT = 5;
 export const FREE_MOCKS_PER_MONTH = 1;
 
+/** A path topic is free when it is in the first five of the syllabus or the first five of "most asked". */
+export const isFreeUnit = (u: { syllabusRank: number; askedRank: number }, limit = FREE_TOPIC_LIMIT) =>
+  Math.min(u.syllabusRank, u.askedRank) <= limit;
+
 /** Whether the topic at this place in a subject's list (0 is the first) is free. */
 export const isFreeTopicIndex = (index: number) => index < FREE_TOPIC_LIMIT;
 

@@ -22,7 +22,8 @@ export const QUICK_FIVE_COUNT = 5;
 
 export const TIMED_PRESETS = {
   counts: [10, 20, 30, 40],
-  durationsMin: [5, 10, 15, 20, 30],
+  /** Seconds for each question. The round's clock is this times the number of questions. */
+  secondsEach: [20, 30, 40, 60, 90],
   defaultCount: 20,
-  defaultDurationMin: 15,
+  defaultSecondsEach: 40,
 } as const;

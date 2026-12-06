@@ -21,19 +21,19 @@ export default function TimedSetupPage() {
 
   const [subjectId, setSubjectId] = useState<string | null>(null);
   const [count, setCount] = useState<number>(TIMED_PRESETS.defaultCount);
-  const [minutes, setMinutes] = useState<number>(TIMED_PRESETS.defaultDurationMin);
-  const secPerQ = Math.round((minutes * 60) / count);
+  const [secondsEach, setSecondsEach] = useState<number>(TIMED_PRESETS.defaultSecondsEach);
+  const totalMin = Math.ceil((count * secondsEach) / 60);
 
   return (
     <SetupShell
       title="Timed Practice"
       badge={<span className="grid size-13 shrink-0 place-items-center rounded-2xl bg-flame-soft text-flame"><Clock className="size-7" strokeWidth={2.4} aria-hidden /></span>}
-      description="Work against the clock. Answers and explanations are shown at the end."
+      description="Train your speed: set the time for each question. Answers and explanations are shown at the end."
       canStart={!!subjectId}
       starting={starting}
-      onStart={() => subjectId && start(timedPractice(subjectId, count, minutes))}
-      startLabel={subjectId ? `Start · ${count} questions in ${minutes} min` : "Choose a subject"}
-      footerNote={`About ${secPerQ}s per question. In the real UTME you get about 40s per question.${premium ? "" : ` Free accounts draw from the first ${FREE_TOPIC_LIMIT} topics of each subject.`}`}
+      onStart={() => subjectId && start(timedPractice(subjectId, count, secondsEach))}
+      startLabel={subjectId ? `Start · ${count} questions, ${secondsEach}s each` : "Choose a subject"}
+      footerNote={`${totalMin} min in all. In the real UTME you get about 40s per question.${premium ? "" : ` Free accounts draw from the first ${FREE_TOPIC_LIMIT} topics of each subject.`}`}
     >
       <ChoiceChips
         label="Subject"
@@ -49,10 +49,10 @@ export default function TimedSetupPage() {
         choices={TIMED_PRESETS.counts.map((n) => ({ value: n, label: String(n) }))}
       />
       <ChoiceChips
-        label="Time limit"
-        value={minutes}
-        onChange={setMinutes}
-        choices={TIMED_PRESETS.durationsMin.map((n) => ({ value: n, label: `${n} min` }))}
+        label="Time per question"
+        value={secondsEach}
+        onChange={setSecondsEach}
+        choices={TIMED_PRESETS.secondsEach.map((n) => ({ value: n, label: `${n}s` }))}
       />
     </SetupShell>
   );

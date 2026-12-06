@@ -1,28 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpenCheck, ChevronRight, Clock, Loader2, Target, Trophy, Zap } from "lucide-react";
+import { BookOpenCheck, ChevronRight, Clock, Loader2, Trophy, Zap } from "lucide-react";
 import { useState } from "react";
-import { LevelBar, SubjectIcon } from "@/components/game/game-ui";
+import { SubjectIcon } from "@/components/game/game-ui";
 import { PartnerCard } from "@/components/partners/partner-card";
-import { JoinQuizForm } from "@/components/quiz/join-form";
-import { ThisWeekQuiz } from "@/components/quiz/this-week";
 import { Button } from "@/components/ui/button";
 import { useStartSession } from "@/hooks/use-start-session";
 import { useAppState } from "@/lib/app-state";
 import { quickFive } from "@/lib/engine/presets";
 import { SUBJECTS } from "@/lib/catalog";
-import { UTME_FORMAT } from "@/lib/exam-format";
 import { PARTNERS_VISIBLE } from "@/lib/path/flag";
-import { totalTarget } from "@/lib/profile";
 import { cn } from "@/lib/utils";
 
 /**
- * Practice: the other ways in. Home is the path, so this page is just Quick Five and the three modes, with the
- * student's level and desired score kept below, so the page opens on something to do.
+ * Practice: the other ways in. Home is the path, so this page is just Quick Five and the three modes. The level and
+ * desired score live on the profile. Community quizzes are reached by their link, not from here.
  */
 export default function PracticePage() {
-  const { profile, progress } = useAppState();
+  const { profile } = useAppState();
 
   if (!profile) return null;
 
@@ -35,44 +31,12 @@ export default function PracticePage() {
 
         {PARTNERS_VISIBLE ? <PartnerCard /> : null}
 
-        <section aria-labelledby="join-quiz" className="game-card p-4 lg:max-w-md">
-          <h2 id="join-quiz" className="mb-2 text-lg font-semibold">
-            Community quiz
-          </h2>
-          <div className="mb-3 empty:hidden">
-            <ThisWeekQuiz />
-          </div>
-          <JoinQuizForm />
-        </section>
-
         <section aria-label="More practice" className="flex flex-col gap-3 lg:grid lg:grid-cols-3">
           <ModeCard href="/practice/mock" icon={Trophy} tint="bg-violet-soft text-violet" title="Mock Exam" description="Full UTME CBT, 2 hours" />
           <ModeCard href="/practice/subject" icon={BookOpenCheck} tint="bg-sky-soft text-sky" title="Subject Practice" description="Pick a subject and topic" />
           <ModeCard href="/practice/timed" icon={Clock} tint="bg-flame-soft text-flame" title="Timed Practice" description="Beat the clock" />
         </section>
 
-        <section aria-label="Your progress" className="game-card p-4 lg:max-w-md">
-            <Link
-              href="/levels"
-              aria-label="Your level and ranks"
-              className="-mx-2 block rounded-xl px-2 py-1 transition hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <LevelBar xp={progress.xp} />
-            </Link>
-            <Link
-              href="/settings?edit=targets"
-              aria-label={`Your desired JAMB score is ${totalTarget(profile)} out of ${UTME_FORMAT.maxTotal}. Tap to edit.`}
-              className="-mx-2 mt-2 flex min-h-12 items-center gap-2 rounded-xl px-2 transition hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <Target className="size-5 shrink-0 text-primary" aria-hidden />
-              <p className="min-w-0 flex-1 text-sm font-medium text-muted-foreground">Your desired JAMB score</p>
-              <p className="shrink-0 font-display text-xl font-semibold leading-none">
-                {totalTarget(profile)}
-                <span className="text-sm font-medium text-muted-foreground"> / {UTME_FORMAT.maxTotal}</span>
-              </p>
-              <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-            </Link>
-          </section>
       </div>
     </div>
   );

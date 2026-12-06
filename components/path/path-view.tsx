@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Check, ChevronDown, Clock, Loader2, Play } from "lucide-react";
 import { UpsellDialog } from "@/components/premium/upsell-dialog";
 import { usePremium } from "@/hooks/use-premium";
-import { FREE_TOPIC_LIMIT } from "@/lib/free-access";
+import { isFreeUnit } from "@/lib/free-access";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { CheckNode, PathNode } from "@/components/path/path-node";
@@ -226,9 +226,8 @@ function SubjectPath({ subjectId, openId, picker }: { subjectId: string; openId:
   const [sheet, setSheet] = useState<SheetTarget | null>(null);
   const [upsell, setUpsell] = useState(false);
   const premium = usePremium();
-  const freeLimit = premium ? undefined : FREE_TOPIC_LIMIT;
-  // A free account gets the first five topics of the syllabus. The rest show a lock and open the Premium sheet.
-  const isLocked = (u: PathUnit) => !premium && u.syllabusRank > FREE_TOPIC_LIMIT;
+  // A free account gets the first five topics of the syllabus and of most asked. The rest show a lock and open the Premium sheet.
+  const isLocked = (u: PathUnit) => !premium && !isFreeUnit(u);
   const subject = SUBJECTS.find((s) => s.id === subjectId);
 
   useEffect(() => {
@@ -241,10 +240,10 @@ function SubjectPath({ subjectId, openId, picker }: { subjectId: string; openId:
         setOrder(initial);
         // A link that names a topic opens that topic's sheet straight away.
         if (openId) {
-          const list = buildSections(d.units, initial, d.checkpoints, freeLimit).flatMap((s) => s.units);
+          const list = buildSections(d.units, initial, d.checkpoints).flatMap((s) => s.units);
           const i = list.findIndex((u) => u.id === openId);
           if (i >= 0) {
-            if (!premium && list[i].syllabusRank > FREE_TOPIC_LIMIT) setUpsell(true);
+            if (!premium && !isFreeUnit(list[i])) setUpsell(true);
             else setSheet(unitTarget(list, i));
           }
         }
@@ -257,7 +256,7 @@ function SubjectPath({ subjectId, openId, picker }: { subjectId: string; openId:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [subjectId]);
 
-  const sections = useMemo(() => (data ? buildSections(data.units, order, data.checkpoints, freeLimit) : []), [data, order, freeLimit]);
+  const sections = useMemo(() => (data ? buildSections(data.units, order, data.checkpoints) : []), [data, order]);
   // The same order as on screen, so a topic's number matches its place on the trail.
   const ordered = useMemo(() => sections.flatMap((s) => s.units), [sections]);
   // "Next up" only points at a topic this student can open.
@@ -269,7 +268,7 @@ function SubjectPath({ subjectId, openId, picker }: { subjectId: string; openId:
     void setPathPrefs(null, value).catch(() => {});
   }
 
-  function begin(count: number, durationSec: number | null) {
+  function begin(count: number, durationSec: number | null, feedback: "instant" | "end") {
     if (!sheet) return;
     if (sheet.kind === "unit") {
       start({
@@ -277,7 +276,7 @@ function SubjectPath({ subjectId, openId, picker }: { subjectId: string; openId:
         subjectIds: [subjectId],
         unitId: sheet.unit.id,
         count,
-        feedback: "instant",
+        feedback,
         ...(durationSec ? { durationSec } : {}),
       });
     } else {

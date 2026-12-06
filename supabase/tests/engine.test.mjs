@@ -55,6 +55,8 @@ try {
       await tx`insert into auth.users (id, aud, role, email, is_anonymous)
                values (${id}, 'authenticated', 'authenticated', ${key === "guest" ? null : `${key}@example.test`}, ${key === "guest"})`;
     }
+    // These tests are about the engine, not the free limits (see path.test.mjs), so the students are on Premium.
+    await tx`update public.profiles set premium_until = now() + interval '1 year' where id in ${tx(Object.values(U))}`;
     // The real bank stays out of these tests. The transaction rolls this back.
     await tx`update public.questions set status = 'retired'`;
     for (const subject of SUBJECTS) {

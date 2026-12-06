@@ -65,6 +65,9 @@ try {
                values (${id}, 'authenticated', 'authenticated', ${`${key}-path@example.test`}, false)`;
     }
 
+    // The student plays rounds on any topic, so they are on Premium. `other` stays free for the free-topic checks.
+    await tx`update public.profiles set premium_until = now() + interval '1 year' where id = ${U.student}`;
+
     const unitId = async (slug) => (await tx`select id from public.path_units where slug = ${slug}`)[0].id;
     const poly = await unitId("polynomials-equations");
     const mens = await unitId("mensuration");
@@ -114,12 +117,12 @@ try {
     check("every unit holds at least 15 questions", path0.units.every((u) => u.questionCount >= 15), path0.units.map((u) => [u.slug, u.questionCount]).filter(([, n]) => n < 15));
     check("a new student has no stars", path0.units.every((u) => u.stars === 0 && u.answers === 0));
     const english = await rpc("get_path", ["english"]);
-    check("English shows two units, with Oral Forms off the trail until it has 5 questions", english.units.length === 2 && english.units.every((u) => u.slug !== "oral-forms"), english.units.map((u) => [u.slug, u.questionCount]));
+    check("English shows three units, Oral Forms once it has 5 questions", english.units.length === 3 && english.units.some((u) => u.slug === "oral-forms"), english.units.map((u) => [u.slug, u.questionCount]));
     const topics = await tx`select topic_id from public.path_unit_topics put join public.path_units pu on pu.id = put.unit_id where pu.subject_id = 'mathematics'`;
     check("all 23 Maths topics are in a unit", topics.length === 23, topics.length);
 
     // Every other seeded subject: every active topic sits in a unit, and every unit can carry rounds on two days.
-    for (const [subject, units, min] of [["physics", 14, 20], ["chemistry", 10, 20], ["biology", 9, 20], ["accounting", 10, 20], ["commerce", 10, 20], ["economics", 10, 20], ["crk", 11, 20], ["government", 12, 20], ["literature", 2, 15], ["english", 2, 20]]) {
+    for (const [subject, units, min] of [["physics", 14, 20], ["chemistry", 10, 20], ["biology", 9, 20], ["accounting", 10, 20], ["commerce", 10, 20], ["economics", 10, 20], ["crk", 11, 20], ["government", 12, 20], ["literature", 2, 15], ["english", 3, 5]]) {
       const p = await rpc("get_path", [subject]);
       check(`${subject} has ${units} units`, p.units.length === units, p.units.length);
       check(`every ${subject} unit holds at least ${min} questions`, p.units.every((u) => u.questionCount >= min), p.units.filter((u) => u.questionCount < min).map((u) => [u.slug, u.questionCount]));
@@ -244,6 +247,27 @@ try {
     await as(U.other);
     const theirs = await tx`select * from public.path_stars`;
     check("students cannot see each other's stars", theirs.length === 0, theirs.length);
+
+    // Free topics: the first five of the syllabus or of most asked open for a free account; the rest need Premium.
+    const freePath = await rpc("get_path", ["mathematics"]);
+    const isFree = (u) => Math.min(u.syllabusRank, u.askedRank) <= 5;
+    const askedOnly = freePath.units.find((u) => u.askedRank <= 5 && u.syllabusRank > 5);
+    const locked = freePath.units.find((u) => !isFree(u));
+    check("maths has topics that are locked on the free plan", !!locked, freePath.units.map((u) => [u.slug, u.askedRank, u.syllabusRank]));
+    if (askedOnly) {
+      const ok = await rpc("start_session", [{ mode: "subject", subjectIds: ["mathematics"], unitId: askedOnly.id, count: 5 }]);
+      check("a free account can open a most-asked top-five topic", ok.questions.length > 0, askedOnly.slug);
+    }
+    if (locked) await rejects("a free account cannot open a topic outside both top fives", "premium_required", (s) => start(s, { mode: "subject", subjectIds: ["mathematics"], unitId: locked.id, count: 5 }));
+
+    // Study or Practice: a topic round may hold answers back until the end; no other mode may ask for instant answers.
+    await as(U.student);
+    const study = await rpc("start_session", [{ mode: "subject", subjectIds: ["mathematics"], unitId: trig, count: 5 }]);
+    const practice = await rpc("start_session", [{ mode: "subject", subjectIds: ["mathematics"], unitId: trig, count: 5, feedback: "end" }]);
+    const timedAsks = await rpc("start_session", [{ mode: "timed", subjectIds: ["mathematics"], count: 5, durationSec: 300, feedback: "instant" }]);
+    check("a topic round shows answers after each question by default", study.config.feedback === "instant", study.config.feedback);
+    check("a topic round can hold answers until the end", practice.config.feedback === "end", practice.config.feedback);
+    check("a timed round cannot ask for instant answers", timedAsks.config.feedback === "end", timedAsks.config.feedback);
 
     // Prefs and Home ---------------------------------------------------------
     await as(U.student);

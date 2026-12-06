@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Pencil } from "lucide-react";
+import { Pencil, Target } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { SubjectIcon } from "@/components/game/game-ui";
+import { LevelBar, SubjectIcon } from "@/components/game/game-ui";
 import { DeviceSettings } from "@/components/pwa/device-settings";
 import { ProgressSection } from "@/components/progress/progress-section";
 import { StudyTimes } from "@/components/study/study-times";
@@ -16,8 +16,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAppState } from "@/lib/app-state";
 import { SUBJECTS } from "@/lib/catalog";
-import { SUBJECT_TARGET, UTME_FORMAT } from "@/lib/exam-format";
-import { targetsFor } from "@/lib/profile";
+import { UTME_FORMAT } from "@/lib/exam-format";
+import { targetsFor, totalTarget } from "@/lib/profile";
 import { accountLabel } from "@/lib/auth/phone";
 import type { Profile } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -63,9 +63,16 @@ function ProfileTabs({
   editStudy: boolean;
 }) {
   const [tab, setTab] = useState<Tab>(startOn);
+  // Each press of Edit target remounts the settings with the score editor open.
+  const [target, setTarget] = useState({ open: startWith === "targets", press: 0 });
+  function editTarget() {
+    setTarget((t) => ({ open: true, press: t.press + 1 }));
+    setTab("settings");
+  }
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">{profile.displayName.trim().split(/\s+/)[0]}</h1>
+      <GoalCard profile={profile} onEdit={editTarget} />
       <div role="tablist" aria-label="Profile" className="mt-3 grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1">
         {(["progress", "settings"] as const).map((t) => (
           <button
@@ -89,10 +96,47 @@ function ProfileTabs({
         {tab === "progress" ? (
           <ProgressSection />
         ) : (
-          <SettingsForm email={email} profile={profile} startWith={startWith} editStudy={editStudy} />
+          <SettingsForm key={target.press} email={email} profile={profile} startWith={target.open ? "targets" : null} editStudy={editStudy} />
         )}
       </div>
     </div>
+  );
+}
+
+/** Level and desired score, right under the name. The score is edited in Settings. */
+function GoalCard({ profile, onEdit }: { profile: Profile; onEdit: () => void }) {
+  const { progress } = useAppState();
+  const scores = targetsFor(profile.subjectIds, profile.subjectTargets);
+  return (
+    <section aria-label="Your level and desired score" className="game-card mt-3 p-4">
+      <Link
+        href="/levels"
+        aria-label="Your level and ranks"
+        className="-mx-2 block rounded-xl px-2 py-1 transition hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <LevelBar xp={progress.xp} />
+      </Link>
+      <div className="mt-3 flex items-center gap-2 border-t-2 pt-3">
+        <Target className="size-5 shrink-0 text-primary" aria-hidden />
+        <p className="min-w-0 flex-1 text-sm font-medium text-muted-foreground">Your desired JAMB score</p>
+        <p className="shrink-0 font-display text-2xl font-semibold leading-none">
+          {totalTarget(profile)}
+          <span className="text-sm font-medium text-muted-foreground"> / {UTME_FORMAT.maxTotal}</span>
+        </p>
+      </div>
+      <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {profile.subjectIds.map((id) => (
+          <li key={id} className="flex items-center gap-2 rounded-xl bg-muted px-2.5 py-2">
+            <SubjectIcon id={id} className="size-8 rounded-lg" iconClassName="size-4" />
+            <span className="sr-only">{SUBJECTS.find((s) => s.id === id)?.name}</span>
+            <span className="font-display text-lg font-semibold leading-none">{scores[id]}</span>
+          </li>
+        ))}
+      </ul>
+      <Button variant="outline" size="lg" className="mt-3 w-full" onClick={onEdit}>
+        <Pencil className="size-4" aria-hidden /> Edit target
+      </Button>
+    </section>
   );
 }
 
@@ -146,8 +190,6 @@ function SettingsForm({ email, profile, startWith, editStudy }: { email: string;
     }
   }
 
-  const total = profile.subjectIds.reduce((sum, id) => sum + (savedTargets[id] ?? SUBJECT_TARGET.default), 0);
-
   return (
     <div className="mx-auto max-w-xl space-y-4">
 
@@ -183,31 +225,15 @@ function SettingsForm({ email, profile, startWith, editStudy }: { email: string;
         )}
       </section>
 
-      <section id="targets" className="game-card scroll-mt-20 p-4" aria-labelledby="targets-title">
-        <SectionHeader id="targets-title" title="Desired JAMB score" editing={open.targets} onToggle={() => toggle("targets")} />
-        {open.targets ? (
+      {open.targets ? (
+        <section id="targets" className="game-card scroll-mt-20 p-4" aria-labelledby="targets-title">
+          <SectionHeader id="targets-title" title="Desired JAMB score" editing onToggle={() => toggle("targets")} />
           <div className="mt-2">
             <p className="mb-3 text-sm text-muted-foreground">Your goals, not a prediction.</p>
             <SubjectTargets subjectIds={subjectsValid ? subjects : profile.subjectIds} value={targets} onChange={setTargets} />
           </div>
-        ) : (
-          <>
-            <p className="mt-1 font-display text-3xl font-semibold text-primary">
-              {total}
-              <span className="text-base font-medium text-muted-foreground"> / {UTME_FORMAT.maxTotal}</span>
-            </p>
-            <ul className="mt-2 divide-y-2">
-              {profile.subjectIds.map((id) => (
-                <li key={id} className="flex items-center gap-3 py-2">
-                  <SubjectIcon id={id} className="size-9" />
-                  <span className="min-w-0 flex-1 font-medium leading-tight">{SUBJECTS.find((s) => s.id === id)?.name}</span>
-                  <span className="shrink-0 font-display text-lg font-semibold">{savedTargets[id]}</span>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </section>
+        </section>
+      ) : null}
 
       <Link href="/upgrade" className="game-card game-tap flex items-center gap-3 p-4">
         <span className="min-w-0 flex-1">

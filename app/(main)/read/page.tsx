@@ -13,6 +13,7 @@ import { SUBJECTS } from "@/lib/catalog";
 import { prefetchLesson } from "@/lib/read/client";
 import { getLastRead, type LastRead } from "@/lib/read/last";
 import type { ReadSubject } from "@/lib/read/types";
+import { shortTitle } from "@/lib/read/title";
 import { cn } from "@/lib/utils";
 
 /**
@@ -115,7 +116,7 @@ export default function ReadPage() {
                     >
                       {s.subjectId ? <SubjectIcon id={s.subjectId} className="size-9 rounded-lg" iconClassName="size-4" /> : null}
                       <span className="min-w-0 flex-1">
-                        <span className="block font-display leading-tight font-semibold">{l.title}</span>
+                        <span className="block font-display leading-tight font-semibold">{shortTitle(l.title)}</span>
                         <span className="block truncate text-xs text-muted-foreground">
                           {s.name} · {t.title}
                         </span>
@@ -145,7 +146,7 @@ export default function ReadPage() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-xs font-bold tracking-wide opacity-85">PICK UP WHERE YOU LEFT OFF</span>
-                    <span className="block truncate font-display text-lg leading-tight font-semibold">{last.title}</span>
+                    <span className="block truncate font-display text-lg leading-tight font-semibold">{shortTitle(last.title)}</span>
                     <span className="block truncate text-xs opacity-85">{[lastSubject?.name, last.topic].filter(Boolean).join(" · ")}</span>
                   </span>
                   <span className="shrink-0 rounded-xl bg-white px-3.5 py-2 font-display text-sm font-semibold text-sky">Go</span>

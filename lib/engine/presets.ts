@@ -15,8 +15,9 @@ export function subjectPractice(subjectId: string, topicId: string | null, count
   return { mode: "subject", subjectIds: [subjectId], topicId, count, feedback: "instant" };
 }
 
-export function timedPractice(subjectId: string, count: number, durationMin: number): SessionConfig {
-  return { mode: "timed", subjectIds: [subjectId], count, durationSec: durationMin * 60, feedback: "end" };
+/** The clock runs for the whole round: `secondsEach` for every question. */
+export function timedPractice(subjectId: string, count: number, secondsEach: number): SessionConfig {
+  return { mode: "timed", subjectIds: [subjectId], count, durationSec: count * secondsEach, feedback: "end" };
 }
 
 export function mockExam(subjectIds: string[]): SessionConfig {

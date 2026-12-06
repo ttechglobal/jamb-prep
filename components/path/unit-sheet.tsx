@@ -25,12 +25,13 @@ export function UnitSheet({
 }: {
   target: SheetTarget | null;
   starting: boolean;
-  /** `durationSec` is set only when the timer is on. */
-  onStart: (count: number, durationSec: number | null) => void;
+  /** `durationSec` is set only when the timer is on. `feedback` is "instant" for Study, "end" for Practice. */
+  onStart: (count: number, durationSec: number | null, feedback: "instant" | "end") => void;
   onClose: () => void;
 }) {
   const [count, setCount] = useState<number>(10);
   const [timer, setTimer] = useState(false);
+  const [study, setStudy] = useState(true);
   const [picked, setPicked] = useState<number | null>(null);
 
   const options = timerOptions(count);
@@ -84,6 +85,28 @@ export function UnitSheet({
               ))}
             </div>
 
+            <p className="mt-2 text-xs font-semibold tracking-wide text-muted-foreground">ANSWERS</p>
+            <div role="group" aria-label="When to see the answers" className="grid grid-cols-2 gap-2">
+              {[
+                { value: true, label: "Study", note: "After each question" },
+                { value: false, label: "Practice", note: "At the end" },
+              ].map((m) => (
+                <button
+                  key={m.label}
+                  type="button"
+                  aria-pressed={study === m.value}
+                  onClick={() => setStudy(m.value)}
+                  className={cn(
+                    "rounded-xl border-2 px-3 py-2 text-left",
+                    study === m.value ? "border-primary bg-secondary text-primary" : "text-muted-foreground hover:bg-muted",
+                  )}
+                >
+                  <span className="block font-display font-semibold">{m.label}</span>
+                  <span className="block text-xs font-medium">{m.note}</span>
+                </button>
+              ))}
+            </div>
+
             <button
               type="button"
               role="switch"
@@ -131,7 +154,7 @@ export function UnitSheet({
               </div>
             ) : null}
 
-            <Button variant="gold" size="xl" className="mt-1 w-full" disabled={starting} onClick={() => onStart(count, timer ? minutes * 60 : null)}>
+            <Button variant="gold" size="xl" className="mt-1 w-full" disabled={starting} onClick={() => onStart(count, timer ? minutes * 60 : null, study ? "instant" : "end")}>
               {starting ? <Loader2 className="animate-spin" aria-hidden /> : <Play className="fill-current" aria-hidden />}
               Practise {count} questions
             </Button>
@@ -157,7 +180,7 @@ export function UnitSheet({
                 </li>
               ))}
             </ul>
-            <Button variant="gold" size="xl" className="mt-1 w-full" disabled={starting} onClick={() => onStart(10, null)}>
+            <Button variant="gold" size="xl" className="mt-1 w-full" disabled={starting} onClick={() => onStart(10, null, "instant")}>
               {starting ? <Loader2 className="animate-spin" aria-hidden /> : null}
               Start mixed check
             </Button>

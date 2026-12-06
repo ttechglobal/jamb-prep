@@ -12,6 +12,7 @@ import { finishedCount, lessonCount, useReadData } from "@/hooks/use-read-data";
 import { isFreeTopicIndex } from "@/lib/free-access";
 import { prefetchLesson } from "@/lib/read/client";
 import { nextUnread } from "@/lib/read/next";
+import { shortTitle } from "@/lib/read/title";
 import { cn } from "@/lib/utils";
 
 type Filter = "all" | "unread" | "finished";
@@ -94,7 +95,7 @@ export default function ReadSubjectPage() {
         >
           <span className="min-w-0 flex-1">
             <span className="block text-xs font-bold tracking-wide text-gold-ink">{read > 0 ? "NEXT UP" : "START HERE"}</span>
-            <span className="block truncate font-display text-lg leading-tight font-semibold">{up.lesson.title}</span>
+            <span className="block truncate font-display text-lg leading-tight font-semibold">{shortTitle(up.lesson.title)}</span>
             <span className="block truncate text-xs text-muted-foreground">
               {up.topic.title}
               {up.lesson.minutes ? ` · ${up.lesson.minutes} min` : ""}
@@ -179,7 +180,7 @@ export default function ReadSubjectPage() {
                             className={cn("size-3.5 shrink-0 rounded-full border-[3px]", isRead ? "border-primary bg-primary" : isNext ? "border-gold bg-gold" : "border-border bg-card")}
                           />
                           <span className="min-w-0 flex-1">
-                            <span className="block text-[0.95rem] leading-tight font-bold">{l.title}</span>
+                            <span className="block text-[0.95rem] leading-tight font-bold">{shortTitle(l.title)}</span>
                             <span className="block text-xs text-muted-foreground">
                               {isRead ? "Read" : l.minutes ? `${l.minutes} min read` : "Short read"}
                             </span>

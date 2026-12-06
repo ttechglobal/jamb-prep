@@ -35,6 +35,7 @@ import { cn } from "@/lib/utils";
 import { matchTopic } from "@/lib/read/match";
 import { setLastRead } from "@/lib/read/last";
 import type { ReadLesson } from "@/lib/read/types";
+import { shortTitle } from "@/lib/read/title";
 
 export default function ReaderPage() {
   const { id } = useParams<{ id: string }>();
@@ -384,7 +385,7 @@ function ReaderShell({
                           aria-hidden
                           className={cn("size-3.5 shrink-0 rounded-full border-[3px]", read ? "border-primary bg-primary" : current ? "border-gold bg-gold" : "border-border bg-card")}
                         />
-                        <span className={cn("min-w-0 flex-1 leading-tight", current ? "font-bold" : "font-semibold text-muted-foreground")}>{l.title}</span>
+                        <span className={cn("min-w-0 flex-1 leading-tight", current ? "font-bold" : "font-semibold text-muted-foreground")}>{shortTitle(l.title)}</span>
                       </Link>
                     </li>
                   );
@@ -418,7 +419,7 @@ function ReaderShell({
               >
                 <span className="min-w-0 flex-1">
                   <span className="block text-xs font-bold tracking-wide text-primary">NEXT LESSON</span>
-                  <span className="block truncate font-display text-base font-semibold">{where.next.title}</span>
+                  <span className="block truncate font-display text-base font-semibold">{shortTitle(where.next.title)}</span>
                 </span>
                 <ChevronRight className="size-5 shrink-0 text-primary" aria-hidden />
               </Link>
