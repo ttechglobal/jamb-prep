@@ -29,6 +29,8 @@ try {
       await tx.unsafe(read("../migrations/20261207000003_free_set.sql"));
       await tx.unsafe(read("../migrations/20261207000004_study_plan.sql"));
     }
+    const [{ sittings }] = await tx`select exists (select 1 from information_schema.columns where table_name = 'quiz_attempts' and column_name = 'sitting') as sittings`;
+    if (!sittings) await tx.unsafe(read("../migrations/20261207000005_quiz_sittings_plan_sets.sql"));
     // The season is moved so that today is in week 1, whatever day the test runs.
     const moveTo = async (week) => {
       await tx.unsafe("reset role");
@@ -163,7 +165,7 @@ try {
 
     const config = { mode: "subject", subjectIds: ["physics"], planKey: "physics:1", planWeek: 1 };
     const first = await rpc("start_session", [config]);
-    check("a plan round is 20 questions", first.questions.length === 20, first.questions.length);
+    check("a plan round is 10 questions", first.questions.length === 10, first.questions.length);
     const resumed = await rpc("start_session", [config]);
     check("starting again continues the same round", resumed.id === first.id);
     await tx.unsafe("reset role");
@@ -171,13 +173,13 @@ try {
     check("a free plan round comes from the topic's fixed 25", pool.size === 25 && first.questions.every((q) => pool.has(q.question.id)), pool.size);
 
     await as(FREE);
-    let result = await finish(FREE, first, 11);
-    check("55% earns no star", result.reward.plan.percent === 55 && result.reward.plan.starsAfter === 0, result.reward.plan);
-    for (const [right, stars] of [[12, 1], [14, 2], [16, 3], [3, 3]]) {
+    let result = await finish(FREE, first, 5);
+    check("50% earns no star", result.reward.plan.percent === 50 && result.reward.plan.starsAfter === 0, result.reward.plan);
+    for (const [right, stars] of [[6, 1], [7, 2], [8, 3], [2, 3]]) {
       await as(FREE);
       const round = await rpc("start_session", [config]);
       result = await finish(FREE, round, right);
-      check(`${right} of 20 leaves ${stars} star(s)`, result.reward.plan.starsAfter === stars, result.reward.plan);
+      check(`${right} of 10 leaves ${stars} star(s)`, result.reward.plan.starsAfter === stars, result.reward.plan);
     }
     const now = await rpc("plan_get");
     const done = now.plan.weeks[0].topics[0];

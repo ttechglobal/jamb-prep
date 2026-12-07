@@ -9,7 +9,8 @@ import { toPublicQuestion } from "@/lib/quiz/session";
 import type { PracticeSession } from "@/lib/types";
 
 /** The timed paper, on the same screen the app uses for practice and mocks. */
-export function QuizRunner({ info, attempt, onDone }: { info: QuizInfo; attempt: QuizAttempt; onDone: () => void }) {
+export function QuizRunner({ info, attempt, leaveHref, onDone }: { info: QuizInfo; attempt: QuizAttempt; leaveHref: string; onDone: () => void }) {
+  const sitting = info.kind === "weekly" ? attempt.subjectIds[0] : null;
   // The phone's clock may be wrong, so time left is measured against the server's.
   const [endsAt] = useState(() => Date.now() + (Date.parse(attempt.deadlineAt) - Date.parse(attempt.serverNow)));
   const [session] = useState<PracticeSession>(() => ({
@@ -28,15 +29,15 @@ export function QuizRunner({ info, attempt, onDone }: { info: QuizInfo; attempt:
   const host: SessionHost = {
     title: info.kind === "mock" ? "Community mock" : "Community quiz",
     subtitle: info.title,
-    leaveHref: "/quiz",
+    leaveHref,
     async save(questionId, option) {
       answers.current[questionId] = option;
-      if ((await saveQuiz(info.code, answers.current, false)).submitted) throw new SessionClosedError();
+      if ((await saveQuiz(info.code, answers.current, false, sitting)).submitted) throw new SessionClosedError();
     },
     async submit() {
       for (;;) {
         try {
-          await saveQuiz(info.code, answers.current, true);
+          await saveQuiz(info.code, answers.current, true, sitting);
           break;
         } catch (err) {
           // Before the deadline the student can press Submit again. After it, keep trying for them.

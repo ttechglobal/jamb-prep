@@ -21,8 +21,13 @@ class Rollback extends Error {}
 try {
   await sql.begin(async (tx) => {
     await tx.unsafe("set local lock_timeout = '3s'");
+    await tx.unsafe("set local statement_timeout = '20s'");
+    await tx.unsafe("set local idle_in_transaction_session_timeout = '20s'");
     const [{ applied }] = await tx`select to_regclass('public.quizzes') is not null as applied`;
     if (!applied) await tx.unsafe(readFileSync(MIGRATION, "utf8"));
+
+    const [{ sittings }] = await tx`select exists (select 1 from information_schema.columns where table_name = 'quiz_attempts' and column_name = 'sitting') as sittings`;
+    if (!sittings) await tx.unsafe(readFileSync(new URL("../migrations/20261207000005_quiz_sittings_plan_sets.sql", import.meta.url), "utf8"));
 
     await tx`insert into auth.users (id, aud, role, email, is_anonymous) values
       (${GUEST}, 'authenticated', 'authenticated', 'quiz-guest@example.test', true),
@@ -57,40 +62,48 @@ try {
     await refused("the tables are closed", (s) => s`select * from public.quiz_questions`, "permission denied");
 
     await as(GUEST, true);
-    await refused("too many subjects", (s) => s`select public.quiz_start('ZZTEST', 'Ada', array['physics','chemistry','biology'])`, "invalid_subjects");
+    await refused("one subject at a time", (s) => s`select public.quiz_start('ZZTEST', 'Ada', array['physics','chemistry'])`, "invalid_subjects");
     await refused("a subject the quiz lacks", (s) => s`select public.quiz_start('ZZTEST', 'Ada', array['government'])`, "invalid_subjects");
-    const [{ a }] = await tx`select public.quiz_start('ZZTEST', 'ada obi', array['physics','chemistry']) as a`;
-    check("only the chosen subjects are served", a.questions.length === 3, a.questions.length);
+    const [{ a }] = await tx`select public.quiz_start('ZZTEST', 'ada obi', array['physics']) as a`;
+    check("only the chosen subject is served", a.questions.length === 2, a.questions.length);
     check("no answers are sent", !/correct|solution/i.test(JSON.stringify(a)), a);
-    const [{ again }] = await tx`select public.quiz_start('ZZTEST', 'x', array['biology']) as again`;
-    check("starting again returns the same attempt", again.questions.length === 3, again.questions.length);
+    const [{ again }] = await tx`select public.quiz_start('ZZTEST', '', array[]::text[]) as again`;
+    check("asking with no subject returns the running sitting", again.questions.length === 2, again.questions.length);
     const [{ early }] = await tx`select public.quiz_result('ZZTEST') as early`;
     check("no result while running", early === null, early);
 
-    await tx`select public.quiz_save('ZZTEST', ${tx.json({ 1: "B", 2: "A" })}, false)`;
-    await tx`select public.quiz_save('ZZTEST', ${tx.json({ 1: "B", 2: "A", 3: "B", 4: "B", 9: "Z" })}, true)`;
-    await tx`select public.quiz_save('ZZTEST', ${tx.json({ 1: "B", 2: "B", 3: "B" })}, true)`;
-    const [{ r }] = await tx`select public.quiz_result('ZZTEST') as r`;
-    check("scored once, on the chosen subjects only", r.correct === 2 && r.total === 3, r);
+    await tx`select public.quiz_save('ZZTEST', ${tx.json({ 1: "B", 2: "A" })}, false, 'physics')`;
+    await tx`select public.quiz_save('ZZTEST', ${tx.json({ 1: "B", 2: "A", 3: "B", 9: "Z" })}, true, 'physics')`;
+    await tx`select public.quiz_save('ZZTEST', ${tx.json({ 1: "B", 2: "B" })}, true, 'physics')`;
+    const [{ r }] = await tx`select public.quiz_result('ZZTEST', 'physics') as r`;
+    check("scored once, on that subject only", r.correct === 1 && r.total === 2, r);
     check("a guest sees the score but not the answers", r.locked === "account" && r.review === null, r);
+
+    const [{ second }] = await tx`select public.quiz_start('ZZTEST', 'ada obi', array['chemistry']) as second`;
+    check("another subject is a new sitting", second.questions.length === 1, second.questions.length);
+    await tx`select public.quiz_save('ZZTEST', ${tx.json({ 3: "B" })}, true, 'chemistry')`;
+    const [{ chem }] = await tx`select public.quiz_result('ZZTEST', 'chemistry') as chem`;
+    check("each sitting keeps its own score", chem.correct === 1 && chem.total === 1 && chem.finishers === 1, chem);
+    const [{ seen }] = await tx`select public.quiz_info('ZZTEST') as seen`;
+    check("the quiz shows what is taken", seen.taken.physics === "done" && seen.taken.chemistry === "done" && seen.entrants === 1, seen);
 
     await tx.unsafe("reset role");
     await tx`update auth.users set is_anonymous = false where id = ${GUEST}`;
     await as(GUEST);
-    const [{ open }] = await tx`select public.quiz_result('ZZTEST') as open`;
+    const [{ open }] = await tx`select public.quiz_result('ZZTEST', 'physics') as open`;
     check("with an account, answers wait for closing", open.locked === "until_close" && open.review === null, open);
     await tx.unsafe("reset role");
     await tx`update public.quizzes set opens_at = now() - interval '2 hours', closes_at = now() - interval '1 second' where id = ${id}`;
     await as(GUEST);
-    const [{ closed }] = await tx`select public.quiz_result('ZZTEST') as closed`;
-    check("answers open after closing", closed.locked === null && closed.review.length === 3, closed);
+    const [{ closed }] = await tx`select public.quiz_result('ZZTEST', 'physics') as closed`;
+    check("answers open after closing", closed.locked === null && closed.review.length === 2, closed);
 
     await as(MEMBER);
     await refused("no new attempts after closing", (s) => s`select public.quiz_start('ZZTEST', 'Bola', array['physics'])`, "quiz_closed");
     await refused("an unknown code", (s) => s`select public.quiz_info('NOPE99')`, "quiz_not_found");
 
     await as(null);
-    const [{ board }] = await tx`select public.quiz_leaderboard('ZZTEST') as board`;
+    const [{ board }] = await tx`select public.quiz_leaderboard('ZZTEST', 'physics') as board`;
     check("the leaderboard shortens names", board.length === 1 && board[0].name === "Ada O." && board[0].me === false, board);
 
     throw new Rollback();

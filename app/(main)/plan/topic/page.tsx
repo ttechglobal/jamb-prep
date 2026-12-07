@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, Check, Clock, Loader2, Play } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, Clock, Loader2, Play } from "lucide-react";
 import { Suspense } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { PlanLoading, StarLadder, SubjectLabel } from "@/components/plan/ui";
@@ -21,7 +21,7 @@ export default function PlanTopicPage() {
   );
 }
 
-/** One topic of a week: read, practise 20, win stars. */
+/** One topic of a week: read, practise a set of 10, win stars. Reading comes first but is never forced. */
 function Topic() {
   const params = useSearchParams();
   const { plan: data, failed } = usePlan();
@@ -46,6 +46,8 @@ function Topic() {
   const lesson = lessons?.find((l) => !done.has(l.id)) ?? lessons?.[0];
   const soon = lessons !== null && lessons.length === 0;
   const running = topic.sessionId !== null;
+  // Reading is the main button until it is done, or until the student has chosen to practise anyway.
+  const readFirst = Boolean(lesson) && read < (lessons?.length ?? 0) && !running && topic.best === null;
 
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-3">
@@ -82,15 +84,15 @@ function Topic() {
               <Step
                 n={1}
                 title="Read and Learn"
-                sub={lessons === null ? "Finding the notes…" : read === lessons.length ? "Done" : read > 0 ? `${read} of ${lessons.length} read` : "Short notes on this topic"}
+                sub={lessons === null ? "Finding the lesson…" : read === lessons.length ? "Done" : read > 0 ? `${read} of ${lessons.length} read` : "Read on this topic"}
                 state={lessons !== null && read === lessons.length ? "done" : "now"}
               />
               <Step
                 n={2}
-                title="Practise 20 questions"
+                title="Practise 10 questions"
                 sub={
                   running
-                    ? `${topic.answered ?? 0} answered, ${(topic.total ?? 20) - (topic.answered ?? 0)} to go`
+                    ? `${topic.answered ?? 0} answered, ${(topic.total ?? 10) - (topic.answered ?? 0)} to go`
                     : topic.best !== null
                       ? `Best so far: ${topic.best}%`
                       : "Not started"
@@ -107,13 +109,18 @@ function Topic() {
           )}
           <StarLadder />
           <div className="mt-2 flex flex-col gap-2.5">
-            <Button variant="gold" size="xl" className="w-full" disabled={starting} onClick={() => start(practiseConfig(week.week, topic))}>
+            {lesson && readFirst ? (
+              <Link href={`/read/${lesson.id}`} className={buttonVariants({ variant: "gold", size: "xl", className: "w-full" })}>
+                <BookOpen aria-hidden /> {read > 0 ? "Keep reading" : "Read on this topic"}
+              </Link>
+            ) : null}
+            <Button variant={readFirst ? "outline" : "gold"} size="xl" className="w-full" disabled={starting} onClick={() => start(practiseConfig(week.week, topic))}>
               {starting ? <Loader2 className="animate-spin" aria-hidden /> : <Play className="fill-current" aria-hidden />}
-              {running ? "Continue practising" : topic.best !== null ? "Practise again" : "Practise 20 questions"}
+              {running ? "Continue practising" : topic.best !== null ? "Practise 10 more" : "Practise 10 questions"}
             </Button>
-            {lesson ? (
+            {lesson && !readFirst ? (
               <Link href={`/read/${lesson.id}`} className={buttonVariants({ variant: "outline", size: "xl", className: "w-full" })}>
-                {read > 0 ? "Read and Learn again" : "Read and Learn"}
+                <BookOpen aria-hidden /> Read on this topic
               </Link>
             ) : null}
           </div>

@@ -70,7 +70,7 @@ function NoPlan({ data }: { data: PlanData }) {
     setBuilding(true);
     try {
       await buildPlan();
-      router.push(next?.startsWith("/quiz/") ? next : "/plan/ready");
+      router.push(next?.startsWith("/quiz/") || next?.startsWith("/community/") ? next : "/plan/ready");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't build your plan. Try again.");
       setBuilding(false);
@@ -199,7 +199,7 @@ function Week({ data, plan, week }: { data: PlanData; plan: StudyPlan; week: Pla
         </PremiumCard>
       )}
       {isCurrent && !expired && week.week < 14 ? (
-        <LinkRow href={`/quiz/${weekCode(week.week)}`} icon={<Lock />} tint="bg-violet-soft text-violet" title="Community quiz" sub="Premium" />
+        <LinkRow href={`/community/${weekCode(week.week)}`} icon={<Lock />} tint="bg-violet-soft text-violet" title="Community quiz" sub="Premium" />
       ) : null}
     </>
   ) : (
@@ -317,7 +317,7 @@ function Extras({ week, isCurrent }: { week: PlanWeek; isCurrent: boolean }) {
   const [today] = useState(() => Date.now());
   if (!isCurrent) return null;
   if (week.week === 14) {
-    return week.mock ? <LinkRow href="/quiz" icon={<Trophy />} tint="bg-violet-soft text-violet" title={week.mock} sub="Early this week" /> : null;
+    return week.mock ? <LinkRow href="/community" icon={<Trophy />} tint="bg-violet-soft text-violet" title={week.mock} sub="Early this week" /> : null;
   }
   // The quiz opens on the Saturday, 8am in Lagos.
   const saturday = Date.parse(`${week.from}T08:00:00+01:00`) + 5 * DAY;
@@ -325,14 +325,14 @@ function Extras({ week, isCurrent }: { week: PlanWeek; isCurrent: boolean }) {
     <>
       <SectionLabel>Weekend extras</SectionLabel>
       <LinkRow
-        href={`/quiz/${weekCode(week.week)}`}
+        href={`/community/${weekCode(week.week)}`}
         icon={<Users />}
         tint="bg-violet-soft text-violet"
         title="Community quiz"
         sub={today < saturday ? "Opens Saturday" : "Open now"}
       />
       {week.english ? <LinkRow href="/games/english" icon={<BookOpen />} tint="bg-sky-soft text-sky" title={`English: ${week.english}`} sub="A quick game" /> : null}
-      {week.mock ? <LinkRow href="/quiz" icon={<Trophy />} tint="bg-violet-soft text-violet" title={week.mock} sub="This weekend" /> : null}
+      {week.mock ? <LinkRow href="/community" icon={<Trophy />} tint="bg-violet-soft text-violet" title={week.mock} sub="This weekend" /> : null}
     </>
   );
 }

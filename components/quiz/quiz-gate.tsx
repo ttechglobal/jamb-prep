@@ -4,13 +4,14 @@ import { Hero } from "@/components/plan/ui";
 import { PremiumCard } from "@/components/premium/premium-card";
 import { buttonVariants } from "@/components/ui/button";
 import type { QuizAccess, QuizInfo } from "@/lib/quiz/client";
+import { cn } from "@/lib/utils";
 
 /** Why a quiz is not open to this student yet, and the one thing that opens it. */
-export function QuizGate({ code, info, access }: { code: string; info: QuizInfo; access: Exclude<QuizAccess, "ok"> }) {
+export function QuizGate({ code, info, access, base }: { code: string; info: QuizInfo; access: Exclude<QuizAccess, "ok">; base: "/quiz" | "/community" }) {
   const locked = access === "premium_required";
   const what = info.kind === "mock" ? "mock" : "quiz";
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-3 px-4 pb-8 pt-6">
+    <div className={cn("mx-auto flex w-full max-w-xl flex-col gap-3", base === "/quiz" && "min-h-dvh px-4 pb-8 pt-6")}>
       <div className="flex flex-1 flex-col justify-center gap-4 text-center">
         <Hero icon={locked ? <Lock /> : <Users />} className="border-[#C4B5FD] bg-violet-soft text-violet" />
         <p className="font-display text-sm font-semibold text-muted-foreground">{info.title}</p>
@@ -28,7 +29,7 @@ export function QuizGate({ code, info, access }: { code: string; info: QuizInfo;
       {locked ? (
         <PremiumCard title="Stay in the competition">Your full study plan and thousands of questions come with it.</PremiumCard>
       ) : access === "plan_required" ? (
-        <Link href={`/plan?next=${encodeURIComponent(`/quiz/${code}`)}`} className={buttonVariants({ variant: "gold", size: "xl", className: "w-full" })}>
+        <Link href={`/plan?next=${encodeURIComponent(`${base}/${code}`)}`} className={buttonVariants({ variant: "gold", size: "xl", className: "w-full" })}>
           <Play className="fill-current" aria-hidden /> Build my study plan
         </Link>
       ) : (
@@ -39,6 +40,6 @@ export function QuizGate({ code, info, access }: { code: string; info: QuizInfo;
       <Link href="/plan" className={buttonVariants({ variant: "outline", size: "xl", className: "w-full" })}>
         Not now
       </Link>
-    </main>
+    </div>
   );
 }

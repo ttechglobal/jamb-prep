@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Clock, ListChecks, Loader2, Users } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Clock, ListChecks, Loader2, Users } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -19,6 +19,8 @@ import { type LeaderRow, type QuizAccess, type QuizAttempt, type QuizInfo, type 
 import { activeQuiz, topicFor } from "@/lib/quiz/week";
 import { cn } from "@/lib/utils";
 
+type Base = "/quiz" | "/community";
+
 type Screen =
   | { at: "loading" }
   | { at: "error"; message: string }
@@ -27,31 +29,52 @@ type Screen =
   | { at: "running"; info: QuizInfo; attempt: QuizAttempt }
   | { at: "result"; info: QuizInfo; result: QuizResult; board: LeaderRow[] };
 
-export function QuizPage() {
+/** The subjects a student is offered: their own, and Use of English. A visitor with none sees them all. */
+function offered(info: QuizInfo, mine: string[]) {
+  const own = info.subjects.filter((s) => mine.includes(s.id) || (mine.length > 0 && s.id === "english"));
+  return own.length ? own : info.subjects;
+}
+
+/**
+ * A quiz or mock. `inApp` keeps it inside the app's frame, for students who opened it from the app; a shared link
+ * gets the plain page. The paper and the answer review take the whole screen either way.
+ */
+export function QuizPage({ inApp = false }: { inApp?: boolean }) {
   const code = cleanQuizCode(useParams<{ code: string }>().code);
+  const base: Base = inApp ? "/community" : "/quiz";
   const { hydrated, profile } = useAppState();
   const [screen, setScreen] = useState<Screen>({ at: "loading" });
 
-  const load = useCallback(async () => {
-    try {
-      const info = await quizInfo(code);
-      if (info.mine === "done") {
-        const [result, board] = await Promise.all([quizResult(code), quizLeaderboard(code)]);
-        if (result) return setScreen({ at: "result", info, result, board });
+  // `show` is the subject whose result is wanted.
+  const load = useCallback(
+    async (show?: string) => {
+      try {
+        const info = await quizInfo(code);
+        const weekly = info.kind === "weekly";
+        const taken = Object.entries(info.taken ?? {});
+        // Someone returning mid-quiz goes straight back to their paper. Name and subjects are already saved.
+        if (info.mine === "running") return setScreen({ at: "running", info, attempt: await startQuiz(code, "", []) });
+
+        const done = taken.filter(([, state]) => state === "done").map(([id]) => id);
+        // A mock has one result. A weekly quiz shows the one asked for, or the only one once it has closed.
+        const sitting = !weekly ? null : show && done.includes(show) ? show : info.state === "closed" && done.length === 1 ? done[0] : null;
+        if (info.mine === "done" && (!weekly || sitting || taken.length === 0)) {
+          const [result, board] = await Promise.all([quizResult(code, sitting), quizLeaderboard(code, sitting)]);
+          if (result) return setScreen({ at: "result", info, result, board });
+        }
+        // A closed quiz has nothing to unlock.
+        const access = info.state === "closed" ? "ok" : await quizAccess(code);
+        if (access !== "ok") return setScreen({ at: "gate", info, access });
+        setScreen({ at: "join", info });
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "Couldn't open the quiz.";
+        // This week's quiz may not be published yet. That is not a wrong code.
+        const waiting = code === activeQuiz()?.code && message.startsWith("No quiz has that code");
+        setScreen({ at: "error", message: waiting ? "This week's quiz isn't ready yet. Check back soon." : message });
       }
-      // Someone returning mid-quiz goes straight back to their paper. Name and subjects are already saved.
-      if (info.mine === "running") return setScreen({ at: "running", info, attempt: await startQuiz(code, "", []) });
-      // A closed quiz has nothing to unlock.
-      const access = info.state === "closed" ? "ok" : await quizAccess(code);
-      if (access !== "ok") return setScreen({ at: "gate", info, access });
-      setScreen({ at: "join", info });
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Couldn't open the quiz.";
-      // This week's quiz may not be published yet. That is not a wrong code.
-      const waiting = code === activeQuiz()?.code && message.startsWith("No quiz has that code");
-      setScreen({ at: "error", message: waiting ? "This week's quiz isn't ready yet. Check back soon." : message });
-    }
-  }, [code]);
+    },
+    [code],
+  );
 
   useEffect(() => {
     if (!hydrated) return;
@@ -59,43 +82,92 @@ export function QuizPage() {
     return () => clearTimeout(timer);
   }, [hydrated, load]);
 
-  // The paper and the result take the whole screen, as they do in the app.
-  if (screen.at === "running") return <QuizRunner info={screen.info} attempt={screen.attempt} onDone={() => void load()} />;
-  if (screen.at === "result") return <QuizResultView info={screen.info} result={screen.result} board={screen.board} onRefresh={() => void load()} />;
+  const mine = profile?.subjectIds ?? [];
 
-  if (screen.at === "gate") return <QuizGate code={code} info={screen.info} access={screen.access} />;
+  // The paper takes the whole screen, over the app's frame when there is one.
+  if (screen.at === "running") {
+    const sat = screen.info.kind === "weekly" ? screen.attempt.subjectIds[0] : undefined;
+    const paper = <QuizRunner info={screen.info} attempt={screen.attempt} leaveHref={base} onDone={() => void load(sat)} />;
+    return inApp ? <div className="fixed inset-0 z-50 overflow-y-auto bg-background">{paper}</div> : paper;
+  }
+  if (screen.at === "result") {
+    const { info } = screen;
+    const another = info.kind === "weekly" && info.state === "open" && offered(info, mine).some((s) => !info.taken?.[s.id]);
+    return (
+      <>
+        {inApp ? <Back /> : null}
+        <QuizResultView
+          info={info}
+          result={screen.result}
+          board={screen.board}
+          inApp={inApp}
+          onAnother={another ? () => setScreen({ at: "join", info }) : null}
+          onRefresh={() => void load(screen.result.bySubject[0]?.id)}
+        />
+      </>
+    );
+  }
+
+  if (screen.at === "gate") return <QuizGate code={code} info={screen.info} access={screen.access} base={base} />;
 
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-xl px-4 pb-10 pt-6">
-      <Logo />
-      <main className="mt-6 space-y-3">
+    <div className={cn("mx-auto w-full max-w-xl", !inApp && "min-h-dvh px-4 pb-10 pt-6")}>
+      {inApp ? <Back /> : <Logo />}
+      <div className={cn("space-y-3", inApp ? "mt-1" : "mt-6")}>
         {screen.at === "loading" ? <Loader2 className="mx-auto size-6 animate-spin text-muted-foreground" aria-label="Loading" /> : null}
         {screen.at === "error" ? (
           <div className="game-card space-y-4 p-6">
             <h1 className="text-xl font-semibold">{screen.message}</h1>
-            <JoinQuizForm />
+            <JoinQuizForm base={base} />
           </div>
         ) : null}
         {screen.at === "join" ? (
-          <Join info={screen.info} defaultName={profile?.displayName ?? ""} mine={profile?.subjectIds ?? []} onStart={(attempt) => setScreen({ at: "running", info: screen.info, attempt })} />
+          <Join
+            info={screen.info}
+            base={base}
+            defaultName={profile?.displayName ?? ""}
+            mine={mine}
+            onStart={(attempt) => setScreen({ at: "running", info: screen.info, attempt })}
+            onResult={(subjectId) => void load(subjectId)}
+          />
         ) : null}
-      </main>
+      </div>
     </div>
   );
 }
 
-function Join({ info, defaultName, mine, onStart }: { info: QuizInfo; defaultName: string; mine: string[]; onStart: (a: QuizAttempt) => void }) {
-  const [name, setName] = useState(defaultName);
-  // Use of English is for everyone, so it starts chosen, with the student's own subjects after it.
-  const [picked, setPicked] = useState(() =>
-    info.subjects
-      .filter((s) => s.id === "english" || mine.includes(s.id))
-      .sort((a, b) => Number(b.id === "english") - Number(a.id === "english"))
-      .slice(0, info.maxSubjects)
-      .map((s) => s.id),
+function Back() {
+  return (
+    <Link href="/plan" className="mb-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-muted-foreground hover:text-foreground">
+      <ArrowLeft className="size-4" aria-hidden /> My plan
+    </Link>
   );
+}
+
+interface JoinProps {
+  info: QuizInfo;
+  base: Base;
+  defaultName: string;
+  mine: string[];
+  onStart: (a: QuizAttempt) => void;
+  onResult: (subjectId: string) => void;
+}
+
+function Join({ info, base, defaultName, mine, onStart, onResult }: JoinProps) {
+  const weekly = info.kind === "weekly";
+  const subjects = weekly ? offered(info, mine) : info.subjects;
+  const [name, setName] = useState(defaultName);
+  // A weekly quiz starts on the first subject still to take. A mock starts with English and the student's own.
+  const [picked, setPicked] = useState(() => {
+    const own = subjects
+      .filter((s) => !info.taken?.[s.id] && (s.id === "english" || mine.includes(s.id)))
+      .sort((a, b) => Number(b.id === "english") - Number(a.id === "english"))
+      .map((s) => s.id);
+    return own.slice(0, weekly ? 1 : info.maxSubjects);
+  });
   const [busy, setBusy] = useState(false);
-  const questions = info.subjects.filter((s) => picked.includes(s.id)).reduce((n, s) => n + s.questions, 0);
+  const questions = subjects.filter((s) => picked.includes(s.id)).reduce((n, s) => n + s.questions, 0);
+  const done = subjects.filter((s) => info.taken?.[s.id] === "done");
   const when = (iso: string) => new Date(iso).toLocaleString("en-NG", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
   async function start() {
@@ -107,6 +179,11 @@ function Join({ info, defaultName, mine, onStart }: { info: QuizInfo; defaultNam
       setBusy(false);
     }
   }
+
+  const pick = (id: string) => {
+    if (weekly) return setPicked([id]);
+    setPicked(picked.includes(id) ? picked.filter((p) => p !== id) : [...picked, id]);
+  };
 
   return (
     <>
@@ -134,18 +211,21 @@ function Join({ info, defaultName, mine, onStart }: { info: QuizInfo; defaultNam
             <Input id="quiz-name" placeholder="As friends will see it" maxLength={30} className="h-12 text-base" value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <fieldset>
-            <legend className="mb-2 text-sm font-semibold">{info.subjects.length === 1 ? "Subject" : `Choose up to ${info.maxSubjects} subjects`}</legend>
+            <legend className="mb-2 text-sm font-semibold">
+              {weekly ? "Choose one subject" : info.subjects.length === 1 ? "Subject" : `Choose up to ${info.maxSubjects} subjects`}
+            </legend>
             <div className="space-y-2.5">
-              {info.subjects.map((s) => {
+              {subjects.map((s) => {
+                const finished = info.taken?.[s.id] === "done";
                 const on = picked.includes(s.id);
-                const topic = info.week && info.kind === "weekly" ? topicFor(info.week, s.id) : null;
+                const topic = info.week && weekly ? topicFor(info.week, s.id) : null;
                 return (
                   <button
                     key={s.id}
                     type="button"
-                    aria-pressed={on}
-                    disabled={!on && picked.length >= info.maxSubjects}
-                    onClick={() => setPicked(on ? picked.filter((p) => p !== s.id) : [...picked, s.id])}
+                    aria-pressed={finished ? undefined : on}
+                    disabled={!weekly && !on && picked.length >= info.maxSubjects}
+                    onClick={() => (finished ? onResult(s.id) : pick(s.id))}
                     className={cn(
                       "flex min-h-15 w-full items-center gap-3 rounded-2xl border-2 border-b-[5px] bg-card px-3 py-2.5 text-left transition disabled:opacity-40",
                       on && "border-primary bg-secondary",
@@ -155,35 +235,60 @@ function Join({ info, defaultName, mine, onStart }: { info: QuizInfo; defaultNam
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold leading-tight">{s.name}</span>
                       <span className="block text-sm text-muted-foreground">
-                        {topic ? `${topic} · ` : ""}
-                        {s.questions} questions
+                        {finished ? "Done. See your score" : `${topic ? `${topic} · ` : ""}${s.questions} questions`}
                       </span>
                     </span>
-                    <span aria-hidden className={cn("grid size-6 shrink-0 place-items-center rounded-full border-2", on && "border-primary bg-primary text-primary-foreground")}>
-                      {on ? <Check className="size-3.5" strokeWidth={3.5} /> : null}
-                    </span>
+                    {finished ? (
+                      <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+                    ) : (
+                      <span aria-hidden className={cn("grid size-6 shrink-0 place-items-center rounded-full border-2", on && "border-primary bg-primary text-primary-foreground")}>
+                        {on ? <Check className="size-3.5" strokeWidth={3.5} /> : null}
+                      </span>
+                    )}
                   </button>
                 );
               })}
             </div>
           </fieldset>
-          <p className="flex gap-2 text-sm text-muted-foreground">
-            <ListChecks className="mt-0.5 size-4 shrink-0" aria-hidden />
-            <span>
-              {questions ? `${questions} questions in ${Math.ceil((questions * info.secondsPerQuestion) / 60)} minutes. ` : ""}You get one attempt, and the timer does not pause.
-            </span>
-          </p>
-          <Button size="xl" className="w-full" disabled={busy || !picked.length || name.trim().length < 2} onClick={start}>
-            {busy ? <Loader2 className="animate-spin" aria-label="Starting" /> : "Start quiz"}
-          </Button>
+          {done.length < subjects.length ? (
+            <>
+              <p className="flex gap-2 text-sm text-muted-foreground">
+                <ListChecks className="mt-0.5 size-4 shrink-0" aria-hidden />
+                <span>
+                  {questions ? `${questions} questions in ${Math.ceil((questions * info.secondsPerQuestion) / 60)} minutes. ` : ""}
+                  {weekly ? "One attempt for each subject" : "You get one attempt"}, and the timer does not pause.
+                </span>
+              </p>
+              <Button size="xl" className="w-full" disabled={busy || !picked.length || name.trim().length < 2} onClick={start}>
+                {busy ? <Loader2 className="animate-spin" aria-label="Starting" /> : "Start quiz"}
+              </Button>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">You have taken every one of your subjects.</p>
+          )}
         </div>
       ) : (
         <>
-          <Link href="/quiz" className={buttonVariants({ size: "xl", className: "w-full" })}>
-            Go to this week&apos;s quiz
-          </Link>
-          {info.state === "upcoming" ? <ShareQuiz message={`${info.title} opens ${when(info.opensAt)}. Join me:`} link={`${window.location.origin}/quiz/${info.code}`} /> : null}
-          <CommunityInvite />
+          {info.state === "upcoming" ? (
+            <>
+              <p className="game-card p-4 text-sm">Not open yet. It opens {when(info.opensAt)}. Come back then to take it.</p>
+              <ShareQuiz message={`${info.title} opens ${when(info.opensAt)}. Join me:`} link={`${window.location.origin}/quiz/${info.code}`} />
+            </>
+          ) : (
+            <>
+              {done.map((s) => (
+                <Button key={s.id} variant="outline" size="xl" className="w-full" onClick={() => onResult(s.id)}>
+                  See my {s.name} score
+                </Button>
+              ))}
+              {info.code !== activeQuiz()?.code ? (
+                <Link href={base} className={buttonVariants({ size: "xl", className: "w-full" })}>
+                  Go to this week&apos;s quiz
+                </Link>
+              ) : null}
+            </>
+          )}
+          <CommunityInvite inApp={base === "/community"} />
         </>
       )}
     </>

@@ -98,7 +98,7 @@ export const TABS = [
 /** All topics sits under Plan, so that tab stays lit there. */
 export const isTabActive = (href: string, pathname: string) => {
   const under = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
-  return under(href) || (href === "/plan" && under("/path"));
+  return under(href) || (href === "/plan" && (under("/path") || under("/community")));
 };
 
 export function BottomNav() {

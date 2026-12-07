@@ -16,6 +16,8 @@ export interface QuizInfo {
   subjects: { id: string; name: string; questions: number }[];
   entrants: number;
   mine: "running" | "done" | null;
+  /** Weekly quizzes are taken one subject at a time: how each started subject stands. */
+  taken?: Record<string, "running" | "done">;
 }
 
 export interface QuizQuestion {
@@ -88,12 +90,13 @@ export async function startQuiz(code: string, name: string, subjectIds: string[]
   return rpc<QuizAttempt>("quiz_start", { p_code: code, p_name: name, p_subject_ids: subjectIds });
 }
 
-export const saveQuiz = (code: string, answers: Record<string, OptionKey>, submit: boolean) =>
-  rpc<{ submitted: boolean }>("quiz_save", { p_code: code, p_answers: answers, p_submit: submit });
+// `subjectId` names the sitting of a weekly quiz. A mock has one sitting and passes none.
+export const saveQuiz = (code: string, answers: Record<string, OptionKey>, submit: boolean, subjectId: string | null) =>
+  rpc<{ submitted: boolean }>("quiz_save", { p_code: code, p_answers: answers, p_submit: submit, p_subject: subjectId });
 
-export async function quizResult(code: string) {
+export async function quizResult(code: string, subjectId: string | null) {
   if (!(await currentSession())) return null;
-  return rpc<QuizResult | null>("quiz_result", { p_code: code });
+  return rpc<QuizResult | null>("quiz_result", { p_code: code, p_subject: subjectId });
 }
 
-export const quizLeaderboard = (code: string) => rpc<LeaderRow[]>("quiz_leaderboard", { p_code: code });
+export const quizLeaderboard = (code: string, subjectId: string | null) => rpc<LeaderRow[]>("quiz_leaderboard", { p_code: code, p_subject: subjectId });

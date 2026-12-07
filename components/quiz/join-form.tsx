@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { cleanQuizCode } from "@/lib/quiz/client";
 
 /** The box where a student types the code for a quiz or mock. */
-export function JoinQuizForm() {
+export function JoinQuizForm({ base = "/quiz" }: { base?: "/quiz" | "/community" }) {
   const router = useRouter();
   const [code, setCode] = useState("");
 
@@ -16,7 +16,7 @@ export function JoinQuizForm() {
       className="flex gap-2"
       onSubmit={(e) => {
         e.preventDefault();
-        if (code.length >= 4) router.push(`/quiz/${code}`);
+        if (code.length >= 4) router.push(`${base}/${code}`);
       }}
     >
       <Input

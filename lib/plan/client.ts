@@ -97,7 +97,7 @@ export function planTotals(plan: StudyPlan) {
 
 /** The topic line under a card: where the student has got to. */
 export function topicStatus(t: PlanTopic) {
-  if (t.sessionId) return `${t.answered ?? 0} of ${t.total ?? 20} answered`;
+  if (t.sessionId) return `${t.answered ?? 0} of ${t.total ?? 10} answered`;
   if (isDone(t)) return "Finished";
   return t.best === null ? "Not started" : `Best so far: ${t.best}%`;
 }
@@ -109,6 +109,6 @@ export const practiseConfig = (week: number, t: PlanTopic) => ({
   subjectIds: [t.subjectId],
   planKey: t.key,
   planWeek: week,
-  count: 20,
+  count: 10,
   feedback: "instant" as const,
 });

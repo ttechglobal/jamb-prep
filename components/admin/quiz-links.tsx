@@ -24,7 +24,7 @@ export function QuizLinks({ code }: { code?: string }) {
       if (!wanted) return;
       const base = { code: wanted, origin: window.location.origin, active: wanted === today };
       try {
-        const [info, board] = await Promise.all([quizInfo(wanted), quizLeaderboard(wanted)]);
+        const [info, board] = await Promise.all([quizInfo(wanted), quizLeaderboard(wanted, null)]);
         if (!cancelled) setLoaded({ ...base, info, board, error: "" });
       } catch (err) {
         if (!cancelled) setLoaded({ ...base, info: null, board: [], error: err instanceof Error ? err.message : "Couldn't load the quiz." });

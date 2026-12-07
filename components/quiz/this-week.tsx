@@ -8,7 +8,7 @@ import { activeQuiz } from "@/lib/quiz/week";
 import { cn } from "@/lib/utils";
 
 /** This week's community quiz, one tap away, so nobody has to ask for a code. */
-export function ThisWeekQuiz() {
+export function ThisWeekQuiz({ base = "/quiz" }: { base?: "/quiz" | "/community" }) {
   // Today's date is only known in the browser, so the card appears after the page loads.
   const [quiz, setQuiz] = useState<ReturnType<typeof activeQuiz>>(null);
 
@@ -33,8 +33,8 @@ export function ThisWeekQuiz() {
           </li>
         ))}
       </ul>
-      <Link href={`/quiz/${quiz.code}`} className={cn(buttonVariants({ size: "xl" }), "mt-4 w-full")}>
-        Take this week&apos;s quiz
+      <Link href={`${base}/${quiz.code}`} className={cn(buttonVariants({ size: "xl" }), "mt-4 w-full")}>
+        Open this week&apos;s quiz
       </Link>
     </section>
   );

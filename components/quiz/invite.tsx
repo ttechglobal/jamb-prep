@@ -34,7 +34,7 @@ export function ShareQuiz({ message, link }: { message: string; link: string }) 
   return (
     <section aria-label="Share with friends" className="game-card p-4">
       <h2 className="text-lg font-semibold">Challenge your friends</h2>
-      <p className="text-sm text-muted-foreground">Send them this quiz. No account is needed to take it.</p>
+      <p className="text-sm text-muted-foreground">Send them this quiz and compare scores.</p>
       <a href={whatsappShare(text)} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "xl", className: "mt-3 w-full" })}>
         <Share2 aria-hidden />
         Share on WhatsApp
@@ -45,7 +45,7 @@ export function ShareQuiz({ message, link }: { message: string; link: string }) 
 }
 
 /** What the community is, for someone who has just taken one of its quizzes, and JAMB Prep behind it. */
-export function CommunityInvite() {
+export function CommunityInvite({ inApp = false }: { inApp?: boolean }) {
   return (
     <>
       <section aria-label="Join the community" className="rounded-3xl bg-brand-deep p-5 text-white">
@@ -58,13 +58,15 @@ export function CommunityInvite() {
           Join the WhatsApp group
         </a>
       </section>
-      <section aria-label="Practise on JAMB Prep" className="game-card p-4">
-        <h2 className="text-lg font-semibold">Practise every day on JAMB Prep</h2>
-        <p className="text-sm text-muted-foreground">Past questions with explanations, timed drills and full CBT mocks.</p>
-        <Link href="/start" className={buttonVariants({ variant: "outline", size: "xl", className: "mt-3 w-full" })}>
-          Start practising free
-        </Link>
-      </section>
+      {inApp ? null : (
+        <section aria-label="Practise on JAMB Prep" className="game-card p-4">
+          <h2 className="text-lg font-semibold">Practise every day on JAMB Prep</h2>
+          <p className="text-sm text-muted-foreground">Past questions with explanations, timed drills and full CBT mocks.</p>
+          <Link href="/start" className={buttonVariants({ variant: "outline", size: "xl", className: "mt-3 w-full" })}>
+            Start practising free
+          </Link>
+        </section>
+      )}
     </>
   );
 }

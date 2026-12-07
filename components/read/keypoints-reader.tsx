@@ -203,33 +203,22 @@ function DataTable({ head, rows }: { head: string[]; rows: string[][] }) {
   );
 }
 
-/** A worked example: the question first, the working and answer when the student asks for them. */
+/** A worked example: the question, the working and the answer, all in view. */
 function Example({ block }: { block: Extract<KPBlock, { type: "example" }> }) {
-  const [open, setOpen] = useState(false);
   return (
     <section aria-label={block.label} className="game-card p-4">
       <p className="font-display text-sm font-semibold text-sky">{block.label}</p>
       <p className="mt-1 text-[1.05rem] leading-[1.6] font-semibold">{bold(block.question)}</p>
-      {open ? (
-        <div className="mt-3">
-          {block.steps.length > 0 ? (
-            <ol className="ml-5 list-decimal space-y-1.5 leading-[1.6] marker:font-semibold marker:text-primary">
-              {block.steps.map((s, i) => (
-                <li key={i}>{bold(s)}</li>
-              ))}
-            </ol>
-          ) : null}
-          <p className="mt-3 inline-block rounded-xl bg-success-soft px-3 py-1.5 font-display font-semibold text-secondary-foreground">Answer: {block.answer}</p>
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="mt-3 min-h-11 rounded-xl bg-secondary px-4 font-display text-[0.95rem] font-semibold text-secondary-foreground transition-colors hover:bg-accent"
-        >
-          Show the working
-        </button>
-      )}
+      <div className="mt-3">
+        {block.steps.length > 0 ? (
+          <ol className="ml-5 list-decimal space-y-1.5 leading-[1.6] marker:font-semibold marker:text-primary">
+            {block.steps.map((s, i) => (
+              <li key={i}>{bold(s)}</li>
+            ))}
+          </ol>
+        ) : null}
+        <p className="mt-3 inline-block rounded-xl bg-success-soft px-3 py-1.5 font-display font-semibold text-secondary-foreground">Answer: {block.answer}</p>
+      </div>
     </section>
   );
 }

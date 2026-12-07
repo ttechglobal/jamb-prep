@@ -71,7 +71,7 @@ export default function ReadPage() {
       <TrackView name="read_view" />
       <header>
         <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">Read</h1>
-        <p className="mt-0.5 text-muted-foreground">Short notes by topic. Read, then practise.</p>
+        <p className="mt-0.5 text-muted-foreground">Read on a topic, then practise it.</p>
       </header>
 
       {q ? null : (

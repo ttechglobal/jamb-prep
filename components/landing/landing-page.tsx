@@ -19,7 +19,7 @@ const FEATURES: { icon: LucideIcon; title: string; text: string; tint: string; c
   },
   { icon: Zap, title: "Quick Five", text: "Five questions, an explanation after each. Done in two minutes.", tint: "bg-gold-soft text-gold-ink" },
   { icon: Trophy, title: "Full CBT mocks", text: "Four subjects, two hours, the way JAMB sets it.", tint: "bg-violet-soft text-violet" },
-  { icon: BookOpen, title: "Read the topic", text: "Short notes with key points and common traps.", tint: "bg-sky-soft text-sky" },
+  { icon: BookOpen, title: "Read the topic", text: "Clear lessons with key points and common traps.", tint: "bg-sky-soft text-sky" },
   { icon: Gamepad2, title: "Games", text: "Maths World and Concord, where practice feels like play.", tint: "bg-gold-soft text-gold-ink" },
   { icon: Flame, title: "Streaks and XP", text: "A few minutes a day, a weekly leaderboard, visible progress.", tint: "bg-flame-soft text-flame" },
 ];

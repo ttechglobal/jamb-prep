@@ -62,17 +62,30 @@ function formatDuration(sec: number) {
   return m ? `${m}m ${sec % 60}s` : `${sec}s`;
 }
 
-export function QuizResultView({ info, result, board, onRefresh }: { info: QuizInfo; result: QuizResult; board: LeaderRow[]; onRefresh: () => void }) {
+interface ResultProps {
+  info: QuizInfo;
+  result: QuizResult;
+  board: LeaderRow[];
+  inApp: boolean;
+  /** Present while there is another subject to take. */
+  onAnother: (() => void) | null;
+  onRefresh: () => void;
+}
+
+export function QuizResultView({ info, result, board, inApp, onAnother, onRefresh }: ResultProps) {
   const [reviewing, setReviewing] = useState(false);
   const percent = Math.round((result.correct / result.total) * 100);
   const stars = percent >= 80 ? 3 : percent >= 60 ? 2 : percent >= 40 ? 1 : 0;
   const closes = new Date(result.closesAt).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" });
   const open = info.state === "open";
 
-  if (reviewing && result.review) return <AnswerReview result={toSessionResult(info.code, result)} onClose={() => setReviewing(false)} />;
+  if (reviewing && result.review) {
+    const review = <AnswerReview result={toSessionResult(info.code, result)} onClose={() => setReviewing(false)} />;
+    return inApp ? <div className="fixed inset-0 z-50 overflow-y-auto bg-background">{review}</div> : review;
+  }
 
   return (
-    <div className="mx-auto w-full max-w-xl space-y-3 px-4 pb-10 pt-6">
+    <div className={cn("mx-auto w-full max-w-xl space-y-3", !inApp && "px-4 pb-10 pt-6")}>
       <section aria-labelledby="result-title" className="text-center">
         {stars >= 2 ? <Confetti /> : null}
         <p className="font-display text-sm font-semibold text-muted-foreground">{info.title}</p>
@@ -104,6 +117,11 @@ export function QuizResultView({ info, result, board, onRefresh }: { info: QuizI
         ))}
       </ul>
 
+      {onAnother ? (
+        <Button size="xl" className="w-full" onClick={onAnother}>
+          Take another subject
+        </Button>
+      ) : null}
       {result.review ? (
         <Button size="xl" variant="outline" className="w-full" onClick={() => setReviewing(true)}>
           <ClipboardCheck aria-hidden />
@@ -130,7 +148,7 @@ export function QuizResultView({ info, result, board, onRefresh }: { info: QuizI
         </ol>
       </section>
 
-      <CommunityInvite />
+      <CommunityInvite inApp={inApp} />
     </div>
   );
 }
