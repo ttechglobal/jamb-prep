@@ -8,12 +8,13 @@ import { Logo } from "@/components/brand/logo";
 import { StreakPill, XpPill } from "@/components/game/game-ui";
 import { useAppState } from "@/lib/app-state";
 import { liveStreak } from "@/lib/game/rules";
-import { HOME_HREF, PATH_ENABLED } from "@/lib/path/flag";
+import { isTabActive } from "@/components/layout/bottom-nav";
+import { HOME_HREF } from "@/lib/path/flag";
 import { cn } from "@/lib/utils";
 
 /** Desktop navigation. Phones use the bottom bar instead. */
 const NAV = [
-  ...(PATH_ENABLED ? [{ href: "/path", label: "Path" }] : []),
+  { href: "/plan", label: "Plan" },
   { href: "/practice", label: "Practice" },
   { href: "/read", label: "Read" },
   { href: "/study", label: "Study" },
@@ -36,7 +37,7 @@ export function AppHeader() {
             <Link
               key={item.href}
               href={item.href}
-              aria-current={pathname.startsWith(item.href) ? "page" : undefined}
+              aria-current={isTabActive(item.href, pathname) ? "page" : undefined}
               className={cn(
                 "rounded-xl px-3 py-2 font-display font-semibold text-muted-foreground transition-colors hover:text-foreground",
                 "aria-[current=page]:bg-secondary aria-[current=page]:text-secondary-foreground",

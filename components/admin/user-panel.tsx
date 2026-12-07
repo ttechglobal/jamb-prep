@@ -9,7 +9,7 @@ import type { PanelResult, UserPanel } from "@/lib/admin/types";
 import { accountLabel } from "@/lib/auth/phone";
 import { SUBJECTS } from "@/lib/catalog";
 import { MODE_LABEL } from "@/lib/engine/presets";
-import { isPremium, PREMIUM_PRICE_NAIRA } from "@/lib/premium";
+import { isPremium, premiumPrice } from "@/lib/premium";
 
 const subjectName = (id: string) => SUBJECTS.find((s) => s.id === id)?.shortName ?? id;
 const STATUS: Record<string, string> = { in_progress: "Not finished", submitted: "Finished", expired: "Timed out", abandoned: "Left" };
@@ -18,7 +18,7 @@ const STATUS: Record<string, string> = { in_progress: "Not finished", submitted:
 export function UserPanelBody({ id, onPremiumChange }: { id: string; onPremiumChange: (id: string, until: string | null) => void }) {
   const [panel, setPanel] = useState<UserPanel | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [amount, setAmount] = useState(String(PREMIUM_PRICE_NAIRA));
+  const [amount, setAmount] = useState(() => String(premiumPrice()));
   const [pending, start] = useTransition();
 
   useEffect(() => {

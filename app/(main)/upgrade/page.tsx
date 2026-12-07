@@ -3,15 +3,25 @@
 import Link from "next/link";
 import { ArrowLeft, Check, MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
+import { PriceLine } from "@/components/premium/price";
 import { track } from "@/lib/analytics";
 import { useAppState } from "@/lib/app-state";
 import { accountLabel } from "@/lib/auth/phone";
-import { isPremium, PREMIUM_LENGTH, PREMIUM_PRICE_NAIRA, subscribeLink } from "@/lib/premium";
+import { isPremium, subscribeLink } from "@/lib/premium";
 import { supabase } from "@/lib/supabase/client";
 
 const date = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" });
 
-/** One button: it opens WhatsApp with the message ready, and we switch the account to Premium by hand. */
+const GAINS = [
+  ["Your full study plan", "Every week up to your exam, not just two"],
+  ["Community quizzes and mocks", "Free joins them in two weeks only"],
+  ["Thousands of questions", "Free practice repeats a limited set"],
+  ["Every Read and Learn topic", "Free opens three per subject"],
+  ["The whole JAMB novel", "Free opens chapters 1 and 2"],
+  ["Unlimited mock exams", "Free gets one a month"],
+];
+
+/** The price, what Premium adds, and one button that opens WhatsApp. We switch the account on by hand. */
 export default function UpgradePage() {
   const { account, profile } = useAppState();
   const [until, setUntil] = useState<string | null | undefined>(undefined);
@@ -31,14 +41,14 @@ export default function UpgradePage() {
   const link = subscribeLink({ name: profile.displayName, account: accountLabel(account.email) });
 
   return (
-    <div className="mx-auto max-w-xl">
-      <Link href="/settings" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground">
+    <div className="mx-auto flex max-w-xl flex-col gap-3">
+      <Link href="/settings" className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-bold text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" aria-hidden /> Back
       </Link>
-      <h1 className="mt-1 text-3xl font-semibold">Premium</h1>
+      <h1 className="text-3xl font-semibold">Premium</h1>
 
       {active ? (
-        <section className="game-card mt-4 border-gold/60 bg-gold-soft p-4">
+        <section className="game-card border-gold/60 bg-gold-soft p-4">
           <p className="flex items-center gap-2 font-display text-lg font-semibold text-gold-ink">
             <Check className="size-5" aria-hidden /> You&apos;re on Premium
           </p>
@@ -46,21 +56,32 @@ export default function UpgradePage() {
         </section>
       ) : null}
 
-      <section className="game-card mt-4 p-5 text-center">
-        <p className="font-display text-4xl font-semibold text-primary">₦{PREMIUM_PRICE_NAIRA.toLocaleString("en-NG")}</p>
-        <p className="font-medium text-muted-foreground">for {PREMIUM_LENGTH}</p>
-        <p className="mt-3 font-display text-lg font-semibold">Every topic and unlimited mocks</p>
-        <a
-          href={link}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => void track("subscribe_tap")}
-          className="mt-4 flex h-14 items-center justify-center gap-2 rounded-2xl bg-primary px-4 font-display text-lg font-semibold text-primary-foreground"
-        >
-          <MessageCircle className="size-5" aria-hidden /> {active ? "Add 6 more months" : "Subscribe"}
-        </a>
-        <p className="mt-2 text-xs text-muted-foreground">Opens WhatsApp. Send the message and we&apos;ll take it from there.</p>
+      <section className="game-card border-gold bg-gold-soft px-3.5 py-4">
+        <PriceLine large />
       </section>
+
+      <ul className="game-card flex flex-col gap-2.5 p-3.5">
+        {GAINS.map(([title, text]) => (
+          <li key={title} className="flex items-start gap-2.5">
+            <Check className="mt-0.5 size-5 shrink-0 text-primary" strokeWidth={3.2} aria-hidden />
+            <span>
+              <span className="block font-display text-base leading-tight font-semibold">{title}</span>
+              <span className="block text-[0.8rem] text-muted-foreground">{text}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <a
+        href={link}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => void track("subscribe_tap")}
+        className="mt-2 flex h-14 items-center justify-center gap-2 rounded-2xl border-b-[5px] border-primary-edge bg-primary px-4 font-display text-lg font-semibold text-primary-foreground"
+      >
+        <MessageCircle className="size-5" aria-hidden /> {active ? "Add 6 more months" : "Subscribe on WhatsApp"}
+      </a>
+      <p className="text-center text-xs text-muted-foreground">We switch your account on once we confirm your payment.</p>
     </div>
   );
 }

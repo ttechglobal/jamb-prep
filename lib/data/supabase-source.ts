@@ -11,6 +11,7 @@ const MESSAGES: Record<string, string> = {
   onboarding_required: "Finish setting up your subjects first.",
   invalid_name: "Your name should be 2 to 30 characters.",
   invalid_subjects: "Choose Use of English and three other subjects.",
+  invalid_plan_topic: "That topic is no longer on your plan. Go back and refresh.",
   invalid_target: "Each target must be between 0 and 100.",
 };
 

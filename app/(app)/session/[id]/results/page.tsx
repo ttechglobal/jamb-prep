@@ -7,6 +7,8 @@ import { Suspense, useEffect, useState } from "react";
 import { Confetti, LevelBadge, Meter, Stars, SubjectIcon } from "@/components/game/game-ui";
 import { rankFor } from "@/lib/game/rules";
 import { PathOutcome } from "@/components/path/path-outcome";
+import { PlanOutcome } from "@/components/plan/outcome";
+import { SetSeenCard } from "@/components/premium/set-seen";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { partnerAction } from "@/lib/partners/client";
@@ -97,6 +99,9 @@ function Results() {
 
   if (!result || !reward) return <ResultsSkeleton />;
 
+  // A study plan round has its own result screen: stars for the topic, or try again.
+  if (reward.plan) return <PlanOutcome sessionId={id} reward={reward.plan} xp={reward.xpGained} />;
+
   const isMock = result.config.mode === "mock";
   const subject = result.config.subjectIds[0];
   const practiceAgainHref = {
@@ -148,6 +153,8 @@ function Results() {
       {reward.levelAfter > reward.levelBefore ? <LevelUp from={reward.levelBefore} to={reward.levelAfter} /> : null}
 
       <PathOutcome path={reward.path} subjectId={subject} />
+
+      {!isGuest && !isMock ? <SetSeenCard subjectId={subject} /> : null}
 
       {isGuest ? (
         <section className="mt-3 rounded-2xl border-2 border-b-[5px] border-gold-edge bg-gold-soft p-4">

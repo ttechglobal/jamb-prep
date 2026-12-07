@@ -28,7 +28,7 @@ try {
       (${GUEST}, 'authenticated', 'authenticated', 'quiz-guest@example.test', true),
       (${MEMBER}, 'authenticated', 'authenticated', 'quiz-member@example.test', false)`;
     const [{ id }] = await tx`insert into public.quizzes (code, kind, title, week, opens_at, closes_at, max_subjects)
-      values ('ZZTEST', 'weekly', 'Test', 1, now() - interval '1 hour', now() + interval '1 hour', 2) returning id`;
+      values ('ZZTEST', 'weekly', 'Test', null, now() - interval '1 hour', now() + interval '1 hour', 2) returning id`;
     let position = 0;
     for (const subject of ["physics", "physics", "chemistry", "biology"]) {
       await tx`insert into public.quiz_questions (quiz_id, position, subject_id, question, correct_option)

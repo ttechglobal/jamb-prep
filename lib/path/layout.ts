@@ -26,7 +26,7 @@ function askedTitle(index: number) {
 /**
  * Splits the ordered units into sections. Syllabus order follows the syllabus themes ("Algebra"), and
  * a topic nobody has themed yet lands under "More topics". Most-asked order is groups of five, named by how often
- * they are asked. Which topics a free account may open is not a section: the first five in either list are open and
+ * they are asked. Which topics a free account may open is not a section: the first three in either list are open and
  * the rest show a lock, wherever they sit.
  */
 export function buildSections(units: PathUnit[], order: PathOrder, checkpoints: PathCheckpoint[]): PathSection[] {
@@ -61,10 +61,10 @@ export function buildSections(units: PathUnit[], order: PathOrder, checkpoints: 
   });
 }
 
-/** The first unit under two stars (two stars counts as done), else the first still short of three. Null once every unit has three. */
+/** The first unit with no star (one star finishes a topic), else the first still short of three. Null once every unit has three. */
 export function nextUnit(units: PathUnit[], order: PathOrder): PathUnit | null {
   const ordered = orderUnits(units, order);
-  return ordered.find((u) => u.stars < 2) ?? ordered.find((u) => u.stars < 3) ?? null;
+  return ordered.find((u) => u.stars < 1) ?? ordered.find((u) => u.stars < 3) ?? null;
 }
 
 /** Whether a unit has been started, for the "x of y started" line. */

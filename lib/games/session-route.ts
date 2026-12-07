@@ -12,5 +12,8 @@ export const isGameSession = (pathname: string) => SESSION.some((re) => re.test(
  */
 export const isReadingSession = (pathname: string) => /^\/read\/(?!subject(\/|$))[^/]+/.test(pathname);
 
+/** The moments that stand alone: the new plan, a finished week, and the Premium page. */
+const isMoment = (pathname: string) => /^\/(plan\/(ready|done)|upgrade)$/.test(pathname);
+
 /** Any page that takes over the screen. */
-export const isFocusedPage = (pathname: string) => isGameSession(pathname) || isReadingSession(pathname);
+export const isFocusedPage = (pathname: string) => isGameSession(pathname) || isReadingSession(pathname) || isMoment(pathname);

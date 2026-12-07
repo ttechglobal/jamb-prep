@@ -9,12 +9,13 @@ import { Logo } from "@/components/brand/logo";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { CommunityInvite, ShareQuiz } from "@/components/quiz/invite";
 import { JoinQuizForm } from "@/components/quiz/join-form";
+import { QuizGate } from "@/components/quiz/quiz-gate";
 import { QuizResultView } from "@/components/quiz/quiz-result";
 import { QuizRunner } from "@/components/quiz/quiz-runner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAppState } from "@/lib/app-state";
-import { type LeaderRow, type QuizAttempt, type QuizInfo, type QuizResult, cleanQuizCode, quizInfo, quizLeaderboard, quizResult, startQuiz } from "@/lib/quiz/client";
+import { type LeaderRow, type QuizAccess, type QuizAttempt, type QuizInfo, type QuizResult, cleanQuizCode, quizAccess, quizInfo, quizLeaderboard, quizResult, startQuiz } from "@/lib/quiz/client";
 import { activeQuiz, topicFor } from "@/lib/quiz/week";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +23,7 @@ type Screen =
   | { at: "loading" }
   | { at: "error"; message: string }
   | { at: "join"; info: QuizInfo }
+  | { at: "gate"; info: QuizInfo; access: Exclude<QuizAccess, "ok"> }
   | { at: "running"; info: QuizInfo; attempt: QuizAttempt }
   | { at: "result"; info: QuizInfo; result: QuizResult; board: LeaderRow[] };
 
@@ -39,6 +41,9 @@ export function QuizPage() {
       }
       // Someone returning mid-quiz goes straight back to their paper. Name and subjects are already saved.
       if (info.mine === "running") return setScreen({ at: "running", info, attempt: await startQuiz(code, "", []) });
+      // A closed quiz has nothing to unlock.
+      const access = info.state === "closed" ? "ok" : await quizAccess(code);
+      if (access !== "ok") return setScreen({ at: "gate", info, access });
       setScreen({ at: "join", info });
     } catch (err) {
       const message = err instanceof Error ? err.message : "Couldn't open the quiz.";
@@ -57,6 +62,8 @@ export function QuizPage() {
   // The paper and the result take the whole screen, as they do in the app.
   if (screen.at === "running") return <QuizRunner info={screen.info} attempt={screen.attempt} onDone={() => void load()} />;
   if (screen.at === "result") return <QuizResultView info={screen.info} result={screen.result} board={screen.board} onRefresh={() => void load()} />;
+
+  if (screen.at === "gate") return <QuizGate code={code} info={screen.info} access={screen.access} />;
 
   return (
     <div className="mx-auto min-h-dvh w-full max-w-xl px-4 pb-10 pt-6">

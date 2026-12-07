@@ -9,7 +9,7 @@ import { UpsellDialog } from "@/components/premium/upsell-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePremium } from "@/hooks/use-premium";
 import { finishedCount, lessonCount, useReadData } from "@/hooks/use-read-data";
-import { isFreeTopicIndex } from "@/lib/free-access";
+import { FREE_TOPIC_LIMIT, isFreeTopicIndex } from "@/lib/free-access";
 import { prefetchLesson } from "@/lib/read/client";
 import { nextUnread } from "@/lib/read/next";
 import { shortTitle } from "@/lib/read/title";
@@ -196,6 +196,12 @@ export default function ReadSubjectPage() {
           );
         })}
       </ul>
+
+      {!premium && subject.topics.length > FREE_TOPIC_LIMIT ? (
+        <Link href="/upgrade" className="mt-3 block rounded-2xl bg-gold-soft px-3.5 py-3 text-[0.8rem] leading-snug font-semibold text-gold-ink">
+          Three topics are free. Premium opens every lesson and your full study plan.
+        </Link>
+      ) : null}
 
       {topics.length === 0 ? (
         <p className="mt-4 text-muted-foreground">{filter === "finished" ? "Nothing finished yet. Your first lesson is above." : "Nothing left to read here."}</p>

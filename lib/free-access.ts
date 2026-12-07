@@ -1,15 +1,16 @@
 /**
  * What a free account gets. Premium lifts all of it. The same numbers are enforced in the database
- * (supabase/migrations/20261201000003_free_limits.sql); change both together.
+ * (supabase/migrations/20261207000004_study_plan.sql); change both together.
  *
- * Always free: Quick Five, games, the leaderboard and the study timer.
- * Limited: the first five topics of each subject (in syllabus order) for the study path, Subject and Timed
- * Practice and Read, and one mock exam a month.
+ * Always free: games, the leaderboard and the study timer.
+ * Limited: practice uses a fixed, limited set of questions per subject (never tell students how many); the first
+ * three topics of each subject for Subject and Timed Practice, All topics and Read; two weeks of the study plan;
+ * and one mock exam a month.
  */
-export const FREE_TOPIC_LIMIT = 5;
+export const FREE_TOPIC_LIMIT = 3;
 export const FREE_MOCKS_PER_MONTH = 1;
 
-/** A path topic is free when it is in the first five of the syllabus or the first five of "most asked". */
+/** A path topic is free when it is in the first three of the syllabus or the first three of "most asked". */
 export const isFreeUnit = (u: { syllabusRank: number; askedRank: number }, limit = FREE_TOPIC_LIMIT) =>
   Math.min(u.syllabusRank, u.askedRank) <= limit;
 

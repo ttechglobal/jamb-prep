@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { PREMIUM_LENGTH, PREMIUM_PRICE_NAIRA } from "@/lib/premium";
+import { PriceText } from "@/components/premium/price";
 import { cn } from "@/lib/utils";
 
 /** The same bottom sheet the path uses: shown when a free student taps something that is on Premium. */
@@ -24,7 +24,7 @@ export function UpsellDialog({ open, onClose, what = "This topic" }: { open: boo
           <DialogTitle className="font-display text-xl leading-tight font-semibold">{what} is on Premium</DialogTitle>
         </div>
         <DialogDescription className="font-display text-lg font-semibold text-foreground">
-          ₦{PREMIUM_PRICE_NAIRA.toLocaleString("en-NG")} for {PREMIUM_LENGTH}
+          <PriceText />
         </DialogDescription>
         <Link href="/upgrade" className="mt-1 flex h-13 items-center justify-center rounded-2xl border-b-4 border-gold-edge bg-gold font-display text-lg font-semibold text-gold-ink">
           Subscribe

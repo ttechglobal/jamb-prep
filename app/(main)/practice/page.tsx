@@ -5,7 +5,10 @@ import { BookOpenCheck, ChevronRight, Clock, Loader2, Trophy, Zap } from "lucide
 import { useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { PartnerCard } from "@/components/partners/partner-card";
+import { FreeNotice } from "@/components/premium/free-notice";
+import { PremiumLine } from "@/components/premium/premium-card";
 import { Button } from "@/components/ui/button";
+import { usePremium } from "@/hooks/use-premium";
 import { useStartSession } from "@/hooks/use-start-session";
 import { useAppState } from "@/lib/app-state";
 import { quickFive } from "@/lib/engine/presets";
@@ -14,11 +17,12 @@ import { PARTNERS_VISIBLE } from "@/lib/path/flag";
 import { cn } from "@/lib/utils";
 
 /**
- * Practice: the other ways in. Home is the path, so this page is just Quick Five and the three modes. The level and
+ * Practice: the other ways in. Home is the study plan, so this page is just Quick Five and the three modes. The level and
  * desired score live on the profile. Community quizzes are reached by their link, not from here.
  */
 export default function PracticePage() {
   const { profile } = useAppState();
+  const premium = usePremium();
 
   if (!profile) return null;
 
@@ -27,12 +31,14 @@ export default function PracticePage() {
       <h1 className="mb-4 text-3xl font-semibold leading-tight sm:text-4xl lg:mb-6">Practice</h1>
 
       <div className="flex flex-col gap-4">
+        <FreeNotice />
+        {premium ? null : <PremiumLine>Free practice uses a limited set of questions. Premium opens thousands.</PremiumLine>}
         <QuickFiveBlock />
 
         {PARTNERS_VISIBLE ? <PartnerCard /> : null}
 
         <section aria-label="More practice" className="flex flex-col gap-3 lg:grid lg:grid-cols-3">
-          <ModeCard href="/practice/mock" icon={Trophy} tint="bg-violet-soft text-violet" title="Mock Exam" description="Full UTME CBT, 2 hours" />
+          <ModeCard href="/practice/mock" icon={Trophy} tint="bg-violet-soft text-violet" title="Mock Exam" description={premium ? "Full UTME CBT, 2 hours" : "One free each month"} />
           <ModeCard href="/practice/subject" icon={BookOpenCheck} tint="bg-sky-soft text-sky" title="Subject Practice" description="Pick a subject and topic" />
           <ModeCard href="/practice/timed" icon={Clock} tint="bg-flame-soft text-flame" title="Timed Practice" description="Beat the clock" />
         </section>

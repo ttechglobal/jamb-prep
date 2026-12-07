@@ -12,13 +12,13 @@ export interface PathUnit {
   questionCount: number;
   askedRank: number;
   syllabusRank: number;
-  /** 0 to 3. Earned and kept. Awarded from the score over the last three rounds: 50%, 70%, 90%. */
+  /** 0 to 3. Earned and kept. Awarded from the best single round: 60%, 70%, 80%. */
   stars: 0 | 1 | 2 | 3;
   answers: number;
   days: number;
-  /** Rounds counted toward the score, 0 to 3. The last three rounds on this topic. */
+  /** Finished rounds with 5 or more answers on this topic. */
   rounds: number;
-  /** Correct answers over the last three rounds, as a whole percent. Null before the first round. */
+  /** The best single round, as a whole percent. Null before the first round. */
   percent: number | null;
   /** Come back to this: recent answers have slipped, or the topic has been left alone for too long. A live flag, never a lost star. */
   revisit: boolean;
@@ -59,10 +59,12 @@ export interface PathReward {
   unitId: string | null;
   starsBefore: number | null;
   starsAfter: number | null;
-  /** Rounds counted toward this topic's score after this round, 1 to 3. */
+  /** Rounds on this topic so far, this one included. */
   rounds: number | null;
-  /** The score over the last three rounds, as a whole percent. */
+  /** This round's score on the topic, as a whole percent. Null when it had fewer than 5 answers. */
   percent: number | null;
+  /** The best single round, which the stars come from. */
+  best?: number | null;
   checkpoint: boolean;
   units: { unitId: string; starsBefore: number; starsAfter: number; rounds: number; percent: number | null }[];
 }

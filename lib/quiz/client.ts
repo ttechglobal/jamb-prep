@@ -63,6 +63,9 @@ const MESSAGES: Record<string, string> = {
   quiz_closed: "This quiz has closed.",
   invalid_name: "Your name should be 2 to 30 characters.",
   invalid_subjects: "Choose your subjects again.",
+  account_required: "Create an account to take this quiz.",
+  plan_required: "Build your study plan first.",
+  premium_required: "This quiz is on Premium.",
 };
 
 export const cleanQuizCode = (raw: string) => raw.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
@@ -72,6 +75,11 @@ async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
   if (!error) return data as T;
   throw new Error(MESSAGES[error.message] ?? "Something went wrong. Check your connection and try again.");
 }
+
+export type QuizAccess = "ok" | "account_required" | "plan_required" | "premium_required";
+
+/** Whether this student may start the quiz: it needs a study plan, and past the free weeks, Premium. */
+export const quizAccess = (code: string) => rpc<QuizAccess>("quiz_access", { p_code: code });
 
 export const quizInfo = (code: string) => rpc<QuizInfo>("quiz_info", { p_code: code });
 

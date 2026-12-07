@@ -1,0 +1,21 @@
+/** The JAMB novel: our own chapter notes and questions. Rules in ../jambprep-design/reading-text/SPEC.md. */
+export const NOVEL_TITLE = "Wounds to Wings";
+export const NOVEL_AUTHOR = "Samuel Adekoya";
+/** The database enforces the same number (20261207000002_jamb_novel.sql). */
+export const FREE_CHAPTERS = 2;
+
+export const isChapterOpen = (number: number, premium: boolean) => premium || number <= FREE_CHAPTERS;
+
+export type NovelChapterRow = { number: number; title: string; ready: boolean; best: number | null; total: number | null };
+
+export type NovelQuestion = { question: string; options: string[]; answer: number; why: string };
+
+export type NovelContent = {
+  story: { heading: string; text: string }[];
+  points: string[];
+  who: { name: string; what: string }[];
+  lesson: string;
+  questions: NovelQuestion[];
+};
+
+export type NovelChapter = { number: number; title: string; content: NovelContent | null };

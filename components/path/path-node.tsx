@@ -65,8 +65,8 @@ export function PathNode({
         ? "Next up"
         : unit.stars > 0
           ? `${unit.stars} of 3 stars, ${unit.percent}%`
-          : unit.rounds > 0
-            ? `Round ${unit.rounds} of 3`
+          : unit.percent !== null
+            ? `Best ${unit.percent}%`
             : "Not started";
   return (
     <li className="flex justify-center lg:justify-start">
@@ -113,7 +113,7 @@ export function PathNode({
           {locked ? <span className="text-xs font-medium text-muted-foreground">Premium</span> : null}
           {unit.percent !== null && state !== "revisit" && !locked ? (
             <span className="text-xs font-medium text-muted-foreground">
-              {unit.rounds >= 3 ? `${unit.percent}%` : `${unit.percent}% · round ${unit.rounds} of 3`}
+              Best {unit.percent}%
             </span>
           ) : null}
         </span>

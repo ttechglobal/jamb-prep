@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { CheckNode, PathNode } from "@/components/path/path-node";
 import { UnitSheet, type SheetTarget } from "@/components/path/unit-sheet";
+import { PlanToggle } from "@/components/plan/ui";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useStartSession } from "@/hooks/use-start-session";
@@ -36,7 +37,7 @@ function unitTarget(ordered: PathUnit[], index: number): SheetTarget {
   return { kind: "unit", unit, number: index + 1, share: unit.questionCount ? Math.round(total / unit.questionCount) : 0 };
 }
 
-/** Home. A student's trail for their subject, with nothing else in the way. Everything else is one tap away in the bars. */
+/** All topics. A student's trail for their subject, with nothing else in the way. Everything else is one tap away in the bars. */
 export function PathView() {
   const { profile } = useAppState();
   const params = useSearchParams();
@@ -85,6 +86,7 @@ export function PathView() {
 
   return (
     <div className="mx-auto max-w-xl lg:max-w-3xl">
+      <PlanToggle active="all" className="mb-3" />
       <SubjectPath
         key={subjectId}
         subjectId={subjectId}
@@ -226,7 +228,7 @@ function SubjectPath({ subjectId, openId, picker }: { subjectId: string; openId:
   const [sheet, setSheet] = useState<SheetTarget | null>(null);
   const [upsell, setUpsell] = useState(false);
   const premium = usePremium();
-  // A free account gets the first five topics of the syllabus and of most asked. The rest show a lock and open the Premium sheet.
+  // A free account gets the first three topics of the syllabus and of most asked. The rest show a lock and open the Premium sheet.
   const isLocked = (u: PathUnit) => !premium && !isFreeUnit(u);
   const subject = SUBJECTS.find((s) => s.id === subjectId);
 

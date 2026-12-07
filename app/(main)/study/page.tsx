@@ -5,7 +5,6 @@ import { BookOpen, ChevronRight, Coffee, Flame, Gamepad2, Pause, Play, Route, Ta
 import { toast } from "sonner";
 import { TimerRing } from "@/components/study/timer-ring";
 import { Button } from "@/components/ui/button";
-import { PATH_ENABLED } from "@/lib/path/flag";
 import { focusStreak, formatMinutes, lastDays } from "@/lib/study/focus-log";
 import { BREAK_CHOICES, FOCUS_CHOICES, useStudyTimer } from "@/lib/study/session";
 import { cn } from "@/lib/utils";
@@ -230,7 +229,7 @@ function Running({ onFinish }: { onFinish: () => void }) {
 /** Where to go while the timer runs. The timer follows the student around the app. */
 function Launchers() {
   const items = [
-    ...(PATH_ENABLED ? [{ href: "/path", icon: Route, title: "Study path", text: "Your next topic", tint: "bg-violet-soft text-violet" }] : []),
+    { href: "/plan", icon: Route, title: "Study plan", text: "This week's topics", tint: "bg-violet-soft text-violet" },
     { href: "/read", icon: BookOpen, title: "Read", text: "Notes by topic", tint: "bg-sky-soft text-sky" },
     { href: "/practice/subject", icon: Target, title: "Practise", text: "Pick a subject", tint: "bg-secondary text-primary" },
     { href: "/games", icon: Gamepad2, title: "Games", text: "Learn by playing", tint: "bg-flame-soft text-flame" },

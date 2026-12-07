@@ -41,7 +41,7 @@ export class AccountRequiredError extends Error {
   }
 }
 
-/** The round asked for something that is on Premium: a topic past the free five, or a second mock in a month. */
+/** The round asked for something that is on Premium: a topic past the free three, or a second mock in a month. */
 export class PremiumRequiredError extends Error {
   constructor() {
     super("That is on Premium.");

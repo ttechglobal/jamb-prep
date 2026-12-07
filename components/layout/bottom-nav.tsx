@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isFocusedPage } from "@/lib/games/session-route";
-import { PATH_ENABLED } from "@/lib/path/flag";
 import { cn } from "@/lib/utils";
 
 const INK = "#1F2937";
@@ -87,7 +86,7 @@ export function StudyArt() {
 }
 
 export const TABS = [
-  ...(PATH_ENABLED ? [{ href: "/path", label: "Path", Art: PathArt }] : []),
+  { href: "/plan", label: "Plan", Art: PathArt },
   { href: "/practice", label: "Practice", Art: PracticeArt },
   { href: "/read", label: "Read", Art: ReadArt },
   { href: "/games", label: "Games", Art: GamesArt },
@@ -95,6 +94,12 @@ export const TABS = [
 ];
 
 /** While someone is playing a game level the bar steps aside, like it does in a practice round. */
+
+/** All topics sits under Plan, so that tab stays lit there. */
+export const isTabActive = (href: string, pathname: string) => {
+  const under = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
+  return under(href) || (href === "/plan" && under("/path"));
+};
 
 export function BottomNav() {
   const pathname = usePathname();
@@ -107,7 +112,7 @@ export function BottomNav() {
     >
       <ul className={cn("mx-auto grid max-w-md gap-1 px-2 pt-1.5 pb-1.5", TABS.length > 4 ? "grid-cols-5" : TABS.length === 4 ? "grid-cols-4" : "grid-cols-3")}>
         {TABS.map(({ href, label, Art }) => {
-          const active = pathname === href || pathname.startsWith(`${href}/`);
+          const active = isTabActive(href, pathname);
           return (
             <li key={href}>
               <Link

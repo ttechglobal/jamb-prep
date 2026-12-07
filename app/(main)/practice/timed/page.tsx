@@ -7,7 +7,6 @@ import { ChoiceChips } from "@/components/practice/choice-chips";
 import { SetupShell } from "@/components/practice/setup-shell";
 import { usePremium } from "@/hooks/use-premium";
 import { useStartSession } from "@/hooks/use-start-session";
-import { FREE_TOPIC_LIMIT } from "@/lib/free-access";
 import { useAppState } from "@/lib/app-state";
 import { TIMED_PRESETS } from "@/lib/exam-format";
 import { timedPractice } from "@/lib/engine/presets";
@@ -33,7 +32,7 @@ export default function TimedSetupPage() {
       starting={starting}
       onStart={() => subjectId && start(timedPractice(subjectId, count, secondsEach))}
       startLabel={subjectId ? `Start · ${count} questions, ${secondsEach}s each` : "Choose a subject"}
-      footerNote={`${totalMin} min in all. In the real UTME you get about 40s per question.${premium ? "" : ` Free accounts draw from the first ${FREE_TOPIC_LIMIT} topics of each subject.`}`}
+      footerNote={`${totalMin} min in all. In the real UTME you get about 40s per question.${premium ? "" : ` Free practice uses a limited set of questions.`}`}
     >
       <ChoiceChips
         label="Subject"

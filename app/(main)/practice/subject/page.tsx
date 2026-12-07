@@ -6,11 +6,12 @@ import { Suspense, useEffect, useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { ChoiceChips } from "@/components/practice/choice-chips";
 import { SetupShell } from "@/components/practice/setup-shell";
+import { SetSeenCard } from "@/components/premium/set-seen";
 import { UpsellDialog } from "@/components/premium/upsell-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePremium } from "@/hooks/use-premium";
 import { useStartSession } from "@/hooks/use-start-session";
-import { FREE_TOPIC_LIMIT, isFreeTopicIndex } from "@/lib/free-access";
+import { isFreeTopicIndex } from "@/lib/free-access";
 import { useAppState } from "@/lib/app-state";
 import { data } from "@/lib/data";
 import { subjectPractice } from "@/lib/engine/presets";
@@ -79,7 +80,7 @@ function SubjectSetup() {
         available === 0
           ? "No questions for this topic yet. Try All topics."
           : !premium && subjectId
-            ? `Free accounts practise the first ${FREE_TOPIC_LIMIT} topics of each subject.`
+            ? "Free practice uses a limited set of questions. Premium opens thousands."
             : undefined
       }
     >
@@ -116,7 +117,7 @@ function SubjectSetup() {
               else setTopicId(id);
             }}
             choices={[
-              { value: ALL, label: premium ? "All topics" : `First ${FREE_TOPIC_LIMIT} topics` },
+              { value: ALL, label: "All topics" },
               ...topics.map((t, i) => ({ value: t.id, label: t.name, locked: !premium && !isFreeTopicIndex(i) })),
             ]}
           />
@@ -131,6 +132,8 @@ function SubjectSetup() {
           </div>
         )
       ) : null}
+
+      {subjectId ? <SetSeenCard key={subjectId} subjectId={subjectId} /> : null}
 
       <UpsellDialog open={upsell} onClose={() => setUpsell(false)} />
     </SetupShell>

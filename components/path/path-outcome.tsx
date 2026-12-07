@@ -8,15 +8,11 @@ import { PATH_ENABLED } from "@/lib/path/flag";
 import type { PathReward } from "@/lib/path/types";
 
 /** What the score means and what is next, in plain words. */
-function note(stars: number, rounds: number, percent: number) {
-  if (rounds < 3) {
-    const left = 3 - rounds;
-    return `Round ${rounds} of 3. ${percent}% so far. Play ${left} more ${left === 1 ? "round" : "rounds"} on this topic and your stars come from your score across the three.`;
-  }
-  if (stars === 0) return `${percent}% across your last three rounds. Read the explanations, then play another round. Your score rolls forward, and 50% earns the first star.`;
-  if (stars === 1) return `${percent}% across your last three rounds. Reach 70% for the second star, which moves you on to the next topic.`;
-  if (stars === 2) return `${percent}% across your last three rounds. This topic is done. Reach 90% for the third star.`;
-  return `${percent}% across your last three rounds. This topic is locked in. We will flag it if you leave it too long.`;
+function note(stars: number) {
+  if (stars === 0) return "Reach 60% in one round to finish this topic. Read the explanations, then try again.";
+  if (stars === 1) return "This topic is finished. Reach 70% in one round for the second star.";
+  if (stars === 2) return "Reach 80% in one round for the third star.";
+  return "All three stars. We will flag it if you leave it too long.";
 }
 
 /** What a finished round did to the path: the topic's stars, or a mixed check. Renders nothing off the path. */
@@ -35,23 +31,23 @@ export function PathOutcome({ path, subjectId }: { path: PathReward | undefined;
           <p className="mt-0.5 text-sm text-muted-foreground">
             {gained > 0
               ? `${gained} ${gained === 1 ? "topic" : "topics"} moved up a star from these answers.`
-              : "A mixed check is not one of a topic's three rounds. Play rounds on each topic to earn its stars."}
+              : "No new stars this time. Play a round on each topic to earn its stars."}
           </p>
         </div>
       </section>
     );
   }
 
-  if (path.starsAfter === null || path.starsBefore === null || path.rounds === null || path.percent === null) return null;
+  if (path.starsAfter === null || path.starsBefore === null || path.percent === null) return null;
   const earned = path.starsAfter > path.starsBefore;
   return (
     <section aria-label="Topic stars" className="game-card mt-3 border-gold-edge/40 bg-gold-soft/50 p-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="font-display text-lg font-semibold leading-tight">{earned ? "Star earned!" : path.rounds < 3 ? `Round ${path.rounds} of 3` : "Topic score"}</p>
+        <p className="font-display text-lg font-semibold leading-tight">{earned ? "Star earned!" : "Topic score"}</p>
         <StarPips count={path.starsAfter} className="[&_svg]:size-6" />
       </div>
       <p className="mt-1 font-display text-3xl leading-none font-semibold text-gold-ink">{path.percent}%</p>
-      <p className="mt-1.5 text-sm text-gold-ink">{note(path.starsAfter, path.rounds, path.percent)}</p>
+      <p className="mt-1.5 text-sm text-gold-ink">{note(path.starsAfter)}</p>
       <Link href={`/path?s=${subjectId}`} className={buttonVariants({ variant: "outline", size: "lg", className: "mt-3 w-full" })}>
         Back to my path
       </Link>

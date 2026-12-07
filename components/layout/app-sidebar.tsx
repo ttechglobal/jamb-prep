@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Settings } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { LevelBar } from "@/components/game/game-ui";
-import { StudyArt, TABS } from "@/components/layout/bottom-nav";
+import { StudyArt, TABS, isTabActive } from "@/components/layout/bottom-nav";
 import { useAppState } from "@/lib/app-state";
 import { isFocusedPage } from "@/lib/games/session-route";
 import { clock, useStudyTimer } from "@/lib/study/session";
@@ -35,7 +35,7 @@ export function AppSidebar() {
       <nav aria-label="Main" className="flex-1 overflow-y-auto px-3">
         <ul className="flex flex-col gap-1">
           {ITEMS.map(({ href, label, Art }) => {
-            const active = pathname === href || pathname.startsWith(`${href}/`);
+            const active = isTabActive(href, pathname);
             return (
               <li key={href}>
                 <Link

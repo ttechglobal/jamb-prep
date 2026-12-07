@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useFreePlanTopics } from "@/hooks/use-plan";
 import { usePremium } from "@/hooks/use-premium";
 import { useReadData } from "@/hooks/use-read-data";
 import { useStartSession } from "@/hooks/use-start-session";
@@ -42,10 +43,10 @@ export default function ReaderPage() {
   const { start, starting } = useStartSession();
   const [lesson, setLesson] = useState<ReadLesson | null | undefined>(undefined);
   const [failed, setFailed] = useState(false);
-  const [topic, setTopic] = useState<{ id: string; name: string } | null>(null);
+  const [topic, setTopic] = useState<{ id: string; name: string } | null | undefined>(undefined);
   const [step, setStep] = useState(0);
   const premium = usePremium();
-  // A free account reads the first five topics of each subject. The list says which lesson is in which topic.
+  // A free account reads the first three topics of each subject, plus the topics of its free plan weeks.
   const { catalogue } = useReadData();
 
   useEffect(() => {
@@ -58,6 +59,8 @@ export default function ReaderPage() {
         if (l?.subjectId) {
           const topics = await data.listTopics(l.subjectId).catch(() => []);
           if (live) setTopic(matchTopic(topics, [l.topicTitle, l.groupTitle, l.title]));
+        } else {
+          setTopic(null);
         }
       })
       .catch(() => live && setFailed(true));
@@ -66,9 +69,14 @@ export default function ReaderPage() {
     };
   }, [id]);
 
+  const outside = !!lesson && !premium && !!catalogue && isLessonLocked(catalogue, lesson.id, premium);
+  const planOpen = useFreePlanTopics(outside);
+  const onPlan = !!topic && !!planOpen?.has(topic.name);
+  const checking = outside && (planOpen === null || topic === undefined);
+
   if (failed) return <Notice>Couldn&apos;t load this lesson. Check your connection and try again.</Notice>;
   if (lesson === null) return <Notice>This lesson isn&apos;t available any more.</Notice>;
-  if (lesson && !premium && catalogue && isLessonLocked(catalogue, lesson.id, premium)) {
+  if (lesson && outside && !checking && !onPlan) {
     return (
       <div className="mx-auto max-w-md pt-16 text-center">
         <span aria-hidden className="mx-auto grid size-16 place-items-center rounded-full bg-gold text-gold-ink">
@@ -85,7 +93,7 @@ export default function ReaderPage() {
     );
   }
   // Until the list is here a free student's lesson could be a locked one, so wait for it rather than flash the lesson.
-  if (lesson === undefined || (lesson && !premium && catalogue === null)) {
+  if (lesson === undefined || (lesson && !premium && catalogue === null) || checking) {
     return (
       <div className="mx-auto max-w-2xl space-y-3">
         <Skeleton className="h-8 w-2/3" />

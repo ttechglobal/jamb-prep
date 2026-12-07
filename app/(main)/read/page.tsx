@@ -5,11 +5,14 @@ import { BookOpen, ChevronRight, Lock, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { TrackView } from "@/components/analytics/track-view";
 import { SubjectIcon } from "@/components/game/game-ui";
+import { NovelCard } from "@/components/novel/novel-ui";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePremium } from "@/hooks/use-premium";
 import { finishedCount, lessonCount, useReadData } from "@/hooks/use-read-data";
 import { isFreeTopicIndex } from "@/lib/free-access";
 import { SUBJECTS } from "@/lib/catalog";
+import type { NovelChapterRow } from "@/lib/novel";
+import { getNovelList } from "@/lib/novel/client";
 import { prefetchLesson } from "@/lib/read/client";
 import { getLastRead, type LastRead } from "@/lib/read/last";
 import type { ReadSubject } from "@/lib/read/types";
@@ -26,6 +29,18 @@ export default function ReadPage() {
   const [query, setQuery] = useState("");
   const premium = usePremium();
   const [last, setLast] = useState<LastRead | null>(null);
+  const [novel, setNovel] = useState<NovelChapterRow[] | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    // Without the list the card still shows and opens; only its progress line is missing.
+    getNovelList()
+      .then((c) => live && setNovel(c))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the last lesson is kept in the browser, so it is read after the first render
@@ -58,6 +73,12 @@ export default function ReadPage() {
         <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">Read</h1>
         <p className="mt-0.5 text-muted-foreground">Short notes by topic. Read, then practise.</p>
       </header>
+
+      {q ? null : (
+        <div className="mt-4">
+          <NovelCard chapters={novel} premium={premium} />
+        </div>
+      )}
 
       {catalogue === null && !failed ? (
         <div className="mt-5 space-y-3">

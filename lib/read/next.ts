@@ -22,7 +22,7 @@ export function nextUnread(subject: ReadSubject, done: Set<string>, premium = tr
   return null;
 }
 
-/** Whether a lesson is on Premium: it sits in a subject's sixth topic or later, and this student is on a free account. */
+/** Whether a lesson is on Premium: it sits in a subject's fourth topic or later, and this student is on a free account. */
 export function isLessonLocked(catalogue: ReadCatalogue, lessonId: string, premium: boolean): boolean {
   if (premium) return false;
   const where = locateLesson(catalogue, lessonId);

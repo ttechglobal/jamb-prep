@@ -1,0 +1,44 @@
+import Link from "next/link";
+import { Lock, Play, Users } from "lucide-react";
+import { Hero } from "@/components/plan/ui";
+import { PremiumCard } from "@/components/premium/premium-card";
+import { buttonVariants } from "@/components/ui/button";
+import type { QuizAccess, QuizInfo } from "@/lib/quiz/client";
+
+/** Why a quiz is not open to this student yet, and the one thing that opens it. */
+export function QuizGate({ code, info, access }: { code: string; info: QuizInfo; access: Exclude<QuizAccess, "ok"> }) {
+  const locked = access === "premium_required";
+  const what = info.kind === "mock" ? "mock" : "quiz";
+  return (
+    <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-3 px-4 pb-8 pt-6">
+      <div className="flex flex-1 flex-col justify-center gap-4 text-center">
+        <Hero icon={locked ? <Lock /> : <Users />} className="border-[#C4B5FD] bg-violet-soft text-violet" />
+        <p className="font-display text-sm font-semibold text-muted-foreground">{info.title}</p>
+        <h1 className="text-[1.75rem] leading-tight font-semibold">
+          {locked ? `This ${what} is on Premium` : access === "plan_required" ? "First, build your study plan" : "First, create your free account"}
+        </h1>
+        <p className="text-[0.95rem] text-muted-foreground">
+          {locked
+            ? "Your two free weeks do not cover it. Premium keeps you in every community quiz and mock."
+            : access === "plan_required"
+              ? `The community ${what} is part of the study plan. Build yours and we will bring you straight back to it.`
+              : `The community ${what} is part of the study plan. Create an account, build your plan, then open this link again.`}
+        </p>
+      </div>
+      {locked ? (
+        <PremiumCard title="Stay in the competition">Your full study plan and thousands of questions come with it.</PremiumCard>
+      ) : access === "plan_required" ? (
+        <Link href={`/plan?next=${encodeURIComponent(`/quiz/${code}`)}`} className={buttonVariants({ variant: "gold", size: "xl", className: "w-full" })}>
+          <Play className="fill-current" aria-hidden /> Build my study plan
+        </Link>
+      ) : (
+        <Link href="/register" className={buttonVariants({ variant: "gold", size: "xl", className: "w-full" })}>
+          Create free account
+        </Link>
+      )}
+      <Link href="/plan" className={buttonVariants({ variant: "outline", size: "xl", className: "w-full" })}>
+        Not now
+      </Link>
+    </main>
+  );
+}

@@ -53,6 +53,9 @@ export interface SessionConfig {
   unitId?: string;
   unitIds?: string[];
   checkpoint?: boolean;
+  /** Study plan rounds: the topic and the week it was practised from. */
+  planKey?: string;
+  planWeek?: number;
   /** Total questions; for mock this is derived from the exam format. */
   count: number;
   durationSec?: number | null;
@@ -131,7 +134,20 @@ export interface PlayerProgress {
 }
 
 /** What one finished session earned. Stored so reopening results never awards twice. */
+/** What a finished study plan round did to its topic. */
+export interface PlanReward {
+  key: string;
+  week: number;
+  correct: number;
+  total: number;
+  percent: number;
+  starsBefore: number;
+  starsAfter: number;
+}
+
 export interface SessionReward {
+  /** Only for a study plan round. */
+  plan?: PlanReward;
   sessionId: string;
   xpGained: number;
   stars: 0 | 1 | 2 | 3;

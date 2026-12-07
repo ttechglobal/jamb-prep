@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PriceText } from "@/components/premium/price";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Pencil, Target } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
@@ -238,7 +239,9 @@ function SettingsForm({ email, profile, startWith, editStudy }: { email: string;
       <Link href="/upgrade" className="game-card game-tap flex items-center gap-3 p-4">
         <span className="min-w-0 flex-1">
           <span className="block text-lg font-semibold">Premium</span>
-          <span className="block text-sm text-muted-foreground">₦1,500 for 6 months</span>
+          <span className="block text-sm text-muted-foreground">
+            <PriceText />
+          </span>
         </span>
         <span className="shrink-0 text-sm font-semibold text-primary">View</span>
       </Link>
