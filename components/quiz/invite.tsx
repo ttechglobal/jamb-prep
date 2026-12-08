@@ -52,10 +52,10 @@ export function CommunityInvite({ inApp = false }: { inApp?: boolean }) {
         <Users className="size-7" aria-hidden />
         <h2 className="mt-2 text-xl font-semibold">Join the JAMB Prep 300+ Community</h2>
         <p className="mt-1 text-sm text-white/80">
-          Students helping each other stay accountable and study consistently: two topics Monday to Friday, then a quiz and English games at the weekend.
+          Stay consistent with us. Get two topics to study Monday to Friday, then a quiz and English games at the weekend.
         </p>
         <a href={COMMUNITY_JOIN_URL} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "gold", size: "xl", className: "mt-4 w-full" })}>
-          Join the WhatsApp group
+          Join the WhatsApp channel
         </a>
       </section>
       {inApp ? null : (

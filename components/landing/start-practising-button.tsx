@@ -8,7 +8,7 @@ import { useAppState } from "@/lib/app-state";
 import { cn } from "@/lib/utils";
 import { HOME_HREF } from "@/lib/path/flag";
 
-/** Guest-first: straight to picking a subject. Signed-in students go to their Practice home. */
+/** Guest-first: straight to picking a subject. Signed-in students go to their study plan. */
 export function StartPractisingButton() {
   const { account } = useAppState();
 

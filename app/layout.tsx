@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import localFont from "next/font/local";
 import { Suspense } from "react";
 import { InstalledWelcome } from "@/components/pwa/installed-welcome";
+import { LaunchHome } from "@/components/pwa/launch-home";
 import { PwaProvider } from "@/components/pwa/pwa-provider";
 import { SessionPill } from "@/components/study/session-pill";
 import { Toaster } from "@/components/ui/sonner";
@@ -68,6 +69,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </Suspense>
             </StudyTimerProvider>
             <InstalledWelcome />
+            <Suspense fallback={null}>
+              <LaunchHome />
+            </Suspense>
           </PwaProvider>
         </AppStateProvider>
         <Toaster position="top-center" />
