@@ -183,6 +183,19 @@ function Reader({ number, title, content, next }: { number: number; title: strin
               ))}
             </dl>
           </section>
+          {content.sayings?.length ? (
+            <section className="game-card p-4">
+              <h2 className="font-display text-sm font-semibold tracking-wide text-muted-foreground">SAYINGS AND WHO SAID THEM</h2>
+              <ul className="mt-2 flex flex-col gap-2.5">
+                {content.sayings.map((s) => (
+                  <li key={s.said} className="leading-snug">
+                    <span className="font-bold">{s.who}: </span>
+                    {s.said}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           <p className="rounded-2xl bg-[#DBEAFE] p-3.5 font-semibold text-[#1E3A8A]">Lesson of the chapter: {content.lesson}</p>
           <div className="flex gap-2">
             <Button variant="outline" size="xl" onClick={() => setPart(1)}>

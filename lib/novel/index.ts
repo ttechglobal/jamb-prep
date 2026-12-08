@@ -15,6 +15,8 @@ export type NovelContent = {
   points: string[];
   who: { name: string; what: string }[];
   lesson: string;
+  /** Who said what, in our own words. */
+  sayings?: { who: string; said: string }[];
   questions: NovelQuestion[];
 };
 

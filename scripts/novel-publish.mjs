@@ -19,6 +19,7 @@ function problems({ number, content: c }) {
   if (!list(c?.points, text)) bad.push("points");
   if (!list(c?.who, (w) => text(w.name) && text(w.what))) bad.push("who");
   if (!text(c?.lesson)) bad.push("lesson");
+  if (c?.sayings !== undefined && !list(c.sayings, (s) => text(s.who) && text(s.said))) bad.push("sayings");
   const question = (q) =>
     text(q.question) && list(q.options, text) && new Set(q.options).size === 4 && q.options.length === 4 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 4 && text(q.why);
   if (!list(c?.questions, question)) bad.push("questions");
