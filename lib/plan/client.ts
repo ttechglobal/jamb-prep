@@ -98,7 +98,7 @@ export function planTotals(plan: StudyPlan) {
 /** The topic line under a card: where the student has got to. */
 export function topicStatus(t: PlanTopic) {
   if (t.sessionId) return `${t.answered ?? 0} of ${t.total ?? 10} answered`;
-  if (isDone(t)) return "Finished";
+  if (isDone(t)) return t.stars < 3 ? "Finished · go for 3 stars" : "Finished";
   return t.best === null ? "Not started" : `Best so far: ${t.best}%`;
 }
 
@@ -110,5 +110,13 @@ export const practiseConfig = (week: number, t: PlanTopic) => ({
   planKey: t.key,
   planWeek: week,
   count: 10,
-  feedback: "instant" as const,
+  // Practice, not a check after each question: answers come at the end.
+  feedback: "end" as const,
 });
+
+/** What to tell the student under a topic's stars. */
+export function starHint(t: PlanTopic) {
+  if (t.stars === 3) return "Come back now and then to keep it fresh.";
+  const percent = [60, 70, 80][t.stars];
+  return `Score ${percent}% in a set for ${t.stars + 1} ${t.stars === 0 ? "star" : "stars"}.`;
+}

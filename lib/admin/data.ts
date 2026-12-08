@@ -9,7 +9,7 @@ import { adminDb } from "@/lib/admin/auth";
 export const ADMIN_TAG = "admin";
 const KEEP_SECONDS = 10 * 60;
 /** Raise this when the shape of a cached answer changes, so a new deploy never reads an old one. */
-const SHAPE = "1";
+const SHAPE = "2";
 
 export interface Cached<T> {
   data: T;

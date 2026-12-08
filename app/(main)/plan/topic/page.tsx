@@ -5,12 +5,13 @@ import { useSearchParams } from "next/navigation";
 import { ArrowLeft, BookOpen, Check, Clock, Loader2, Play } from "lucide-react";
 import { Suspense } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
+import { StarPips } from "@/components/path/path-node";
 import { PlanLoading, StarLadder, SubjectLabel } from "@/components/plan/ui";
 import { PremiumCard } from "@/components/premium/premium-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { usePlan, usePlanLessons } from "@/hooks/use-plan";
 import { useStartSession } from "@/hooks/use-start-session";
-import { isDone, practiseConfig, topicTitle } from "@/lib/plan/client";
+import { isDone, practiseConfig, starHint, topicTitle } from "@/lib/plan/client";
 import { cn } from "@/lib/utils";
 
 export default function PlanTopicPage() {
@@ -21,7 +22,7 @@ export default function PlanTopicPage() {
   );
 }
 
-/** One topic of a week: read, practise a set of 10, win stars. Reading comes first but is never forced. */
+/** One topic of a week: read, practise a set of 10, win stars. The stars so far sit under the title. Reading comes first but is never forced. */
 function Topic() {
   const params = useSearchParams();
   const { plan: data, failed } = usePlan();
@@ -61,6 +62,13 @@ function Topic() {
           <h1 className="text-[1.45rem] leading-tight font-semibold">{topicTitle(topic)}</h1>
         </div>
       </div>
+      <section aria-label="Your stars on this topic" className="game-card flex items-center gap-3 px-4 py-3">
+        <StarPips count={topic.stars} className="shrink-0 [&_svg]:size-7.5" />
+        <div className="min-w-0">
+          <p className="font-display text-base leading-tight font-semibold">{topic.stars === 0 ? "No stars yet" : `${topic.stars} of 3 stars`}</p>
+          <p className="text-[0.8rem] text-muted-foreground">{starHint(topic)}</p>
+        </div>
+      </section>
 
       {!week.open ? (
         <PremiumCard title="This week is on Premium">Premium opens every week of your study plan, community quizzes and thousands of questions.</PremiumCard>
@@ -95,7 +103,7 @@ function Topic() {
                     ? `${topic.answered ?? 0} answered, ${(topic.total ?? 10) - (topic.answered ?? 0)} to go`
                     : topic.best !== null
                       ? `Best so far: ${topic.best}%`
-                      : "Not started"
+                      : "Answers and explanations at the end"
                 }
                 state={isDone(topic) ? "done" : running ? "now" : "todo"}
               />

@@ -1,17 +1,16 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
-import Link from "next/link";
 import { AdminPage } from "@/components/admin/gate";
 import { RefreshButton } from "@/components/admin/refresh-button";
 import { DailyChart, type DayPoint } from "@/components/admin/daily-chart";
 import { LikelyToPay, type Likely } from "@/components/admin/likely-to-pay";
-import { Th } from "@/components/admin/period-nav";
+import { PeriodNav, periodFrom, Th } from "@/components/admin/period-nav";
 import { adminRpc } from "@/lib/admin/data";
 import { naira } from "@/lib/admin/premium";
 import { MODE_LABEL } from "@/lib/engine/presets";
 import { cn } from "@/lib/utils";
 
 interface Mode {
-  mode: keyof typeof MODE_LABEL | "path";
+  mode: keyof typeof MODE_LABEL | "path" | "plan";
   started: number;
   completed: number;
   students: number;
@@ -44,6 +43,8 @@ interface Home extends Overview {
   joined_before: number;
   newcomers: Newcomers[];
   likely: Likely[];
+  /** Everyone with a plan this season. Missing until the database change is applied. */
+  study_plan?: { built: number; practised: number; starred: number; week_done: number; tapped: number; paid: number };
   subscribe: { people: number; counting_since: string | null };
   read: {
     opened_read: number;
@@ -55,7 +56,7 @@ interface Home extends Overview {
   };
 }
 
-const PERIODS = [7, 14, 30, 90];
+const KIND_LABEL: Record<string, string> = { ...MODE_LABEL, plan: "Study plan", path: "All topics" };
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
 
 export default function AdminOverviewPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
@@ -67,8 +68,7 @@ export default function AdminOverviewPage({ searchParams }: { searchParams: Prom
 }
 
 async function OverviewData({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
-  const asked = Number((await searchParams).days);
-  const days = PERIODS.includes(asked) ? asked : 14;
+  const days = periodFrom((await searchParams).days);
   // The whole page is one call.
   const result = await adminRpc<Home>("admin_home", { p_days: days });
   if (!result) return (
@@ -85,18 +85,7 @@ async function OverviewData({ searchParams }: { searchParams: Promise<{ days?: s
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-semibold">Overview</h1>
         <RefreshButton at={result.at} />
-        <nav aria-label="Period" className="ml-auto flex rounded-xl bg-muted p-1">
-          {PERIODS.map((p) => (
-            <Link
-              key={p}
-              href={`/admin?days=${p}`}
-              aria-current={p === days ? "page" : undefined}
-              className="inline-flex h-9 items-center rounded-lg px-3 text-sm font-semibold text-muted-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-sm"
-            >
-              {p}d
-            </Link>
-          ))}
-        </nav>
+        <PeriodNav href="/admin" days={days} />
       </div>
 
       <section aria-label="Key numbers" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
@@ -117,42 +106,61 @@ async function OverviewData({ searchParams }: { searchParams: Promise<{ days?: s
         </div>
       </section>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Funnel title="Sign-up funnel" sub="Visitors at each step, from the landing page to a finished setup" steps={o.funnel} />
-        <section className="game-card p-4" aria-labelledby="modes-t">
-          <h2 id="modes-t" className="text-lg font-semibold">What people practise</h2>
-          <p className="text-sm text-muted-foreground">
-            <span className="mr-1 inline-block size-2.5 rounded-sm bg-brand-bright/35 align-middle" /> started
-            <span className="mx-1 ml-3 inline-block size-2.5 rounded-sm bg-primary align-middle" /> finished
-          </p>
-          {modes.length ? (
-            <ul className="mt-3 space-y-3">
-              {modes.map((m) => (
-                <li key={m.mode}>
-                  <div className="flex items-baseline gap-2 text-sm">
-                    <span className="font-semibold">{m.mode === "path" ? "Study path" : (MODE_LABEL[m.mode] ?? m.mode)}</span>
-                    <span className="ml-auto text-muted-foreground">
-                      {m.completed} of {m.started} finished ({pct(m.completed, m.started)}%) · {m.students} {m.students === 1 ? "student" : "students"}
-                    </span>
-                  </div>
-                  <div className="mt-1 h-3 rounded-full bg-muted">
-                    <div className="relative h-3 rounded-full bg-brand-bright/35" style={{ width: `${pct(m.started, Math.max(...modes.map((x) => x.started)))}%` }}>
-                      <div className="absolute inset-y-0 left-0 rounded-full bg-primary" style={{ width: `${pct(m.completed, m.started)}%` }} />
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-2 text-muted-foreground">No rounds in this period yet.</p>
-          )}
-        </section>
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <Funnel title="Sign-up funnel" sub={`Visitors at each step in the last ${days} days, from the landing page to a finished setup`} steps={o.funnel} />
+        {o.study_plan ? <PlanSteps plan={o.study_plan} /> : null}
       </div>
+
+      <section className="game-card p-4" aria-labelledby="modes-t">
+        <h2 id="modes-t" className="text-lg font-semibold">What people practise</h2>
+        <p className="text-sm text-muted-foreground">
+          <span className="mr-1 inline-block size-2.5 rounded-sm bg-brand-bright/35 align-middle" /> started
+          <span className="mx-1 ml-3 inline-block size-2.5 rounded-sm bg-primary align-middle" /> finished
+        </p>
+        {modes.length ? (
+          <ul className="mt-3 space-y-3">
+            {modes.map((m) => (
+              <li key={m.mode}>
+                <div className="flex items-baseline gap-2 text-sm">
+                  <span className="font-semibold">{KIND_LABEL[m.mode] ?? m.mode}</span>
+                  <span className="ml-auto text-muted-foreground">
+                    {m.completed} of {m.started} finished ({pct(m.completed, m.started)}%) · {m.students} {m.students === 1 ? "student" : "students"}
+                  </span>
+                </div>
+                <div className="mt-1 h-3 rounded-full bg-muted">
+                  <div className="relative h-3 rounded-full bg-brand-bright/35" style={{ width: `${pct(m.started, Math.max(...modes.map((x) => x.started)))}%` }}>
+                    <div className="absolute inset-y-0 left-0 rounded-full bg-primary" style={{ width: `${pct(m.completed, m.started)}%` }} />
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-muted-foreground">No rounds in this period yet.</p>
+        )}
+      </section>
 
       <LikelyToPay rows={o.likely} taps={o.subscribe.people} countingTaps={o.subscribe.counting_since !== null} days={days} />
 
       <ReadUsage read={o.read} days={days} />
     </div>
+  );
+}
+
+/** Where students on a study plan stop, and whether the plan leads to paying. */
+function PlanSteps({ plan }: { plan: NonNullable<Home["study_plan"]> }) {
+  return (
+    <Funnel
+      title="Study plan"
+      sub="Everyone with a plan this season, whatever period is picked above"
+      steps={[
+        { step: "Built a plan", visitors: plan.built },
+        { step: "Practised a plan topic", visitors: plan.practised },
+        { step: "Won a star", visitors: plan.starred },
+        { step: "Finished their first week", visitors: plan.week_done },
+      ]}
+      footer={`Of those with a plan, ${plan.tapped} tapped Subscribe and ${plan.paid} ${plan.paid === 1 ? "has" : "have"} paid.`}
+    />
   );
 }
 
@@ -274,7 +282,7 @@ function Card({
   );
 }
 
-function Funnel({ title, sub, steps }: { title: string; sub: string; steps: { step: string; visitors: number }[] }) {
+function Funnel({ title, sub, steps, footer }: { title: string; sub: string; steps: { step: string; visitors: number }[]; footer?: string }) {
   const first = Math.max(1, steps[0]?.visitors ?? 0, ...steps.map((s) => s.visitors));
   return (
     <section className="game-card p-4" aria-label={title}>
@@ -301,6 +309,7 @@ function Funnel({ title, sub, steps }: { title: string; sub: string; steps: { st
           );
         })}
       </ol>
+      {footer ? <p className="mt-3 border-t-2 pt-3 text-sm font-semibold">{footer}</p> : null}
     </section>
   );
 }

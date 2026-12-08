@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const PERIODS = [7, 30, 90, 365];
+export const PERIODS = [7, 30, 90];
 
 /** Picks how many days back the numbers on a page look. */
 export function PeriodNav({ href, days }: { href: string; days: number }) {
@@ -13,7 +13,7 @@ export function PeriodNav({ href, days }: { href: string; days: number }) {
           aria-current={p === days ? "page" : undefined}
           className="inline-flex h-9 items-center rounded-lg px-3 text-sm font-semibold text-muted-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-sm"
         >
-          {p === 365 ? "1y" : `${p}d`}
+          {p}d
         </Link>
       ))}
     </nav>

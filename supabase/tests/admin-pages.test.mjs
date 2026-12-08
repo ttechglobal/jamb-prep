@@ -23,6 +23,8 @@ try {
       await tx.unsafe(migration("20261205000001_mock_xp.sql"));
       await tx.unsafe(migration("20261205000002_admin_pages.sql"));
     }
+    // Only replaces functions, so it is safe to run again.
+    await tx.unsafe(migration("20261208000001_admin_plan_numbers.sql"));
 
     const as = async (role) => {
       await tx.unsafe("reset role");
@@ -90,6 +92,40 @@ try {
     check("this week's board matches the app", same(week.rows.slice(0, 3).map((r) => r.xp), board.rows.slice(0, 3).map((r) => r.xp)), [week.rows.slice(0, 3), board.rows.slice(0, 3)]);
 
     await as("service_role");
+    // "New" means the same on Overview and Users.
+    const [{ month }] = await tx`select public.admin_home(30) as month`;
+    check("Users and Overview count new students alike", users.joined_in_period === month.users.joined, [users.joined_in_period, month.users.joined]);
+
+    // Study plan steps, with a plan given to a real student who has none (rolled back with the rest).
+    const steps = async () => {
+      await as("service_role");
+      const [{ h }] = await tx`select public.admin_home(30) as h`;
+      return h;
+    };
+    const before = (await steps()).study_plan;
+    check("plan steps only narrow", before.built >= before.practised && before.practised >= before.starred && before.starred >= before.week_done, before);
+    await tx.unsafe("reset role");
+    const [one] = await tx`
+      select s.id, s.user_id from public.practice_sessions s
+      join auth.users u on u.id = s.user_id and not u.is_anonymous
+      where exists (select 1 from public.practice_answers a where a.session_id = s.id)
+        and not exists (select 1 from public.study_plans p where p.user_id = s.user_id)
+        and not exists (select 1 from public.plan_stars x where x.user_id = s.user_id)
+      limit 1`;
+    await tx`
+      insert into public.study_plans (user_id, season, first_week, subject_ids, items)
+      values (${one.user_id}, private.plan_season(), 1, '{physics}', '[{"week": 1, "subjectId": "physics", "key": "physics:1"}]')`;
+    const built = (await steps()).study_plan;
+    check("a new plan is counted as built only", built.built === before.built + 1 && built.practised === before.practised && built.week_done === before.week_done, [before, built]);
+    await tx.unsafe("reset role");
+    await tx`update public.practice_sessions set config = config || '{"planKey": "physics:1", "planWeek": 1}' where id = ${one.id}`;
+    await tx`insert into public.plan_stars (user_id, key, stars, best_percent) values (${one.user_id}, 'physics:1', 1, 60)`;
+    const after = await steps();
+    const won = after.study_plan;
+    check("a starred topic moves them through the steps", ["practised", "starred", "week_done"].every((k) => won[k] === before[k] + 1), [before, won]);
+    check("plan rounds are their own kind of practice", after.modes.some((m) => m.mode === "plan"), after.modes);
+    console.log("study plan now:", JSON.stringify(before));
+
     const [{ amb }] = await tx`select public.admin_ambassadors_page() as amb`;
     const signups = amb.rows.reduce((t, r) => t + r.signups, 0);
     check("sign-ups per day add up to the list", amb.referrals.reduce((t, r) => t + r.n, 0) === signups, signups);
