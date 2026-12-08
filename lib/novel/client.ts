@@ -1,6 +1,6 @@
 import { HOUR, MINUTE, cached, clearUserCache } from "@/lib/cache";
 import { supabase } from "@/lib/supabase/client";
-import type { NovelChapter, NovelChapterRow } from "./index";
+import type { NovelBankQuestion, NovelChapter, NovelChapterRow } from "./index";
 
 // "user:" keys are never written to the device, so Premium notes are not left behind on a shared phone.
 
@@ -27,4 +27,33 @@ export async function finishNovelChapter(number: number, correct: number): Promi
   if (error) return null;
   clearUserCache();
   return data as { awarded: number };
+}
+
+// Question ids already met, kept on the device so a new round brings new questions without another database table.
+const SEEN_KEY = "novel-seen";
+
+function readSeen(): string[] {
+  try {
+    const seen = JSON.parse(localStorage.getItem(SEEN_KEY) ?? "[]");
+    return Array.isArray(seen) ? seen : [];
+  } catch {
+    return [];
+  }
+}
+
+export function markNovelSeen(ids: string[]) {
+  try {
+    const kept = [...readSeen().filter((id) => !ids.includes(id)), ...ids].slice(-250);
+    localStorage.setItem(SEEN_KEY, JSON.stringify(kept));
+  } catch {
+    // Private browsing: rounds may repeat.
+  }
+}
+
+/** Ten questions from a chapter, or the 20-question mock. Throws "premium_required" like the chapters do. */
+export async function getNovelQuestions(set: number | "mock"): Promise<NovelBankQuestion[]> {
+  const p_seen = readSeen();
+  const { data, error } = set === "mock" ? await supabase().rpc("novel_mock", { p_seen }) : await supabase().rpc("novel_practice", { p_number: set, p_seen });
+  if (error) throw new Error(error.message);
+  return data as NovelBankQuestion[];
 }

@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { ArrowLeft, Check, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
 import { PremiumChapter } from "@/components/novel/novel-ui";
+import { Options } from "@/components/novel/options";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePremium } from "@/hooks/use-premium";
@@ -115,6 +116,9 @@ function Reader({ number, title, content, next }: { number: number; title: strin
         ) : null}
 
         <div className="mt-5 flex flex-col gap-3">
+          <Link href={`/read/novel/practice/${number}`} className={cn(buttonVariants({ size: "xl" }), "w-full")}>
+            More questions on this chapter
+          </Link>
           {next ? (
             <Link href={`/read/novel/${next.number}`} className={cn(buttonVariants({ variant: "gold", size: "xl" }), "w-full")}>
               {isChapterOpen(next.number, premium) ? `Read chapter ${next.number}` : `Chapter ${next.number} (Premium)`}
@@ -214,38 +218,7 @@ function Reader({ number, title, content, next }: { number: number; title: strin
             Question {question + 1} of {total}
           </p>
           <h2 className="-mt-2 text-xl leading-snug font-semibold">{current.question}</h2>
-          <ul className="flex flex-col gap-2.5">
-            {current.options.map((o, i) => {
-              const state = picked === undefined ? "none" : i === current.answer ? "right" : i === picked ? "wrong" : "none";
-              return (
-                <li key={o}>
-                  <button
-                    type="button"
-                    disabled={picked !== undefined}
-                    aria-pressed={picked === i}
-                    onClick={() => setPicks((p) => Object.assign([...p], { [question]: i }))}
-                    className={cn(
-                      "flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 border-b-[5px] px-3 py-2 text-left font-semibold transition-colors disabled:cursor-default",
-                      state === "none" && "bg-card enabled:hover:bg-muted",
-                      state === "right" && "border-primary bg-success-soft",
-                      state === "wrong" && "border-destructive bg-danger-soft",
-                    )}
-                  >
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "grid size-8 shrink-0 place-items-center rounded-xl font-display",
-                        state === "right" ? "bg-primary text-primary-foreground" : state === "wrong" ? "bg-destructive text-white" : "bg-muted",
-                      )}
-                    >
-                      {String.fromCharCode(65 + i)}
-                    </span>
-                    <span className="min-w-0 flex-1 leading-snug">{o}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          <Options question={current} picked={picked} reveal={picked !== undefined} onPick={(i) => setPicks((p) => Object.assign([...p], { [question]: i }))} />
           {picked !== undefined ? (
             <>
               <p role="status" className={cn("rounded-2xl p-3.5 font-semibold", picked === current.answer ? "bg-success-soft text-primary" : "bg-danger-soft text-destructive")}>

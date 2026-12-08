@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Check, ChevronRight, Lock } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Lock, Timer } from "lucide-react";
 import { useEffect, useState } from "react";
 import { BookMark } from "@/components/novel/novel-ui";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePremium } from "@/hooks/use-premium";
-import { isChapterOpen, NOVEL_AUTHOR, NOVEL_TITLE, type NovelChapterRow } from "@/lib/novel";
+import { isChapterOpen, MOCK_MINUTES, NOVEL_AUTHOR, NOVEL_TITLE, type NovelChapterRow } from "@/lib/novel";
 import { getNovelList } from "@/lib/novel/client";
 import { cn } from "@/lib/utils";
 
@@ -49,6 +49,19 @@ export default function NovelPage() {
           ) : null}
         </div>
       </header>
+
+      <Link href="/read/novel/practice/mock" className="game-card mt-4 flex min-h-16 items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-muted/60">
+        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-2xl bg-gold-soft text-gold-ink">
+          {premium ? <Timer className="size-5" strokeWidth={2.4} /> : <Lock className="size-4" strokeWidth={2.6} />}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-display leading-tight font-semibold">Novel mock</span>
+          <span className="block text-xs text-muted-foreground">
+            20 questions from the whole book, {MOCK_MINUTES} minutes{premium ? "" : " · Premium"}
+          </span>
+        </span>
+        <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+      </Link>
 
       {failed ? (
         <div className="game-card mt-4 p-5 text-center">

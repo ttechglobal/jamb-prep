@@ -1,8 +1,8 @@
-// Loads the novel's chapter notes into the database from the shared design folder, which is kept out of public
+// Loads the novel's chapter notes and question bank (the folder `questions` beside the chapters) into the database from the shared design folder, which is kept out of public
 // repositories. Run: npm run novel:publish            (checks the files, changes nothing)
 //                    npm run novel:publish -- --apply (writes them)
 // A folder other than ../jambprep-design/reading-text/chapters can be given with --from <path>.
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import postgres from "postgres";
 
@@ -39,6 +39,24 @@ if (invalid.length || !chapters.length) {
 }
 console.log(`Ready: chapters ${chapters.map((c) => c.number).join(", ")}`);
 
+const bank = join(from, "..", "questions");
+const questions = existsSync(bank)
+  ? readdirSync(bank)
+      .filter((f) => f.endsWith(".json"))
+      .flatMap((f) => {
+        const file = JSON.parse(readFileSync(join(bank, f), "utf8"));
+        return file.questions.map((q) => ({ ...q, chapter: file.chapter }));
+      })
+  : [];
+const badQuestions = questions.filter(
+  (q) => !text(q.id) || !Number.isInteger(q.chapter) || !Number.isInteger(q.page) || !text(q.question) || !list(q.options, text) || q.options.length !== 4 || new Set(q.options).size !== 4 || ![0, 1, 2, 3].includes(q.answer) || !text(q.why),
+);
+if (badQuestions.length || new Set(questions.map((q) => q.id)).size !== questions.length) {
+  console.error(`Check the question bank: ${badQuestions.map((q) => q.id).join(", ") || "an id is repeated"}. Nothing written.`);
+  process.exit(1);
+}
+console.log(`Ready: ${questions.length} bank questions`);
+
 if (args.includes("--apply")) {
   const sql = postgres(process.env.SUPABASE_DB_URL, { max: 1, prepare: false });
   try {
@@ -46,6 +64,12 @@ if (args.includes("--apply")) {
       for (const c of chapters) {
         const done = await tx`update public.novel_chapters set content = ${tx.json(c.content)}, updated_at = now() where number = ${c.number}`;
         if (done.count !== 1) throw new Error(`No chapter ${c.number} in the database`);
+      }
+      // The files are the whole bank, so a question taken out of them leaves the database too.
+      if (questions.length) {
+        await tx`delete from public.novel_questions`;
+        const rows = questions.map((q) => ({ id: q.id, chapter: q.chapter, question: q.question, options: tx.json(q.options), answer: q.answer, why: q.why, page: q.page }));
+        await tx`insert into public.novel_questions ${tx(rows)}`;
       }
     });
     console.log("Written.");

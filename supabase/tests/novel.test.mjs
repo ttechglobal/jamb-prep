@@ -27,6 +27,12 @@ try {
       await tx.unsafe(migration("20261207000001_price_by_date.sql"));
       await tx.unsafe(migration("20261207000002_jamb_novel.sql"));
     }
+    const [{ banked }] = await tx`select to_regclass('public.novel_questions') is not null as banked`;
+    if (!banked) await tx.unsafe(migration("20261208000002_novel_questions.sql"));
+    // A known bank: twelve questions each for the whole book (0) and chapters 1 to 3.
+    await tx`delete from public.novel_questions`;
+    await tx`insert into public.novel_questions (id, chapter, question, options, answer, why, page)
+      select 't' || c || '-' || n, c, 'q', '["a","b","c","d"]'::jsonb, 0, 'w', 1 from generate_series(0, 3) c, generate_series(1, 12) n`;
 
     await tx`insert into auth.users (id, aud, role, email, is_anonymous) values
       (${GUEST}, 'authenticated', 'authenticated', 'novel-guest@example.test', true),
@@ -70,11 +76,20 @@ try {
     await refused("the table is closed", (s) => s`select * from public.novel_chapters`, "permission denied");
     await refused("a visitor cannot finish", (s) => s`select public.novel_finish(1, 2)`, "permission denied");
 
+    const [{ round }] = await tx`select public.novel_practice(1) as round`;
+    check("practice on chapter 1 is free", round.length === 10 && round.every((q) => q.id.startsWith("t1-")), round.length);
+    const [{ fresh }] = await tx`select public.novel_practice(1, ${round.map((q) => q.id)}) as fresh`;
+    check("unseen questions come first", fresh.filter((q) => !round.some((r) => r.id === q.id)).length === 2, fresh.map((q) => q.id));
+    await refused("practice on chapter 3 needs Premium", (s) => s`select public.novel_practice(3)`, "premium_required");
+    await refused("a visitor has no mock", (s) => s`select public.novel_mock()`, "permission denied");
+    await refused("the bank is closed", (s) => s`select * from public.novel_questions`, "permission denied");
+
     await as(GUEST, true);
     await refused("a guest earns no XP", (s) => s`select public.novel_finish(1, 2)`, "account_required");
 
     await as(FREE);
     await refused("a free account cannot read chapter 3", (s) => s`select public.novel_chapter(3)`, "premium_required");
+    await refused("a free account has no mock", (s) => s`select public.novel_mock()`, "premium_required");
     await refused("a free account cannot finish chapter 3", (s) => s`select public.novel_finish(3, 1)`, "premium_required");
     await refused("a score above the total", (s) => s`select public.novel_finish(1, 3)`, "invalid_score");
     await refused("a chapter not written yet", (s) => s`select public.novel_finish(2, 0)`, "not_found");
@@ -89,6 +104,11 @@ try {
     await as(PAID);
     const [{ three }] = await tx`select public.novel_chapter(3) as three`;
     check("Premium reads chapter 3", three.number === 3, three);
+    const [{ mock }] = await tx`select public.novel_mock() as mock`;
+    const groups = new Set(mock.map((q) => q.id.split("-")[0]));
+    check("Premium gets a mock of 20 from every group", mock.length === 20 && new Set(mock.map((q) => q.id)).size === 20 && groups.size === 4, [mock.length, groups.size]);
+    const [{ paidRound }] = await tx`select public.novel_practice(3) as "paidRound"`;
+    check("Premium practises chapter 3", paidRound.length === 10, paidRound.length);
     const [{ theirs }] = await tx`select public.novel_list() as theirs`;
     check("scores are per student", theirs[0].best === null, theirs[0]);
 

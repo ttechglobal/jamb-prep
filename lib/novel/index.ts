@@ -10,6 +10,10 @@ export type NovelChapterRow = { number: number; title: string; ready: boolean; b
 
 export type NovelQuestion = { question: string; options: string[]; answer: number; why: string };
 
+export type NovelBankQuestion = NovelQuestion & { id: string };
+
+export const MOCK_MINUTES = 12;
+
 export type NovelContent = {
   story: { heading: string; text: string }[];
   points: string[];
