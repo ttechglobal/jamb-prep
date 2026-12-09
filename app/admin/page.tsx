@@ -201,7 +201,7 @@ function PlanSteps({ plan }: { plan: NonNullable<Home["study_plan"]> }) {
         { step: "Built a plan", visitors: plan.built },
         { step: "Practised a plan topic", visitors: plan.practised },
         { step: "Won a star", visitors: plan.starred },
-        { step: "Finished their first week", visitors: plan.week_done },
+        { step: "Passed their first week's practice", visitors: plan.week_done },
       ]}
       footer={`Of those with a plan, ${plan.tapped} tapped Subscribe and ${plan.paid} ${plan.paid === 1 ? "has" : "have"} paid.`}
     />

@@ -12,6 +12,8 @@ export interface PlanTopic {
   /** The bank topics behind it, to find its lessons. */
   topicNames: string[];
   stars: 0 | 1 | 2 | 3;
+  /** Every lesson on the topic is read, or none is written yet. Filled in by usePlan. */
+  read: boolean;
   /** Best round so far, as a percent. Null before the first finished round. */
   best: number | null;
   /** A round still running, to continue. */
@@ -78,9 +80,10 @@ export const subjectName = (id: string) => SUBJECTS.find((s) => s.id === id)?.sh
 
 export const topicTitle = (t: PlanTopic) => (t.key.endsWith(":revision") ? `${subjectName(t.subjectId)} revision` : t.label);
 
-export const isDone = (t: PlanTopic) => t.stars >= 1;
+/** Finished takes both: the lesson read and a practice set passed (the first star). */
+export const isDone = (t: PlanTopic) => t.stars >= 1 && t.read;
 export const weekDone = (w: PlanWeek) => w.topics.length > 0 && w.topics.every(isDone);
-export const weekPerfect = (w: PlanWeek) => w.topics.length > 0 && w.topics.every((t) => t.stars === 3);
+export const weekPerfect = (w: PlanWeek) => w.topics.length > 0 && w.topics.every((t) => isDone(t) && t.stars === 3);
 
 /** Every topic on the plan once, with its stars. Week 14 repeats earlier topics, so it adds none. */
 export function planTotals(plan: StudyPlan) {
@@ -99,6 +102,7 @@ export function planTotals(plan: StudyPlan) {
 export function topicStatus(t: PlanTopic) {
   if (t.sessionId) return `${t.answered ?? 0} of ${t.total ?? 10} answered`;
   if (isDone(t)) return t.stars < 3 ? "Finished · go for 3 stars" : "Finished";
+  if (t.stars >= 1) return "Practice passed · finish reading";
   return t.best === null ? "Not started" : `Best so far: ${t.best}%`;
 }
 

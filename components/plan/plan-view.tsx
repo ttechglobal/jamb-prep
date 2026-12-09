@@ -83,7 +83,7 @@ function NoPlan({ data }: { data: PlanData }) {
       <header className="rounded-3xl border-b-[6px] border-[#4C1D95] bg-violet p-5 text-white">
         <p className="font-display text-xs font-semibold tracking-wide uppercase">{data.daysToExam} days to UTME</p>
         <h1 className="mt-1.5 mb-2 text-3xl leading-tight font-semibold">Wondering what to study?</h1>
-        <p className="text-sm leading-snug">Build your study plan: two topics a week, picked for your subjects, up to exam week.</p>
+        <p className="text-sm leading-snug">Build your study plan: two topics to learn and practise each week until UTME, picked for your subjects.</p>
       </header>
 
       <SectionLabel>Your subjects</SectionLabel>

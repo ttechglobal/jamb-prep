@@ -41,6 +41,15 @@ export function prefetchLesson(id: string, format: "embed" | "notes") {
   if (format === "embed") getReadContent(id).catch(() => {});
 }
 
+/** The ids of the lessons this student has finished. */
+export function getReadDone(): Promise<string[]> {
+  return cached("user:read-done", 10 * MINUTE, async () => {
+    const { data, error } = await supabase().from("read_completions").select("lesson_id");
+    if (error) throw error;
+    return (data ?? []).map((r) => r.lesson_id as string);
+  });
+}
+
 /** Tells the server the student finished a lesson. Returns the XP added (0 when they had finished it before), or null on a failure. */
 export async function awardRead(lessonId: string): Promise<{ awarded: number; xp: number } | null> {
   try {

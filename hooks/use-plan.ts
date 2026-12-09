@@ -2,10 +2,48 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useReadData } from "@/hooks/use-read-data";
-import { data } from "@/lib/data";
+import { data as dataSource } from "@/lib/data";
 import { getPlan, type PlanData, type PlanTopic } from "@/lib/plan/client";
+import { getReadCatalogue, getReadDone } from "@/lib/read/client";
 import { matchTopic } from "@/lib/read/match";
+import type { ReadCatalogue } from "@/lib/read/types";
 import type { Topic } from "@/lib/types";
+
+/** The lessons written for a plan topic. */
+function lessonsFor(topic: PlanTopic, bank: Topic[], catalogue: ReadCatalogue) {
+  return catalogue.subjects
+    .filter((s) => s.subjectId === topic.subjectId)
+    .flatMap((s) => s.topics.flatMap((t) => t.lessons.map((l) => ({ lesson: l, match: matchTopic(bank, [l.topicTitle, t.title, l.title]) }))))
+    .filter((x) => x.match && topic.topicNames.includes(x.match.name))
+    .map((x) => x.lesson);
+}
+
+/**
+ * Marks each topic as read or not, since finishing one needs both reading and practice. If the lessons cannot be
+ * loaded, practice alone counts, so a bad connection never takes a finished topic away.
+ */
+async function withReading(data: PlanData): Promise<PlanData> {
+  if (!data.plan) return data;
+  const topics = data.plan.weeks.flatMap((w) => w.topics);
+  let isRead: (t: PlanTopic) => boolean = () => true;
+  try {
+    const subjects = [...new Set(topics.map((t) => t.subjectId))];
+    const [catalogue, done, banks] = await Promise.all([
+      getReadCatalogue(),
+      getReadDone(),
+      Promise.all(subjects.map(async (id) => [id, await dataSource.listTopics(id)] as const)),
+    ]);
+    const finished = new Set(done);
+    const bank = new Map(banks);
+    isRead = (t) => lessonsFor(t, bank.get(t.subjectId) ?? [], catalogue).every((l) => finished.has(l.id));
+  } catch {
+    // Offline or the notes are down.
+  }
+  return {
+    ...data,
+    plan: { ...data.plan, weeks: data.plan.weeks.map((w) => ({ ...w, topics: w.topics.map((t) => ({ ...t, read: isRead(t) })) })) },
+  };
+}
 
 /** The signed-in student's plan. `reload` after building it. */
 export function usePlan() {
@@ -15,6 +53,7 @@ export function usePlan() {
   const reload = useCallback(
     () =>
       getPlan()
+        .then(withReading)
         .then((p) => {
           setPlan(p);
           setFailed(false);
@@ -56,7 +95,7 @@ export function usePlanLessons(topic: PlanTopic | null | undefined) {
   useEffect(() => {
     if (!subjectId) return;
     let live = true;
-    data
+    dataSource
       .listTopics(subjectId)
       .then((t) => live && setBank(t))
       .catch(() => live && setBank([]));
@@ -69,11 +108,7 @@ export function usePlanLessons(topic: PlanTopic | null | undefined) {
     if (!topic || !bank) return null;
     if (failed) return [];
     if (!catalogue) return null;
-    return catalogue.subjects
-      .filter((s) => s.subjectId === topic.subjectId)
-      .flatMap((s) => s.topics.flatMap((t) => t.lessons.map((l) => ({ lesson: l, match: matchTopic(bank, [l.topicTitle, t.title, l.title]) }))))
-      .filter((x) => x.match && topic.topicNames.includes(x.match.name))
-      .map((x) => x.lesson);
+    return lessonsFor(topic, bank, catalogue);
   }, [topic, bank, catalogue, failed]);
 
   return { lessons, done };

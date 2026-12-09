@@ -108,7 +108,7 @@ function StudyPlanCard() {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block font-display text-lg font-semibold leading-tight">Follow a study plan</span>
-        <span className="block text-sm text-muted-foreground">Not sure what to read? Get two topics to learn and practise each week until UTME.</span>
+        <span className="block text-sm text-muted-foreground">Not sure what to read?</span>
       </span>
       <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
     </Link>

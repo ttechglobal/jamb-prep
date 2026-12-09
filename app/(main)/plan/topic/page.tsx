@@ -48,7 +48,8 @@ function Topic() {
   const soon = lessons !== null && lessons.length === 0;
   const running = topic.sessionId !== null;
   // Reading is the main button until it is done, or until the student has chosen to practise anyway.
-  const readFirst = Boolean(lesson) && read < (lessons?.length ?? 0) && !running && topic.best === null;
+  // Once practice is passed, reading is what is left to finish the topic.
+  const readFirst = Boolean(lesson) && read < (lessons?.length ?? 0) && !running && (topic.best === null || topic.stars >= 1);
 
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-3">
@@ -105,12 +106,12 @@ function Topic() {
                       ? `Best so far: ${topic.best}%`
                       : "Answers and explanations at the end"
                 }
-                state={isDone(topic) ? "done" : running ? "now" : "todo"}
+                state={topic.stars >= 1 ? "done" : running ? "now" : "todo"}
               />
               <Step
                 n={3}
-                title="Win your stars"
-                sub={isDone(topic) ? `${topic.stars} of 3 won` : "60% finishes the topic"}
+                title="Finish the topic"
+                sub={isDone(topic) ? "Finished" : topic.stars >= 1 ? "Finish reading to complete it" : "Read the lesson and score 60%"}
                 state={isDone(topic) ? "done" : "todo"}
               />
             </ol>

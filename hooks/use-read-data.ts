@@ -2,9 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useAppState } from "@/lib/app-state";
-import { MINUTE, cached } from "@/lib/cache";
-import { getReadCatalogue } from "@/lib/read/client";
-import { supabase } from "@/lib/supabase/client";
+import { getReadCatalogue, getReadDone } from "@/lib/read/client";
 import type { ReadCatalogue, ReadSubject } from "@/lib/read/types";
 
 /**
@@ -30,11 +28,7 @@ export function useReadData() {
   useEffect(() => {
     if (isGuest) return;
     let live = true;
-    cached("user:read-done", 10 * MINUTE, async () => {
-      const { data, error } = await supabase().from("read_completions").select("lesson_id");
-      if (error) throw error;
-      return (data ?? []).map((r) => r.lesson_id as string);
-    })
+    getReadDone()
       .then((ids) => live && setDone(new Set(ids)))
       .catch(() => {});
     return () => {
