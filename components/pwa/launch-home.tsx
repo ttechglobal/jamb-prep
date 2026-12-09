@@ -7,8 +7,9 @@ import { HOME_HREF } from "@/lib/path/flag";
 const SEEN = "jp-launched";
 
 /**
- * Phones that installed the app before the study plan still open it on Practice, because the home screen
- * icon keeps its old start address. Only the first page of a launch is moved, so the Practice tab still works.
+ * Phones that installed the app while the study plan was home still open it there, because the home screen
+ * icon keeps its old start address. Only the first page of a launch is moved, so the Plan tab still works.
+ * A plan address with a query (a link back to a quiz) is left alone.
  */
 export function LaunchHome() {
   const pathname = usePathname();
@@ -19,7 +20,7 @@ export function LaunchHome() {
     sessionStorage.setItem(SEEN, "1");
     const standalone =
       window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    if (standalone && pathname === "/practice") router.replace(HOME_HREF);
+    if (standalone && pathname === "/plan" && !window.location.search) router.replace(HOME_HREF);
   }, [pathname, router]);
 
   return null;

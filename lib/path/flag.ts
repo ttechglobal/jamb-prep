@@ -4,6 +4,6 @@
  * if NEXT_PUBLIC_PATH is set to "off" at build time. Partners stay hidden until NEXT_PUBLIC_PARTNERS="on".
  */
 export const PATH_ENABLED = process.env.NEXT_PUBLIC_PATH !== "off";
-/** Where "home" is: the study plan. Logos, sign-in and the installed app open here. */
-export const HOME_HREF = "/plan";
+/** Where "home" is: Practice. Logos, sign-in and the installed app open here. */
+export const HOME_HREF = "/practice";
 export const PARTNERS_VISIBLE = process.env.NEXT_PUBLIC_PARTNERS === "on";

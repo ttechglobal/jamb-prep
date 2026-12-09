@@ -87,7 +87,7 @@ Deno.serve(async (req) => {
         title: fill(t.title, vars),
         body: fill(t.body, vars),
         tag: slot,
-        url: "/plan",
+        url: "/practice",
       });
       try {
         await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 6 * 3600 });

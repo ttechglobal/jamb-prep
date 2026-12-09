@@ -14,8 +14,8 @@ import { cn } from "@/lib/utils";
 
 /** Desktop navigation. Phones use the bottom bar instead. */
 const NAV = [
-  { href: "/plan", label: "Plan" },
   { href: "/practice", label: "Practice" },
+  { href: "/plan", label: "Plan" },
   { href: "/read", label: "Read" },
   { href: "/study", label: "Study" },
   { href: "/games", label: "Games" },

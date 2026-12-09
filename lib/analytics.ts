@@ -5,7 +5,7 @@ import { supabase } from "@/lib/supabase/client";
  * A random visitor id lets us follow one browser from the landing page to sign-up. It holds no name,
  * email or answers. Tracking must never get in the student's way, so every failure is swallowed.
  */
-export type EventName = "landing_view" | "start_click" | "register_view" | "register_submitted" | "onboarding_done" | "read_view" | "lesson_open" | "subscribe_tap";
+export type EventName = "landing_view" | "start_click" | "register_view" | "register_submitted" | "onboarding_done" | "read_view" | "lesson_open" | "subscribe_tap" | "section_view";
 
 const VISITOR_KEY = "jp:vid";
 
@@ -54,4 +54,9 @@ export function trackOnce(name: EventName, props: Record<string, string | number
     // Storage blocked: count it.
   }
   void track(name, props);
+}
+
+/** Which part of the app was opened, counted once per tab session per day. This is what tells us what students use. */
+export function trackSection(section: string) {
+  trackOnce("section_view", { section }, `section:${section}:${new Date().toDateString()}`);
 }

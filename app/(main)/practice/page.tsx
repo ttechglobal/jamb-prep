@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpenCheck, ChevronRight, Clock, Loader2, Trophy, Zap } from "lucide-react";
+import { BookOpenCheck, ChevronRight, Clock, Loader2, Route, Trophy, Zap } from "lucide-react";
 import { useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { PartnerCard } from "@/components/partners/partner-card";
@@ -17,8 +17,8 @@ import { PARTNERS_VISIBLE } from "@/lib/path/flag";
 import { cn } from "@/lib/utils";
 
 /**
- * Practice: the other ways in. Home is the study plan, so this page is just Quick Five and the three modes. The level and
- * desired score live on the profile. Community quizzes are reached by their link, not from here.
+ * Practice, the home page: Quick Five first, a way into the study plan, then the three modes. The level and desired
+ * score live on the profile. Community quizzes are reached by their link, not from here.
  */
 export default function PracticePage() {
   const { profile } = useAppState();
@@ -34,6 +34,7 @@ export default function PracticePage() {
         <FreeNotice />
         {premium ? null : <PremiumLine>Free practice uses a limited set of questions. Premium opens thousands.</PremiumLine>}
         <QuickFiveBlock />
+        <StudyPlanCard />
 
         {PARTNERS_VISIBLE ? <PartnerCard /> : null}
 
@@ -95,6 +96,22 @@ function QuickFiveBlock() {
         })}
       </ul>
     </section>
+  );
+}
+
+/** Says what the study plan is, in plain words. No request: it reads the same with or without a plan. */
+function StudyPlanCard() {
+  return (
+    <Link href="/plan" className="game-card game-tap flex items-center gap-3.5 p-4 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+      <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-2xl bg-violet-soft text-violet">
+        <Route className="size-6" strokeWidth={2.4} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-display text-lg font-semibold leading-tight">Follow a study plan</span>
+        <span className="block text-sm text-muted-foreground">Not sure what to read? Get two topics to learn and practise each week until UTME.</span>
+      </span>
+      <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+    </Link>
   );
 }
 

@@ -73,14 +73,14 @@ self.addEventListener("push", (event) => {
       icon: "/icons/icon-192.png",
       badge: "/icons/badge-96.png",
       tag: payload.tag || "jambprep-reminder",
-      data: { url: payload.url || "/plan" },
+      data: { url: payload.url || "/practice" },
     }),
   );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const target = new URL(event.notification.data?.url || "/plan", self.location.origin).href;
+  const target = new URL(event.notification.data?.url || "/practice", self.location.origin).href;
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
       for (const w of windows) {

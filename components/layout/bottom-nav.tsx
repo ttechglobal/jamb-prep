@@ -86,8 +86,8 @@ export function StudyArt() {
 }
 
 export const TABS = [
-  { href: "/plan", label: "Plan", Art: PathArt },
   { href: "/practice", label: "Practice", Art: PracticeArt },
+  { href: "/plan", label: "Plan", Art: PathArt },
   { href: "/read", label: "Read", Art: ReadArt },
   { href: "/games", label: "Games", Art: GamesArt },
   { href: "/leaderboard", label: "Ranks", Art: RanksArt },

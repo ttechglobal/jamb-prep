@@ -3,7 +3,9 @@
 import { Loader2, RefreshCw, Trophy, Zap } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { ProgressSection } from "@/components/progress/progress-section";
 import { buttonVariants } from "@/components/ui/button";
+import { trackSection } from "@/lib/analytics";
 import { MINUTE, cached } from "@/lib/cache";
 import { useAppState } from "@/lib/app-state";
 import { levelFor } from "@/lib/game/rules";
@@ -44,7 +46,60 @@ function parse(raw: unknown): Board {
   };
 }
 
-export default function LeaderboardPage() {
+type View = "board" | "progress";
+const VIEWS: { id: View; label: string }[] = [
+  { id: "board", label: "Leaderboard" },
+  { id: "progress", label: "My progress" },
+];
+
+/** Ranks: where you stand among students, and how your own practice is going. */
+export default function RanksPage() {
+  const [view, setView] = useState<View>("board");
+
+  useEffect(() => {
+    // The address is only readable in the browser, so a link to the second tab switches after the first paint.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (new URLSearchParams(window.location.search).get("tab") === "progress") setView("progress");
+  }, []);
+
+  function show(next: View) {
+    setView(next);
+    window.history.replaceState(null, "", next === "progress" ? "?tab=progress" : window.location.pathname);
+    if (next === "progress") trackSection("progress");
+  }
+
+  return (
+    <div className={cn("mx-auto", view === "progress" ? "max-w-3xl" : "max-w-xl")}>
+      <div role="tablist" aria-label="Ranks" className="mb-4 grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1">
+        {VIEWS.map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            role="tab"
+            aria-selected={view === v.id}
+            onClick={() => show(v.id)}
+            className={cn(
+              "h-11 rounded-xl font-display text-base font-semibold transition-colors",
+              view === v.id ? "bg-card text-foreground shadow-sm" : "text-muted-foreground",
+            )}
+          >
+            {v.label}
+          </button>
+        ))}
+      </div>
+      {view === "board" ? (
+        <Leaderboard />
+      ) : (
+        <>
+          <h1 className="mb-4 text-3xl font-semibold leading-tight">My progress</h1>
+          <ProgressSection />
+        </>
+      )}
+    </div>
+  );
+}
+
+function Leaderboard() {
   const { account } = useAppState();
   const [period, setPeriod] = useState<Period>("week");
   const [boards, setBoards] = useState<Partial<Record<Period, Board>>>({});
@@ -77,7 +132,7 @@ export default function LeaderboardPage() {
   const showMine = board && board.meRank !== null && !board.rows.some((r) => r.me);
 
   return (
-    <div className="mx-auto max-w-xl">
+    <div>
       <header className="mb-4 flex items-center gap-3">
         <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gold text-gold-ink">
           <Trophy className="size-6" strokeWidth={2.4} />

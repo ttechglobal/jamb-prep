@@ -46,6 +46,9 @@ interface Home extends Overview {
   /** Everyone with a plan this season. Missing until the database change is applied. */
   study_plan?: { built: number; practised: number; starred: number; week_done: number; tapped: number; paid: number };
   subscribe: { people: number; counting_since: string | null };
+  /** Missing until the database change is applied. */
+  sections?: { section: string; people: number }[];
+  sections_since?: string | null;
   read: {
     opened_read: number;
     opened_lesson: number;
@@ -140,10 +143,51 @@ async function OverviewData({ searchParams }: { searchParams: Promise<{ days?: s
         )}
       </section>
 
+      {o.sections ? <Sections rows={o.sections} since={o.sections_since ?? null} days={days} /> : null}
+
       <LikelyToPay rows={o.likely} taps={o.subscribe.people} countingTaps={o.subscribe.counting_since !== null} days={days} />
 
       <ReadUsage read={o.read} days={days} />
     </div>
+  );
+}
+
+const SECTION_LABEL: Record<string, string> = {
+  practice: "Practice",
+  plan: "Study plan",
+  topics: "All topics",
+  read: "Read",
+  novel: "JAMB novel",
+  games: "Games list",
+  ranks: "Ranks",
+  progress: "My progress",
+  study: "Study timer",
+};
+
+/** Which parts of the app students open. A game that was played shows by name. */
+function Sections({ rows, since, days }: { rows: NonNullable<Home["sections"]>; since: string | null; days: number }) {
+  const most = Math.max(1, ...rows.map((r) => r.people));
+  const from = since ? new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", timeZone: "Africa/Lagos" }).format(new Date(since)) : null;
+  return (
+    <section className="game-card p-4" aria-labelledby="sections-t">
+      <h2 id="sections-t" className="text-lg font-semibold">Where students go</h2>
+      <p className="text-sm text-muted-foreground">
+        People who opened each part in the last {days} days. {from ? `Counted since ${from}.` : "Counted from now on."}
+      </p>
+      <ul className="mt-3 space-y-2">
+        {rows.map((r) => (
+          <li key={r.section}>
+            <div className="flex items-baseline gap-2 text-sm">
+              <span className="font-medium">{SECTION_LABEL[r.section] ?? r.section.replace(/^game:/, "Game: ").replace(/-/g, " ")}</span>
+              <span className="ml-auto font-display text-lg font-semibold leading-none">{r.people}</span>
+            </div>
+            <div className="mt-1 h-3 rounded-full bg-muted">
+              <div className="h-3 rounded-full bg-primary" style={{ width: `${Math.max(2, (r.people / most) * 100)}%` }} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
