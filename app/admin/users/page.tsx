@@ -1,18 +1,17 @@
 import { AdminPage } from "@/components/admin/gate";
-import { PeriodNav, periodFrom, Stat } from "@/components/admin/period-nav";
+import { PeriodNav, periodFrom } from "@/components/admin/period-nav";
 import { RefreshButton } from "@/components/admin/refresh-button";
+import { StudentGroups, type Activity } from "@/components/admin/student-groups";
 import { TopStudents, type Board } from "@/components/admin/top-students";
 import { UsersView, type UserRow } from "@/components/admin/users-view";
 import { adminRpc } from "@/lib/admin/data";
 
 interface Users {
-  days: number;
   total: number;
-  joined_in_period: number;
-  active_in_period: number;
-  premium: number;
   users: UserRow[];
   boards: Board[];
+  /** Missing until the database change is applied. */
+  activity?: Activity[];
 }
 
 type Params = Promise<{ days?: string }>;
@@ -27,29 +26,37 @@ export default function AdminUsersPage({ searchParams }: { searchParams: Params 
 
 async function UsersData({ searchParams }: { searchParams: Params }) {
   const days = periodFrom((await searchParams).days);
-  // One call for the list and the leaderboards. Searching, sorting and the Premium filter happen in the browser.
+  // One call for the groups, the list and the leaderboards. Grouping and searching happen in the browser.
   const result = await adminRpc<Users>("admin_users_page", { p_days: days });
   if (!result) return (
       <div className="space-y-3">
-        <p role="alert">Couldn&apos;t load the users. Press Refresh to try again.</p>
+        <p role="alert">Couldn&apos;t load the students. Press Refresh to try again.</p>
         <RefreshButton />
       </div>
     );
   const o = result.data;
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date(result.at));
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl font-semibold">Users</h1>
+        <div>
+          <h1 className="text-3xl font-semibold">Students</h1>
+          <p className="text-muted-foreground">Who should I message today?</p>
+        </div>
         <RefreshButton at={result.at} />
+      </div>
+
+      {o.activity ? (
+        <StudentGroups users={o.users} activity={o.activity} today={today} />
+      ) : (
+        <p role="status" className="game-card p-4 text-sm">The groups appear once the latest database change is applied.</p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3 pt-3">
+        <h2 className="text-2xl font-semibold">Everyone ({o.total})</h2>
         <PeriodNav href="/admin/users" days={days} />
       </div>
-      <section aria-label="Key numbers" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label="Members" value={o.total} note="signed up and set up" />
-        <Stat label="Premium" value={o.premium} note="paid and still active" />
-        <Stat label="New" value={o.joined_in_period} note={`last ${days} days`} />
-        <Stat label="Practised" value={o.active_in_period} note={`last ${days} days`} />
-      </section>
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-3">
           <UsersView rows={o.users} days={days} />
@@ -59,7 +66,7 @@ async function UsersData({ searchParams }: { searchParams: Params }) {
             </p>
           ) : null}
         </div>
-        <aside className="order-first xl:sticky xl:top-4 xl:order-none">
+        <aside className="xl:sticky xl:top-4">
           <TopStudents boards={o.boards} />
         </aside>
       </div>

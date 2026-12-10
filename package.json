@@ -13,6 +13,7 @@
     "db:test:quiz": "node --env-file=.env.local supabase/tests/quiz.test.mjs",
     "db:test:novel": "node --env-file=.env.local supabase/tests/novel.test.mjs",
     "db:test:insights": "node --env-file=.env.local supabase/tests/admin-insights.test.mjs",
+    "db:test:screens": "node --env-file=.env.local supabase/tests/admin-screens.test.mjs",
     "db:test:analytics": "node --env-file=.env.local supabase/tests/analytics.test.mjs",
     "db:test:plan": "node --env-file=.env.local supabase/tests/plan.test.mjs",
     "novel:publish": "node --env-file=.env.local scripts/novel-publish.mjs",

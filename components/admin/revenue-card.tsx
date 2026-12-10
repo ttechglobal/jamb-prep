@@ -24,7 +24,7 @@ function isHidden() {
 }
 
 /** Revenue, with an eye to hide it from anyone looking over a shoulder. The choice is kept on this device. */
-export function RevenueCard({ value }: { value: string }) {
+export function RevenueCard({ value, note }: { value: string; note: string }) {
   // Hidden on the server, so a hidden amount never flashes while the page loads.
   const hidden = useSyncExternalStore(subscribe, isHidden, () => true);
 
@@ -40,7 +40,7 @@ export function RevenueCard({ value }: { value: string }) {
   const Icon = hidden ? EyeOff : Eye;
   return (
     <div className="game-card relative p-3">
-      <p className="pr-9 text-sm font-semibold leading-tight text-muted-foreground">Revenue</p>
+      <p className="pr-9 text-sm font-semibold leading-tight text-muted-foreground">Money in</p>
       <button
         type="button"
         onClick={toggle}
@@ -51,7 +51,7 @@ export function RevenueCard({ value }: { value: string }) {
         <Icon className="size-5" aria-hidden />
       </button>
       <p className="mt-1 font-display text-3xl font-semibold leading-none">{hidden ? "••••" : value}</p>
-      <p className="mt-1.5 text-xs leading-snug text-muted-foreground">all time</p>
+      <p className="mt-1.5 text-xs leading-snug text-muted-foreground">{note}</p>
     </div>
   );
 }

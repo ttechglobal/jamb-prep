@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, BookOpen, CalendarDays, Handshake, LayoutDashboard, LibraryBig, Menu, School, Settings, Smartphone, Users, X } from "lucide-react";
+import { Bell, BookOpen, CalendarDays, ChartColumn, Handshake, LayoutDashboard, LibraryBig, Menu, School, Settings, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -9,14 +9,18 @@ import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
-  { href: "/admin/community", label: "Community plan", icon: CalendarDays },
+  { href: "/admin/usage", label: "Usage", icon: ChartColumn },
   { href: "/admin/study", label: "Subjects", icon: BookOpen },
-  { href: "/admin/users", label: "Users", icon: Users },
+  { href: "/admin/users", label: "Students", icon: Users },
   { href: "/admin/ambassadors", label: "Ambassadors", icon: Handshake },
-  { href: "/admin/schools", label: "Schools", icon: School },
-  { href: "/admin/app", label: "Mobile app", icon: Smartphone },
+];
+
+/** Looked after now and then, so they sit apart from the numbers. */
+const SETUP = [
   { href: "/admin/notifications", label: "Notifications", icon: Bell },
+  { href: "/admin/community", label: "Community plan", icon: CalendarDays },
   { href: "/admin/questions", label: "Questions", icon: LibraryBig },
+  { href: "/admin/schools", label: "Schools", icon: School },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
@@ -33,23 +37,28 @@ function AdminBrand() {
 }
 
 function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
+  const list = (items: typeof ITEMS) => (
+    <ul className="space-y-0.5">
+      {items.map(({ href, label, icon: Icon }) => (
+        <li key={href}>
+          <Link
+            href={href}
+            onClick={onNavigate}
+            aria-current={isActive(pathname, href) ? "page" : undefined}
+            className="flex h-11 items-center gap-3 rounded-xl px-3 font-display font-semibold text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary"
+          >
+            <Icon className="size-5 shrink-0" aria-hidden />
+            {label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <nav aria-label="Admin">
-      <ul className="space-y-0.5">
-        {ITEMS.map(({ href, label, icon: Icon }) => (
-          <li key={href}>
-            <Link
-              href={href}
-              onClick={onNavigate}
-              aria-current={isActive(pathname, href) ? "page" : undefined}
-              className="flex h-11 items-center gap-3 rounded-xl px-3 font-display font-semibold text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary"
-            >
-              <Icon className="size-5 shrink-0" aria-hidden />
-              {label}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {list(ITEMS)}
+      <p className="mt-5 px-3 pb-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">Content and setup</p>
+      {list(SETUP)}
     </nav>
   );
 }

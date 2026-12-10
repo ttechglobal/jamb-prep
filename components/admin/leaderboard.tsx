@@ -36,7 +36,7 @@ export function CopyForWhatsApp({ text, disabled }: { text: string; disabled: bo
       await navigator.clipboard.writeText(text);
       setCopied(text);
     } catch {
-      toast.error("Couldn't copy. Select the names and copy them by hand.");
+      toast.error("Couldn't copy. Select the text and copy it by hand.");
     }
   }
 

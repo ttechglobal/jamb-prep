@@ -3,6 +3,7 @@ import { AdminPage } from "@/components/admin/gate";
 import { CopyForWhatsApp } from "@/components/admin/leaderboard";
 import { QuizLinks } from "@/components/admin/quiz-links";
 import plan from "@/lib/community/plan-2026-27.json";
+import { weekMessage } from "@/lib/community/week-message";
 import { weekCode } from "@/lib/quiz/week";
 import { cn } from "@/lib/utils";
 
@@ -36,6 +37,7 @@ async function Plan({ searchParams }: { searchParams: Params }) {
   const week = plan.weeks.find((w) => w.week === Number(asked)) ?? plan.weeks[now - 1];
   const messages = week.messages as Record<string, string>;
   const shown = warmUp ? 0 : week.week;
+  const everyone = weekMessage(plan.streams, messages);
 
   return (
     <div>
@@ -66,7 +68,16 @@ async function Plan({ searchParams }: { searchParams: Params }) {
             {week.week === now ? <span className="ml-2 text-base text-primary">current</span> : null}
           </h3>
           {week.subjects ? <QuizLinks key={week.week} code={weekCode(week.week)} /> : null}
-          <h3 className="mt-5 text-lg font-semibold">Study messages</h3>
+          <section className="game-card mt-5 max-w-xl p-4" aria-labelledby="all-t">
+            <h3 id="all-t" className="text-lg font-semibold">
+              This week&apos;s message for everyone
+            </h3>
+            <pre className="mt-2 whitespace-pre-wrap rounded-xl bg-muted p-3 font-sans text-sm">{everyone}</pre>
+            <CopyForWhatsApp text={everyone} disabled={false} />
+          </section>
+
+          <details className="mt-4">
+            <summary className="cursor-pointer text-sm font-semibold text-muted-foreground">One group at a time</summary>
           <div className="mt-2 grid gap-4 lg:grid-cols-2">
             {plan.streams.map((stream) => (
               <section key={stream} className="game-card flex flex-col p-4">
@@ -76,6 +87,7 @@ async function Plan({ searchParams }: { searchParams: Params }) {
               </section>
             ))}
           </div>
+          </details>
         </>
       )}
 

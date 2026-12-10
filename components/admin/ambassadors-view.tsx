@@ -4,7 +4,7 @@ import { Loader2 } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 import { loadAmbassadorPanel, payPayout, recordPayout } from "@/app/admin/actions";
 import { Drawer } from "@/components/admin/drawer";
-import { formatDate } from "@/components/admin/period-nav";
+import { formatDate, Th } from "@/components/admin/period-nav";
 import { naira } from "@/lib/admin/premium";
 import type { AmbassadorPanel, PanelResult } from "@/lib/admin/types";
 import { accountLabel } from "@/lib/auth/phone";
@@ -18,6 +18,8 @@ export interface AmbassadorRow {
   signups: number;
   /** Referred students who have answered five or more questions. */
   practised: number;
+  /** Referred students who answered on a second day. Missing until the database change is applied. */
+  came_back?: number;
   paid: number;
   earned_kobo: number;
   paid_out_kobo: number;
@@ -27,7 +29,12 @@ export interface AmbassadorRow {
 /** Owed now: earned, less what has been paid out. A pending request is still owed until it is marked paid. */
 const owed = (r: AmbassadorRow) => Math.max(r.earned_kobo - r.paid_out_kobo, 0);
 
-/** Each ambassador as one row. Opening one loads the people they brought in and their payouts, in one call. */
+const share = (n: number, of: number) => (of > 0 ? `${n} (${Math.round((n / of) * 100)}%)` : `${n}`);
+
+/**
+ * Payout requests first, then each ambassador as one row. Opening one loads the people they brought in and their
+ * payouts, in one call.
+ */
 export function AmbassadorsView({ rows }: { rows: AmbassadorRow[] }) {
   const [list, setList] = useState(rows);
   // A refresh hands down new rows. Search, sort and anything open stay as they were.
@@ -38,23 +45,67 @@ export function AmbassadorsView({ rows }: { rows: AmbassadorRow[] }) {
   }
   const [openId, setOpenId] = useState<string | null>(null);
   const open = list.find((r) => r.id === openId);
+  const requests = list.filter((r) => r.requested_kobo > 0);
+  const total = list.reduce((n, r) => n + owed(r), 0);
 
   return (
     <>
-      <ul className="space-y-2">
-        {list.map((r) => (
-          <li key={r.id}>
-            <button type="button" onClick={() => setOpenId(r.id)} className="game-card game-tap flex w-full flex-wrap items-center gap-x-4 gap-y-1 p-4 text-left">
-              <span className="font-display text-lg font-semibold">{r.name}</span>
-              <span className="rounded-lg bg-muted px-2 py-0.5 font-mono text-sm font-semibold">{r.code}</span>
-              {r.requested_kobo > 0 ? <span className="rounded-lg bg-gold-soft px-2 py-0.5 text-xs font-semibold text-gold-ink">Payout requested {naira(r.requested_kobo)}</span> : null}
-              <span className="ml-auto text-sm">
-                <b>{r.signups}</b> signed up · <b>{r.practised}</b> practised · <b>{r.paid}</b> paid · <b>{naira(owed(r))}</b> owed
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      <section className="game-card overflow-x-auto p-4" aria-labelledby="each-t">
+        <h2 id="each-t" className="text-lg font-semibold">
+          Each ambassador
+        </h2>
+        <p className="text-sm text-muted-foreground">All time. Practised means 5 or more questions. Came back means a second day.</p>
+        <table className="mt-2 w-full min-w-[34rem] text-left text-sm">
+          <thead className="border-b text-muted-foreground">
+            <tr>
+              <Th>Ambassador</Th>
+              <Th right>Joined</Th>
+              <Th right>Came back</Th>
+              <Th right>Practised</Th>
+              <Th right>Owed</Th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {[...list]
+              .sort((a, b) => b.signups - a.signups)
+              .map((r) => (
+                <tr key={r.id}>
+                  <td className="px-3 py-2">
+                    <button type="button" onClick={() => setOpenId(r.id)} className="text-left font-semibold text-primary underline-offset-2 hover:underline">
+                      {r.name}
+                    </button>
+                    <span className="block font-mono text-xs text-muted-foreground">{r.code}</span>
+                  </td>
+                  <td className="px-3 py-2 text-right font-display text-lg font-semibold">{r.signups}</td>
+                  <td className="px-3 py-2 text-right font-semibold">{r.came_back === undefined ? "–" : share(r.came_back, r.signups)}</td>
+                  <td className="px-3 py-2 text-right">{share(r.practised, r.signups)}</td>
+                  <td className="px-3 py-2 text-right">{naira(owed(r))}</td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section className="game-card p-4" aria-labelledby="req-t">
+        <h2 id="req-t" className="text-lg font-semibold">
+          Payouts
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          {requests.length ? "Waiting to be paid. Open one to mark it paid." : "No requests waiting."} Owed in all: {naira(total)}.
+        </p>
+        {requests.length ? (
+          <ul className="mt-1 divide-y text-sm">
+            {requests.map((r) => (
+              <li key={r.id} className="flex items-center justify-between gap-3 py-2">
+                <button type="button" onClick={() => setOpenId(r.id)} className="text-left font-semibold text-primary underline-offset-2 hover:underline">
+                  {r.name}
+                </button>
+                <span className="font-semibold">{naira(r.requested_kobo)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </section>
 
       {open ? (
         <Drawer title={open.name} onClose={() => setOpenId(null)}>

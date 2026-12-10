@@ -237,3 +237,14 @@ export async function recordPayout(ambassadorId: string, naira: number): Promise
   updateTag(ADMIN_TAG);
   return ambassadorPanel(ambassadorId);
 }
+
+/** A student's report, once looked at: the question was put right, or it was fine all along. */
+export async function closeReport(form: FormData) {
+  if (!(await isAdmin())) return;
+  const id = String(form.get("id") ?? "");
+  const status = form.get("status") === "dismissed" ? "dismissed" : "resolved";
+  if (!/^[0-9a-f-]{36}$/.test(id)) return;
+  const { error } = await adminDb().from("question_reports").update({ status }).eq("id", id);
+  if (error) throw new Error("Couldn't close the report. Try again.");
+  updateTag(ADMIN_TAG);
+}
