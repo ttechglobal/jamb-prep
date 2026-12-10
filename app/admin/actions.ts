@@ -5,6 +5,7 @@ import * as webpush from "web-push";
 import { HOME_HREF } from "@/lib/path/flag";
 import { adminDb, endAdminSession, isAdmin, startAdminSession, usingEnvPassword, verifyEnvPassword } from "@/lib/admin/auth";
 import { ADMIN_TAG } from "@/lib/admin/data";
+import { OPENS } from "@/lib/admin/notify";
 import { readEnvPassword } from "@/lib/admin/env-password";
 import type { AmbassadorPanel, PanelResult, UserPanel } from "@/lib/admin/types";
 
@@ -121,6 +122,7 @@ export async function sendNow(_: FormState, form: FormData): Promise<FormState> 
   const body = String(form.get("body") ?? "").trim();
   const audience = String(form.get("audience") ?? "all");
   const student = String(form.get("student") ?? "");
+  const url = OPENS.find((o) => o.href === form.get("url"))?.href ?? HOME_HREF;
   if (!title || title.length > 60) return { error: "The title needs 1 to 60 characters." };
   if (!body || body.length > 160) return { error: "The message needs 1 to 160 characters." };
   if (!["all", "not_practised", "one"].includes(audience)) return { error: "Choose who should get it." };
@@ -146,7 +148,7 @@ export async function sendNow(_: FormState, form: FormData): Promise<FormState> 
         title: title.replaceAll("{name}", r.first_name),
         body: body.replaceAll("{name}", r.first_name),
         tag: "manual",
-        url: HOME_HREF,
+        url,
       });
       try {
         await webpush.sendNotification({ endpoint: r.endpoint, keys: { p256dh: r.p256dh, auth: r.auth } }, payload, { TTL: 6 * 3600 });

@@ -6,6 +6,7 @@ import { NotificationPreview, sample } from "@/components/admin/notification-pre
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { OPENS } from "@/lib/admin/notify";
 
 interface Student {
   user_id: string;
@@ -14,9 +15,10 @@ interface Student {
 }
 
 const PRESETS = [
-  { label: "Practise today", title: "Have you practised today?", body: "{name}, five questions takes about two minutes. Test yourself now." },
-  { label: "New game", title: "A new game is waiting", body: "{name}, try the Games tab and practise by playing." },
-  { label: "Mock exam", title: "Ready for a full mock?", body: "Sit a full UTME CBT mock today and see where you stand." },
+  { label: "JAMB novel", title: "The JAMB novel summaries are here", body: "{name}, start reading Wounds to Wings: chapter summaries and practice questions. Chapters 1 and 2 are free.", url: "/read/novel" },
+  { label: "Practise today", title: "Have you practised today?", body: "{name}, five questions takes about two minutes. Test yourself now.", url: "/practice" },
+  { label: "New game", title: "A new game is waiting", body: "{name}, try the Games tab and practise by playing.", url: "/games" },
+  { label: "Mock exam", title: "Ready for a full mock?", body: "Sit a full UTME CBT mock today and see where you stand.", url: "/practice" },
 ];
 
 const AUDIENCES = [
@@ -30,6 +32,7 @@ export function SendNowForm({ students, devices }: { students: Student[]; device
   const [audience, setAudience] = useState("all");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [url, setUrl] = useState<string>(OPENS[0].href);
 
   const waiting = students.filter((s) => !s.practisedToday).length;
   const reach = audience === "all" ? `${students.length} students` : audience === "not_practised" ? `${waiting} students` : "1 student";
@@ -52,6 +55,7 @@ export function SendNowForm({ students, devices }: { students: Student[]; device
               onClick={() => {
                 setTitle(p.title);
                 setBody(p.body);
+                setUrl(p.url);
               }}
               className="inline-flex h-11 items-center rounded-xl border-2 px-3 text-sm font-semibold hover:bg-muted"
             >
@@ -105,6 +109,16 @@ export function SendNowForm({ students, devices }: { students: Student[]; device
             <p className="text-xs text-muted-foreground">
               {"{name}"} becomes the student&apos;s first name. {body.length}/160
             </p>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="url">When tapped, open</Label>
+            <select id="url" name="url" value={url} onChange={(e) => setUrl(e.target.value)} className="h-11 w-full rounded-xl border-2 bg-card px-3 text-base">
+              {OPENS.map((o) => (
+                <option key={o.href} value={o.href}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 

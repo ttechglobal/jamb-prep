@@ -96,8 +96,8 @@ function DoToday({ today, now }: { today: NonNullable<Home["today"]>; now: numbe
   const things = [
     today.reminder_members > 0 && now - sent > 36 * 3_600_000
       ? {
-          title: "Reminders are not being sent",
-          text: `${students(today.reminder_members)} turned them on, and no 7am or 6pm send has gone out in the last day. The sender has to be set up: npm run reminders:setup.`,
+          title: "The 7am and 6pm reminders are not going out",
+          text: `${students(today.reminder_members)} turned them on, and no 7am or 6pm send has gone out in the last day. Messages you send by hand still work. The automatic sender has to be set up: npm run reminders:setup.`,
           href: "/admin/notifications",
           label: "Notifications",
         }
