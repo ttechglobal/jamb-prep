@@ -9,6 +9,7 @@ import { rankFor } from "@/lib/game/rules";
 import { PathOutcome } from "@/components/path/path-outcome";
 import { PlanOutcome } from "@/components/plan/outcome";
 import { SetSeenCard } from "@/components/premium/set-seen";
+import { ReminderAsk } from "@/components/pwa/reminder-ask";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { partnerAction } from "@/lib/partners/client";
@@ -151,6 +152,8 @@ function Results() {
       </section>
 
       {reward.levelAfter > reward.levelBefore ? <LevelUp from={reward.levelBefore} to={reward.levelAfter} /> : null}
+
+      {!isGuest ? <ReminderAsk /> : null}
 
       <PathOutcome path={reward.path} subjectId={subject} />
 

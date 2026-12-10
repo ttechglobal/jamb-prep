@@ -24,6 +24,17 @@ export interface Cohort {
   week2_open: boolean;
 }
 
+export interface Install {
+  /** When counting began. Null before the first one arrives. */
+  since: string | null;
+  offered: number;
+  tapped: number;
+  installed: number;
+  asked: number;
+  turned_on: number;
+  compare: { installed: number; installed_back: number; other: number; other_back: number };
+}
+
 export interface Insights {
   active: number;
   active_before: number;
@@ -31,6 +42,8 @@ export interface Insights {
   cohorts: Cohort[];
   reminders: { on: number; on_back: number; off: number; off_back: number };
   sources: { joined: number; referred: number; top: { name: string; joined: number } | null };
+  /** Missing until the database change is applied. */
+  install?: Install;
   /** Finished Quick Five rounds by number right, 0 to 5. */
   scores: number[];
 }
@@ -54,8 +67,15 @@ const LABEL: Record<string, string> = {
 const ENOUGH = 10;
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
 
-function findings({ features, reminders, sources, scores }: Insights, days: number) {
+function findings({ features, reminders, sources, scores, install }: Insights, days: number) {
   const out: { title: string; text: string }[] = [];
+  const c = install?.compare;
+  if (c && c.installed >= ENOUGH && c.other >= ENOUGH) {
+    out.push({
+      title: `Installed: ${pct(c.installed_back, c.installed)}% come back, others ${pct(c.other_back, c.other)}%`,
+      text: `${c.installed} members installed and ${c.other} did not. Keen students may be the ones who install.`,
+    });
+  }
   const members = reminders.on + reminders.off;
   const back = reminders.on_back + reminders.off_back;
   if (members >= ENOUGH) {
@@ -265,6 +285,42 @@ export function Scores({ scores, days }: { scores: number[]; days: number }) {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+export function InstallSteps({ data }: { data: Install }) {
+  const since = data.since ? weekOf.format(new Date(data.since)) : null;
+  const c = data.compare;
+  const steps: [string, number][] = [
+    ["Saw the install prompt", data.offered],
+    ["Tapped Install", data.tapped],
+    ["Installed or opened from the home screen", data.installed],
+    ["Asked about reminders", data.asked],
+    ["Turned reminders on", data.turned_on],
+  ];
+  return (
+    <section className="game-card p-4" aria-labelledby="install-t">
+      <h2 id="install-t" className="text-lg font-semibold">
+        Install and reminders
+      </h2>
+      <p className="text-sm text-muted-foreground">
+        {since ? `Members, counted since ${since}.` : "Counting starts now. Nothing has arrived yet."} An iPhone has no Install button to tap.
+      </p>
+      <ul className="mt-3 space-y-2">
+        {steps.map(([label, n]) => (
+          <li key={label} className="flex items-baseline gap-2 text-sm">
+            <span className="font-medium">{label}</span>
+            <span className="ml-auto font-display text-lg font-semibold leading-none">{n}</span>
+          </li>
+        ))}
+      </ul>
+      {c.installed + c.other > 0 ? (
+        <p className="mt-3 border-t-2 pt-3 text-sm">
+          <span className="font-semibold">Came back, installed:</span> {c.installed_back} of {c.installed}.{" "}
+          <span className="font-semibold">Not installed:</span> {c.other_back} of {c.other}.
+        </p>
+      ) : null}
     </section>
   );
 }

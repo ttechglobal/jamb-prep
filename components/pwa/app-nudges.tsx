@@ -5,46 +5,13 @@ import { useEffect, useState } from "react";
 import { ApkDialog } from "@/components/apk/apk-dialog";
 import { usePwa } from "@/components/pwa/pwa-provider";
 import { useApkOffer } from "@/hooks/use-apk";
+import { trackDaily } from "@/lib/analytics";
 import { apkDownloaded } from "@/lib/apk";
 import { useAppState } from "@/lib/app-state";
+import { markNudged, nudgeDue, nudgedThisSession, type NudgeKind } from "@/lib/pwa/nudge";
 import { Button } from "@/components/ui/button";
 
-type Kind = "offline" | "install" | "reminders";
-
 const DELAY_MS = 30_000; // a student gets settled before being asked anything
-const REPEAT_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
-
-const key = (kind: Kind) => `jp:nudge:${kind}`;
-
-function read(kind: Kind): { shown: number; at: number } {
-  try {
-    return JSON.parse(localStorage.getItem(key(kind)) ?? "") as { shown: number; at: number };
-  } catch {
-    return { shown: 0, at: 0 };
-  }
-}
-
-function due(kind: Kind) {
-  const { shown, at } = read(kind);
-  return Date.now() - at >= (shown === 0 ? 0 : REPEAT_AFTER_MS);
-}
-
-function markShown(kind: Kind) {
-  try {
-    localStorage.setItem(key(kind), JSON.stringify({ shown: read(kind).shown + 1, at: Date.now() }));
-    sessionStorage.setItem("jp:nudged", "1");
-  } catch {
-    // Private mode: the nudge may repeat, which is harmless.
-  }
-}
-
-const nudgedThisSession = () => {
-  try {
-    return sessionStorage.getItem("jp:nudged") === "1";
-  } catch {
-    return false;
-  }
-};
 
 /**
  * A soft ask that slides up inside the app, at most one per visit. We ask in our own words first
@@ -58,7 +25,7 @@ export function AppNudges() {
   const pwa = usePwa();
   const apk = useApkOffer();
   const { isGuest } = useAppState();
-  const [kind, setKind] = useState<Kind | null>(null);
+  const [kind, setKind] = useState<NudgeKind | null>(null);
   const [apkOpen, setApkOpen] = useState(false);
 
   const installable = pwa.canInstall || pwa.needsIosSteps;
@@ -67,17 +34,20 @@ export function AppNudges() {
   useEffect(() => {
     if (kind || nudgedThisSession()) return;
     const id = window.setTimeout(() => {
+      if (nudgedThisSession()) return; // The result screen may have asked while this was waiting.
       // The offline app comes first for a signed-in student on Android, once the file is ready and not yet downloaded here.
-      const next: Kind | null =
-        apk && !isGuest && !apkDownloaded() && due("offline")
+      const next: NudgeKind | null =
+        apk && !isGuest && !apkDownloaded() && nudgeDue("offline")
           ? "offline"
-          : installable && due("install")
+          : installable && nudgeDue("install")
             ? "install"
-            : remindable && due("reminders")
+            : remindable && nudgeDue("reminders")
               ? "reminders"
               : null;
       if (!next) return;
-      markShown(next);
+      markNudged(next);
+      if (next === "install") trackDaily("install_step", { step: "offered" });
+      if (next === "reminders") trackDaily("reminder_ask", { where: "popup" });
       setKind(next);
     }, DELAY_MS);
     return () => window.clearTimeout(id);

@@ -3,7 +3,7 @@ import { AdminPage } from "@/components/admin/gate";
 import { RefreshButton } from "@/components/admin/refresh-button";
 import { RevenueCard } from "@/components/admin/revenue-card";
 import { DailyChart, type DayPoint } from "@/components/admin/daily-chart";
-import { ComeBack, Features, Scores, StandsOut, type Insights } from "@/components/admin/insights";
+import { ComeBack, Features, InstallSteps, Scores, StandsOut, type Insights } from "@/components/admin/insights";
 import { LikelyToPay, type Likely } from "@/components/admin/likely-to-pay";
 import { PeriodNav, periodFrom, Th } from "@/components/admin/period-nav";
 import { adminRpc } from "@/lib/admin/data";
@@ -111,6 +111,7 @@ async function OverviewData({ searchParams }: { searchParams: Promise<{ days?: s
         <Funnel title="Sign-up funnel" sub={`Visitors at each step in the last ${days} days, from the landing page to a finished setup`} steps={o.funnel} />
         {o.study_plan ? <PlanSteps plan={o.study_plan} /> : null}
         {insights ? <Scores scores={insights.scores} days={days} /> : null}
+        {insights?.install ? <InstallSteps data={insights.install} /> : null}
       </div>
 
       <LikelyToPay rows={o.likely} taps={o.subscribe.people} countingTaps={o.subscribe.counting_since !== null} days={days} />

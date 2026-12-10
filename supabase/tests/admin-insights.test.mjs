@@ -22,6 +22,9 @@ try {
     const [{ applied }] = await tx`select to_regprocedure('private.admin_insights(int)') is not null as applied`;
     if (!applied) await tx.unsafe(readFileSync(MIGRATION, "utf8"));
 
+    // Only replaces functions, so it is safe to run again.
+    await tx.unsafe(readFileSync(new URL("../migrations/20261210000002_install_steps.sql", import.meta.url), "utf8"));
+
     const as = async (role) => {
       await tx.unsafe("reset role");
       await tx`select set_config('request.jwt.claims', '{}', true)`;
@@ -36,6 +39,21 @@ try {
       blocked = true;
     }
     check("the app cannot read the admin numbers", blocked);
+
+    // A member who joins now, is shown the prompt and installs.
+    await tx.unsafe("reset role");
+    const [member] = await tx`
+      select p.id from public.profiles p join auth.users u on u.id = p.id
+      where p.onboarded_at is not null and not u.is_anonymous limit 1`;
+    await tx`delete from public.events where user_id = ${member.id} and name in ('install_step', 'reminder_ask')`;
+    await as("service_role");
+    const [{ r: before }] = await tx`select public.admin_home(7) as r`;
+    await tx.unsafe("reset role");
+    await tx`select set_config('request.jwt.claims', ${JSON.stringify({ sub: member.id, role: "authenticated" })}, true)`;
+    await tx.unsafe("set local role authenticated");
+    for (const [name, props] of [["install_step", { step: "offered" }], ["install_step", { step: "offered" }], ["install_step", { step: "opened" }], ["reminder_ask", { where: "results" }]]) {
+      await tx`select public.track_event('zz-test-visitor-2', ${name}, ${tx.json(props)})`;
+    }
 
     await as("service_role");
     const [{ r }] = await tx`select public.admin_home(7) as r`;
@@ -56,6 +74,11 @@ try {
     check("Quick Five matches the rounds table", quick.started === raw.started && quick.people === raw.people, { quick, raw });
     check("no more people return than joined", i.cohorts.every((c) => c.back <= c.joined && c.week2 <= c.joined && c.practised <= c.joined), i.cohorts);
     check("reminder groups hold their returners", i.reminders.on_back <= i.reminders.on && i.reminders.off_back <= i.reminders.off, i.reminders);
+    const steps = (x) => x.insights.install;
+    const more = (k) => steps(r)[k] - steps(before)[k];
+    check("install steps count members once", more("offered") === 1 && more("installed") === 1 && more("asked") === 1 && more("tapped") === 0, steps(r));
+    const c = steps(r).compare;
+    check("comparison groups hold their returners", c.installed_back <= c.installed && c.other_back <= c.other, c);
     check("six score counts", Array.isArray(i.scores) && i.scores.length === 6, i.scores);
     check("the top ambassador is part of the referred", !i.sources.top || i.sources.top.joined <= i.sources.referred, i.sources);
     throw new Rollback();

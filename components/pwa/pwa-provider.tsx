@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { trackDaily } from "@/lib/analytics";
 import { useAppState } from "@/lib/app-state";
 import { currentSubscription, disableReminders, enableReminders, pushSupported, relinkReminders } from "@/lib/pwa/push";
 
@@ -42,6 +43,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
       window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
     setInstalled(standalone);
     setStandalone(standalone);
+    if (standalone) trackDaily("install_step", { step: "opened" });
     setIos(/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
 
     const onPrompt = (e: Event) => {
@@ -49,6 +51,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
       setEvent(e as BeforeInstallPromptEvent);
     };
     const onInstalled = () => {
+      trackDaily("install_step", { step: "installed" });
       setInstalled(true);
       setEvent(null);
     };
@@ -80,6 +83,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
 
   const install = useCallback(async () => {
     if (!event) return;
+    trackDaily("install_step", { step: "tapped" });
     await event.prompt();
     const { outcome } = await event.userChoice;
     if (outcome === "accepted") {
