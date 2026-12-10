@@ -1,26 +1,19 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import { AdminPage } from "@/components/admin/gate";
 import { RefreshButton } from "@/components/admin/refresh-button";
+import { RevenueCard } from "@/components/admin/revenue-card";
 import { DailyChart, type DayPoint } from "@/components/admin/daily-chart";
+import { ComeBack, Features, Scores, StandsOut, type Insights } from "@/components/admin/insights";
 import { LikelyToPay, type Likely } from "@/components/admin/likely-to-pay";
 import { PeriodNav, periodFrom, Th } from "@/components/admin/period-nav";
 import { adminRpc } from "@/lib/admin/data";
 import { naira } from "@/lib/admin/premium";
-import { MODE_LABEL } from "@/lib/engine/presets";
 import { cn } from "@/lib/utils";
-
-interface Mode {
-  mode: keyof typeof MODE_LABEL | "path" | "plan";
-  started: number;
-  completed: number;
-  students: number;
-}
 
 interface Overview {
   days: number;
   funnel: { step: string; visitors: number }[];
   daily: DayPoint[];
-  modes: Mode[];
   users: {
     members: number;
     joined: number;
@@ -47,19 +40,9 @@ interface Home extends Overview {
   study_plan?: { built: number; practised: number; starred: number; week_done: number; tapped: number; paid: number };
   subscribe: { people: number; counting_since: string | null };
   /** Missing until the database change is applied. */
-  sections?: { section: string; people: number }[];
-  sections_since?: string | null;
-  read: {
-    opened_read: number;
-    opened_lesson: number;
-    lessons_opened: number;
-    finished_students: number;
-    lessons_finished: number;
-    counting_since: string | null;
-  };
+  insights?: Insights;
 }
 
-const KIND_LABEL: Record<string, string> = { ...MODE_LABEL, plan: "Study plan", path: "All topics" };
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
 
 export default function AdminOverviewPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
@@ -71,7 +54,8 @@ export default function AdminOverviewPage({ searchParams }: { searchParams: Prom
 }
 
 async function OverviewData({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
-  const days = periodFrom((await searchParams).days);
+  // A week by default, so what happened before the latest changes does not hide what is happening now.
+  const days = periodFrom((await searchParams).days ?? "7");
   // The whole page is one call.
   const result = await adminRpc<Home>("admin_home", { p_days: days });
   if (!result) return (
@@ -81,7 +65,7 @@ async function OverviewData({ searchParams }: { searchParams: Promise<{ days?: s
       </div>
     );
   const o = result.data;
-  const modes = o.modes;
+  const insights = o.insights;
 
   return (
     <div className="space-y-5">
@@ -94,11 +78,25 @@ async function OverviewData({ searchParams }: { searchParams: Promise<{ days?: s
       <section aria-label="Key numbers" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Card label="Members" value={o.users.members} note="signed up and set up" />
         <Card label="New members" value={o.users.joined} now={o.users.joined} before={o.joined_before} days={days} />
+        {insights ? (
+          <Card label="Answered a question" value={insights.active} now={insights.active} before={insights.active_before} days={days} />
+        ) : (
+          <Card label="Active this week" value={o.users.active_7d} note={`${o.users.active_today} today`} />
+        )}
+        <Card label="Came back" value={o.users.practised_on_2plus_days} note={`practised on 2+ of the last ${days} days`} />
         <Card label="Premium" value={o.users.premium_active} note={`${o.users.payers} ever paid · ${pct(o.users.payers, o.users.members)}% of members`} />
-        <Card label="Revenue" value={naira(o.users.revenue_kobo)} note="all time" />
-        <Card label="Active this week" value={o.users.active_7d} note={`${o.users.active_today} today`} />
-        <Card label="Came back" value={o.users.practised_on_2plus_days} note="practised on 2+ days" />
+        <RevenueCard value={naira(o.users.revenue_kobo)} />
       </section>
+
+      {insights ? (
+        <>
+          <StandsOut data={insights} days={days} />
+          <Features rows={insights.features} days={days} />
+          <ComeBack cohorts={insights.cohorts} reminders={insights.reminders} today={o.daily[o.daily.length - 1].day} />
+        </>
+      ) : (
+        <p role="status" className="game-card p-4 text-sm">The new insights appear once the latest database change is applied.</p>
+      )}
 
       <NewStudents rows={o.newcomers} days={days} />
 
@@ -112,82 +110,11 @@ async function OverviewData({ searchParams }: { searchParams: Promise<{ days?: s
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <Funnel title="Sign-up funnel" sub={`Visitors at each step in the last ${days} days, from the landing page to a finished setup`} steps={o.funnel} />
         {o.study_plan ? <PlanSteps plan={o.study_plan} /> : null}
+        {insights ? <Scores scores={insights.scores} days={days} /> : null}
       </div>
 
-      <section className="game-card p-4" aria-labelledby="modes-t">
-        <h2 id="modes-t" className="text-lg font-semibold">What people practise</h2>
-        <p className="text-sm text-muted-foreground">
-          <span className="mr-1 inline-block size-2.5 rounded-sm bg-brand-bright/35 align-middle" /> started
-          <span className="mx-1 ml-3 inline-block size-2.5 rounded-sm bg-primary align-middle" /> finished
-        </p>
-        {modes.length ? (
-          <ul className="mt-3 space-y-3">
-            {modes.map((m) => (
-              <li key={m.mode}>
-                <div className="flex items-baseline gap-2 text-sm">
-                  <span className="font-semibold">{KIND_LABEL[m.mode] ?? m.mode}</span>
-                  <span className="ml-auto text-muted-foreground">
-                    {m.completed} of {m.started} finished ({pct(m.completed, m.started)}%) · {m.students} {m.students === 1 ? "student" : "students"}
-                  </span>
-                </div>
-                <div className="mt-1 h-3 rounded-full bg-muted">
-                  <div className="relative h-3 rounded-full bg-brand-bright/35" style={{ width: `${pct(m.started, Math.max(...modes.map((x) => x.started)))}%` }}>
-                    <div className="absolute inset-y-0 left-0 rounded-full bg-primary" style={{ width: `${pct(m.completed, m.started)}%` }} />
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-2 text-muted-foreground">No rounds in this period yet.</p>
-        )}
-      </section>
-
-      {o.sections ? <Sections rows={o.sections} since={o.sections_since ?? null} days={days} /> : null}
-
       <LikelyToPay rows={o.likely} taps={o.subscribe.people} countingTaps={o.subscribe.counting_since !== null} days={days} />
-
-      <ReadUsage read={o.read} days={days} />
     </div>
-  );
-}
-
-const SECTION_LABEL: Record<string, string> = {
-  practice: "Practice",
-  plan: "Study plan",
-  topics: "All topics",
-  read: "Read",
-  novel: "JAMB novel",
-  games: "Games list",
-  ranks: "Ranks",
-  progress: "My progress",
-  study: "Study timer",
-};
-
-/** Which parts of the app students open. A game that was played shows by name. */
-function Sections({ rows, since, days }: { rows: NonNullable<Home["sections"]>; since: string | null; days: number }) {
-  const most = Math.max(1, ...rows.map((r) => r.people));
-  const from = since ? new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", timeZone: "Africa/Lagos" }).format(new Date(since)) : null;
-  return (
-    <section className="game-card p-4" aria-labelledby="sections-t">
-      <h2 id="sections-t" className="text-lg font-semibold">Where students go</h2>
-      <p className="text-sm text-muted-foreground">
-        People who opened each part in the last {days} days. {from ? `Counted since ${from}.` : "Counted from now on."}
-      </p>
-      <ul className="mt-3 space-y-2">
-        {rows.map((r) => (
-          <li key={r.section}>
-            <div className="flex items-baseline gap-2 text-sm">
-              <span className="font-medium">{SECTION_LABEL[r.section] ?? r.section.replace(/^game:/, "Game: ").replace(/-/g, " ")}</span>
-              <span className="ml-auto font-display text-lg font-semibold leading-none">{r.people}</span>
-            </div>
-            <div className="mt-1 h-3 rounded-full bg-muted">
-              <div className="h-3 rounded-full bg-primary" style={{ width: `${Math.max(2, (r.people / most) * 100)}%` }} />
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 
@@ -266,28 +193,6 @@ function NewStudents({ rows, days }: { rows: Newcomers[]; days: number }) {
       ) : (
         <p className="mt-2 text-sm text-muted-foreground">Nobody joined in this period.</p>
       )}
-    </section>
-  );
-}
-
-function ReadUsage({ read, days }: { read: Home["read"]; days: number }) {
-  const since = read.counting_since
-    ? new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", timeZone: "Africa/Lagos" }).format(new Date(read.counting_since))
-    : null;
-  return (
-    <section aria-labelledby="read-t">
-      <h2 id="read-t" className="text-lg font-semibold">
-        Read
-      </h2>
-      <p className="text-sm text-muted-foreground">
-        Last {days} days. {since ? `Opening has been counted since ${since}.` : "Opening is counted from now on. Nothing has arrived yet."}
-      </p>
-      <div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Card label="Opened Read" value={read.opened_read} note="people who saw the Read page" />
-        <Card label="Opened a lesson" value={read.opened_lesson} note={`${read.lessons_opened} lesson opens`} />
-        <Card label="Finished a lesson" value={read.finished_students} note="members who reached the end" />
-        <Card label="Lessons finished" value={read.lessons_finished} note="counted once per student" />
-      </div>
     </section>
   );
 }
