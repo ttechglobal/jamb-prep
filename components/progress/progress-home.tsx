@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Check, Loader2, Minus, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Loader2, Minus, TrendingDown, TrendingUp } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { Accuracy, BAR, RANGES, SUBJECT_MIN, WEAK, level, loadAnalytics, percent, type Analytics, type Days, type Range, type Tally, type Topic } from "@/components/progress/accuracy";
@@ -304,14 +304,15 @@ function Subjects({ data, days, subjectIds }: { data: Analytics; days: Days; sub
           const diff = p !== null && before !== null ? p - before : null;
           return (
             <li key={id} className="border-t-2 py-3 first:border-t-0">
-              <div className="flex items-center gap-3">
+              <Link href={`/progress/${id}`} className="flex min-h-11 items-center gap-3" aria-label={`${SUBJECTS.find((s) => s.id === id)?.name}, topic by topic`}>
                 <SubjectIcon id={id} className="size-9 rounded-lg" iconClassName="size-4" />
                 <p className="min-w-0 flex-1 truncate font-semibold">
                   {SUBJECTS.find((s) => s.id === id)?.name}
                   {id === lowest && (p ?? 100) < WEAK ? <span className="ml-2 rounded-full bg-gold-soft px-2 py-0.5 align-middle text-xs font-bold text-gold-ink">Work on this</span> : null}
                 </p>
                 <span className="font-display text-xl font-semibold">{p === null ? (t?.answered ? "–" : "Not tried") : `${p}%`}</span>
-              </div>
+                <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+              </Link>
               <div aria-hidden className="mt-2 h-2.5 overflow-hidden rounded-full bg-muted">
                 {p === null ? null : <div className={cn("h-full rounded-full", BAR[level(p)])} style={{ width: `${Math.max(p, 3)}%` }} />}
               </div>
