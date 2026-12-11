@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, BookOpen, CalendarDays, ChartColumn, Handshake, LayoutDashboard, LibraryBig, Menu, School, Settings, Users, X } from "lucide-react";
+import { Bell, BookOpen, CalendarDays, ChartColumn, Gift, Handshake, LayoutDashboard, LibraryBig, Menu, School, Settings, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -13,6 +13,7 @@ const ITEMS = [
   { href: "/admin/study", label: "Subjects", icon: BookOpen },
   { href: "/admin/users", label: "Students", icon: Users },
   { href: "/admin/ambassadors", label: "Ambassadors", icon: Handshake },
+  { href: "/admin/rewards", label: "Rewards", icon: Gift },
 ];
 
 /** Looked after now and then, so they sit apart from the numbers. */

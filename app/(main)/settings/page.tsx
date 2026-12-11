@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { PriceText } from "@/components/premium/price";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Pencil, Target } from "lucide-react";
+import { ChevronRight, Gift, Pencil, Target } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { LevelBar, SubjectIcon } from "@/components/game/game-ui";
@@ -248,6 +248,16 @@ function SettingsForm({ email, profile, startWith, editStudy }: { email: string;
 
       <StudyTimes startEditing={editStudy} />
 
+      <Link href="/invite" className="game-card game-tap flex items-center gap-3 p-4">
+        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-gold-soft text-gold-ink">
+          <Gift className="size-5" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-medium leading-tight">Invite and earn</span>
+          <span className="block text-sm text-muted-foreground">Points for airtime and data</span>
+        </span>
+        <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+      </Link>
       <DeviceSettings />
 
       <section className="game-card flex items-center gap-3 p-4">

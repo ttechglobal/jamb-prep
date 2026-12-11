@@ -250,3 +250,14 @@ export async function closeReport(form: FormData) {
   if (error) throw new Error("Couldn't close the report. Try again.");
   updateTag(ADMIN_TAG);
 }
+
+/** Settles a reward request after the airtime or data was sent by hand, or turns it down and returns the points. */
+export async function resolveReward(form: FormData) {
+  if (!(await isAdmin())) return;
+  const id = String(form.get("id") ?? "");
+  const status = form.get("status") === "rejected" ? "rejected" : "paid";
+  if (!UUID.test(id)) return;
+  const { error } = await adminDb().rpc("admin_resolve_redemption", { p_id: id, p_status: status });
+  if (error) throw new Error("Couldn't save. Try again.");
+  updateTag(ADMIN_TAG);
+}
