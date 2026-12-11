@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Settings } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { LevelBar } from "@/components/game/game-ui";
-import { StudyArt, TABS, isTabActive } from "@/components/layout/bottom-nav";
+import { GAMES_TAB, StudyArt, TABS, isTabActive } from "@/components/layout/bottom-nav";
 import { useAppState } from "@/lib/app-state";
 import { isFocusedPage } from "@/lib/games/session-route";
 import { clock, useStudyTimer } from "@/lib/study/session";
@@ -14,9 +14,11 @@ import { HOME_HREF } from "@/lib/path/flag";
 
 /** The sidebar order: the study timer sits with the other ways to learn. */
 const ITEMS = [
-  ...TABS.filter((t) => t.href !== "/games" && t.href !== "/leaderboard"),
+  ...TABS.filter((t) => t.href !== "/progress" && t.href !== "/leaderboard"),
   { href: "/study", label: "Study", Art: StudyArt },
-  ...TABS.filter((t) => t.href === "/games" || t.href === "/leaderboard").map((t) => (t.href === "/leaderboard" ? { ...t, label: "Leaderboard" } : t)),
+  GAMES_TAB,
+  ...TABS.filter((t) => t.href === "/progress"),
+  ...TABS.filter((t) => t.href === "/leaderboard").map((t) => ({ ...t, label: "Leaderboard" })),
 ];
 
 /** Desktop navigation: a left sidebar with the student's level at the bottom. Phones and tablets keep the top and bottom bars. */
@@ -35,7 +37,7 @@ export function AppSidebar() {
       <nav aria-label="Main" className="flex-1 overflow-y-auto px-3">
         <ul className="flex flex-col gap-1">
           {ITEMS.map(({ href, label, Art }) => {
-            const active = isTabActive(href, pathname);
+            const active = isTabActive(href, pathname, true);
             return (
               <li key={href}>
                 <Link

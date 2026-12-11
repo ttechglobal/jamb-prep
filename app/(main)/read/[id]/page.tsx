@@ -35,6 +35,7 @@ import { READ_XP } from "@/lib/read/xp";
 import { cn } from "@/lib/utils";
 import { matchTopic } from "@/lib/read/match";
 import { setLastRead } from "@/lib/read/last";
+import { useLessonStop } from "@/lib/read/track";
 import type { ReadLesson } from "@/lib/read/types";
 import { shortTitle } from "@/lib/read/title";
 
@@ -106,7 +107,7 @@ export default function ReaderPage() {
   if (lesson.format === "embed") {
     return (
       <>
-        <LessonOpened key={`seen-${lesson.id}`} id={lesson.id} />
+        <LessonOpened key={`seen-${lesson.id}`} lesson={lesson} />
         <LessonScreen key={lesson.id} lesson={lesson} topicId={topic?.id ?? null} />
       </>
     );
@@ -119,7 +120,8 @@ export default function ReaderPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <LessonOpened key={lesson.id} id={lesson.id} />
+      <LessonOpened key={lesson.id} lesson={lesson} />
+      <PartsReached key={`parts-${lesson.id}`} lesson={lesson} step={step} />
       <Link href="/read" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" aria-hidden /> All notes
       </Link>
@@ -181,10 +183,21 @@ export default function ReaderPage() {
 }
 
 /** Counts a lesson as opened, once per visit to the site. Only rendered when the student can actually read it. */
-function LessonOpened({ id }: { id: string }) {
+function LessonOpened({ lesson }: { lesson: ReadLesson }) {
+  const { id, subjectSlug, title } = lesson;
   useEffect(() => {
-    trackOnce("lesson_open", { lesson: id }, `lesson_open:${id}`);
-  }, [id]);
+    trackOnce("lesson_open", { lesson: id, subject: subjectSlug, title: title.slice(0, 80) }, `lesson_open:${id}`);
+  }, [id, subjectSlug, title]);
+  return null;
+}
+
+/** For the lesson shown part by part: how far the student has got is the part they are on. */
+function PartsReached({ lesson, step }: { lesson: ReadLesson; step: number }) {
+  const reach = useLessonStop(lesson);
+  const total = lesson.sections.length;
+  useEffect(() => {
+    if (total > 0) reach((step + 1) / total);
+  }, [reach, step, total]);
   return null;
 }
 
@@ -219,6 +232,8 @@ function LessonScreen({ lesson, topicId }: { lesson: ReadLesson; topicId: string
   const [content, setContent] = useState<KPLesson | null | undefined>(undefined);
   const [frac, setFrac] = useState(0);
   const { done, award, finish } = useFinish(lesson.id);
+  const reach = useLessonStop(lesson);
+  useEffect(() => reach(done ? 1 : frac), [reach, done, frac]);
 
   useEffect(() => {
     let live = true;

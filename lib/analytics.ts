@@ -5,7 +5,7 @@ import { supabase } from "@/lib/supabase/client";
  * A random visitor id lets us follow one browser from the landing page to sign-up. It holds no name,
  * email or answers. Tracking must never get in the student's way, so every failure is swallowed.
  */
-export type EventName = "landing_view" | "start_click" | "register_view" | "register_submitted" | "onboarding_done" | "read_view" | "lesson_open" | "subscribe_tap" | "section_view" | "install_step" | "reminder_ask";
+export type EventName = "landing_view" | "start_click" | "register_view" | "register_submitted" | "onboarding_done" | "read_view" | "lesson_open" | "lesson_stop" | "subscribe_tap" | "section_view" | "install_step" | "reminder_ask";
 
 const VISITOR_KEY = "jp:vid";
 

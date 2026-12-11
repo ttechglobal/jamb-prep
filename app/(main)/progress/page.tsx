@@ -1,6 +1,5 @@
-import { redirect } from "next/navigation";
+import { ProgressHome } from "@/components/progress/progress-home";
 
-/** Progress now lives on the profile page. This keeps old links and bookmarks working. */
 export default function ProgressPage() {
-  redirect("/settings");
+  return <ProgressHome />;
 }

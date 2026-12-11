@@ -62,6 +62,16 @@ function PathArt() {
   );
 }
 
+function ProgressArt() {
+  return (
+    <svg viewBox="0 0 48 48" className="size-full" aria-hidden>
+      <rect x="6" y="26" width="9" height="16" rx="2.5" fill="#F87171" {...stroke} />
+      <rect x="19.500" y="16" width="9" height="26" rx="2.5" fill="#FACC15" {...stroke} />
+      <rect x="33" y="6" width="9" height="36" rx="2.5" fill="#22C55E" {...stroke} />
+    </svg>
+  );
+}
+
 function ReadArt() {
   return (
     <svg viewBox="0 0 48 48" className="size-full" aria-hidden>
@@ -89,15 +99,20 @@ export const TABS = [
   { href: "/practice", label: "Practice", Art: PracticeArt },
   { href: "/plan", label: "Plan", Art: PathArt },
   { href: "/read", label: "Read", Art: ReadArt },
-  { href: "/games", label: "Games", Art: GamesArt },
+  { href: "/progress", label: "Progress", Art: ProgressArt },
   { href: "/leaderboard", label: "Ranks", Art: RanksArt },
 ];
+
+/** Games has no slot in the phone's bottom bar: it is a tab inside Practice. Desktop navigation still lists it. */
+export const GAMES_TAB = { href: "/games", label: "Games", Art: GamesArt };
 
 /** While someone is playing a game level the bar steps aside, like it does in a practice round. */
 
 /** All topics sits under Plan, so that tab stays lit there. */
-export const isTabActive = (href: string, pathname: string) => {
+export const isTabActive = (href: string, pathname: string, desktop = false) => {
   const under = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
+  // On a phone Games lives inside Practice, so Practice stays lit there.
+  if (href === "/practice" && !desktop && under("/games")) return true;
   return under(href) || (href === "/plan" && (under("/path") || under("/community")));
 };
 

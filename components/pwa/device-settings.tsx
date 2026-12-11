@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { Bell, BellOff, Download, Share, WifiOff } from "lucide-react";
 import { useState } from "react";
 import { ApkDialog } from "@/components/apk/apk-dialog";
 import { useApkOffer } from "@/hooks/use-apk";
 import { usePwa } from "@/components/pwa/pwa-provider";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 /** The Profile page's home for the app and reminder options, so they can always be found again. */
 export function DeviceSettings() {
@@ -55,6 +56,10 @@ export function DeviceSettings() {
           <Button variant="outline" size="lg" onClick={pwa.install}>
             Install
           </Button>
+        ) : !pwa.installed ? (
+          <Link href="/install" className={buttonVariants({ variant: "outline", size: "lg" })}>
+            How
+          </Link>
         ) : null}
       </div>
 

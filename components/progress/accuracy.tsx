@@ -14,34 +14,43 @@ import { supabase } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 /** Rules in ../jambprep-design/progress/SPEC.md. */
-const RANGES = [7, 14, 30] as const;
-type Days = (typeof RANGES)[number];
-const SUBJECT_MIN = 5;
-const STRONG = 70;
-const WEAK = 50;
+export const RANGES = [7, 14, 30] as const;
+export type Days = (typeof RANGES)[number];
+export const SUBJECT_MIN = 5;
+export const STRONG = 70;
+export const WEAK = 50;
 const SHOWN = 5;
 const PRACTICE_COUNT = 10;
 
-interface Tally {
+export interface Tally {
   answered: number;
   correct: number;
 }
-interface Topic extends Tally {
+export interface Topic extends Tally {
   topicId: string;
   name: string;
   subjectId: string;
 }
-interface Range extends Tally {
+export interface Range extends Tally {
   days: number;
   subjects: (Tally & { subjectId: string })[];
   /** Only topics with enough answers to judge: the server leaves the rest out. */
   topics: Topic[];
 }
-type Analytics = Record<`${Days}`, Range>;
+export type Analytics = Record<`${Days}`, Range>;
 
-const percent = (t: Tally) => Math.round((t.correct / t.answered) * 100);
-const level = (p: number) => (p >= STRONG ? "strong" : p >= WEAK ? "middle" : "weak");
-const BAR = { strong: "bg-primary", middle: "bg-gold", weak: "bg-destructive" } as const;
+export const percent = (t: Tally) => Math.round((t.correct / t.answered) * 100);
+export const level = (p: number) => (p >= STRONG ? "strong" : p >= WEAK ? "middle" : "weak");
+export const BAR = { strong: "bg-primary", middle: "bg-gold", weak: "bg-destructive" } as const;
+
+/** The student's numbers for the last 7, 14 and 30 days. Cached, so every screen that shows them shares one request. */
+export function loadAnalytics() {
+  return cached("user:analytics", 5 * MINUTE, async () => {
+    const { data, error } = await supabase().rpc("get_my_analytics");
+    if (error) throw error;
+    return data as Analytics;
+  });
+}
 
 /** Percent correct over the last 7, 14 or 30 days, by subject and by topic. One request covers all three. */
 export function Accuracy() {

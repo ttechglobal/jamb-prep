@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Bell, Download, Share, WifiOff, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ApkDialog } from "@/components/apk/apk-dialog";
@@ -9,7 +10,7 @@ import { trackDaily } from "@/lib/analytics";
 import { apkDownloaded } from "@/lib/apk";
 import { useAppState } from "@/lib/app-state";
 import { markNudged, nudgeDue, nudgedThisSession, type NudgeKind } from "@/lib/pwa/nudge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 const DELAY_MS = 30_000; // a student gets settled before being asked anything
 
@@ -119,8 +120,13 @@ export function AppNudges() {
                     Install app
                   </Button>
                 ) : null}
+                {pwa.canInstall ? null : (
+                  <Link href="/install" onClick={close} className={buttonVariants({ size: "lg" })}>
+                    Show me how
+                  </Link>
+                )}
                 <Button variant="ghost" size="lg" onClick={close}>
-                  {pwa.canInstall ? "Not now" : "Got it"}
+                  Not now
                 </Button>
               </div>
             </>

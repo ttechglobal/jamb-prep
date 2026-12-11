@@ -19,6 +19,7 @@ const NAV = [
   { href: "/read", label: "Read" },
   { href: "/study", label: "Study" },
   { href: "/games", label: "Games" },
+  { href: "/progress", label: "Progress" },
   { href: "/leaderboard", label: "Leaderboard" },
 ];
 
@@ -37,7 +38,7 @@ export function AppHeader() {
             <Link
               key={item.href}
               href={item.href}
-              aria-current={isTabActive(item.href, pathname) ? "page" : undefined}
+              aria-current={isTabActive(item.href, pathname, true) ? "page" : undefined}
               className={cn(
                 "rounded-xl px-3 py-2 font-display font-semibold text-muted-foreground transition-colors hover:text-foreground",
                 "aria-[current=page]:bg-secondary aria-[current=page]:text-secondary-foreground",

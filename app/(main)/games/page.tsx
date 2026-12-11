@@ -1,5 +1,6 @@
 import { BookOpenText, Sigma } from "lucide-react";
 import Link from "next/link";
+import { PracticeTabs } from "@/components/practice/practice-tabs";
 
 const WORLDS = [
   { href: "/games/english", name: "English World", line: "Grammar, vocabulary, sounds and idioms, learnt by playing.", Icon: BookOpenText, tint: "bg-sky-soft text-sky" },
@@ -10,6 +11,7 @@ export default function GamesPage() {
   const card = "game-card game-tap flex items-center gap-3 p-4 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
   return (
     <div className="mx-auto max-w-xl">
+      <PracticeTabs active="games" />
       <header className="mb-5">
         <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">Games</h1>
         <p className="mt-0.5 text-muted-foreground">Pick a world.</p>

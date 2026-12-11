@@ -5,6 +5,7 @@ import { BookOpenCheck, ChevronRight, Clock, Loader2, Route, Trophy, Zap } from 
 import { useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { PartnerCard } from "@/components/partners/partner-card";
+import { PracticeTabs } from "@/components/practice/practice-tabs";
 import { FreeNotice } from "@/components/premium/free-notice";
 import { PremiumLine } from "@/components/premium/premium-card";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,7 @@ export default function PracticePage() {
 
   return (
     <div>
+      <PracticeTabs active="practice" />
       <h1 className="mb-4 text-3xl font-semibold leading-tight sm:text-4xl lg:mb-6">Practice</h1>
 
       <div className="flex flex-col gap-4">

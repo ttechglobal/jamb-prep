@@ -1,10 +1,13 @@
 "use client";
 
-import { Smartphone } from "lucide-react";
+import Link from "next/link";
+import { Download, Smartphone } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ApkDialog } from "@/components/apk/apk-dialog";
 import { InstallButton } from "@/components/pwa/install-button";
-import { Button } from "@/components/ui/button";
+import { usePwa } from "@/components/pwa/pwa-provider";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { useApkOffer } from "@/hooks/use-apk";
 import { savedReferral } from "@/lib/referral/client";
 
@@ -15,6 +18,7 @@ import { savedReferral } from "@/lib/referral/client";
  */
 export function LandingInstall({ referred, className }: { referred: boolean; className?: string }) {
   const offer = useApkOffer();
+  const { canInstall, installed } = usePwa();
   const [open, setOpen] = useState(false);
   const [earlier, setEarlier] = useState(false);
 
@@ -35,5 +39,12 @@ export function LandingInstall({ referred, className }: { referred: boolean; cla
       </>
     );
   }
-  return <InstallButton className={className} />;
+  if (canInstall || installed) return <InstallButton className={className} />;
+  // The browser has no install dialog to open (an iPhone, or not yet offered), so the install page shows the steps.
+  return (
+    <Link href="/install" className={cn(buttonVariants({ variant: "ghost", size: "lg" }), className)}>
+      <Download aria-hidden />
+      Install app
+    </Link>
+  );
 }
