@@ -10,7 +10,9 @@ import { useReadData } from "@/hooks/use-read-data";
 import { useStartSession } from "@/hooks/use-start-session";
 import { useAppState } from "@/lib/app-state";
 import { SUBJECTS } from "@/lib/catalog";
+import { MINUTE, cached } from "@/lib/cache";
 import { data as source } from "@/lib/data";
+import { supabase } from "@/lib/supabase/client";
 import { subjectPractice, quickFive } from "@/lib/engine/presets";
 import { matchTopic } from "@/lib/read/match";
 import type { Topic } from "@/lib/types";
@@ -18,7 +20,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * One subject, topic by topic. Design: the "Subject" screen on the canvas, ../jambprep-design/progress/SPEC.md.
- * The six-week line is not built: it needs weekly totals the server does not send yet.
+ * The six-week line comes from get_my_weekly (one call for this subject, cached).
  */
 const PRACTICE_COUNT = 10;
 const sub = (a: Tally, b: Tally | undefined): Tally => ({ answered: a.answered - (b?.answered ?? 0), correct: a.correct - (b?.correct ?? 0) });
@@ -31,6 +33,7 @@ export function SubjectProgress() {
   const [days, setDays] = useState<Days>(30);
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [topics, setTopics] = useState<Topic[] | null>(null);
+  const [weeks, setWeeks] = useState<Tally[] | null>(null);
   const [failed, setFailed] = useState(false);
   const read = useReadData();
   const { start, starting } = useStartSession();
@@ -41,6 +44,13 @@ export function SubjectProgress() {
     loadAnalytics()
       .then((d) => live && setAnalytics(d))
       .catch(() => live && setFailed(true));
+    cached(`user:weekly:${subject.id}`, 5 * MINUTE, async () => {
+      const { data, error } = await supabase().rpc("get_my_weekly", { p_subject: subject.id });
+      if (error || !Array.isArray(data)) throw error ?? new Error("weekly");
+      return data as Tally[];
+    })
+      .then((w) => live && setWeeks(w))
+      .catch(() => {});
     source
       .listTopics(subject.id)
       .then((t) => live && setTopics(t))
@@ -177,6 +187,7 @@ export function SubjectProgress() {
                 </Button>
               </div>
             )}
+            {weeks ? <WeeklyLine weeks={weeks} /> : null}
             {!mine ? <p className="mt-2 text-xs text-muted-foreground">This is not one of your subjects.</p> : null}
           </section>
 
@@ -238,6 +249,41 @@ export function SubjectProgress() {
           ) : null}
         </>
       )}
+    </div>
+  );
+}
+
+/** Percent correct in each of the last six weeks (rolling 7-day blocks). Weeks with too few answers leave a gap. */
+function WeeklyLine({ weeks }: { weeks: Tally[] }) {
+  const points = weeks.map((w, i) => (w.answered >= SUBJECT_MIN ? { i, p: percent(w) } : null));
+  const real = points.filter((x): x is { i: number; p: number } => x !== null);
+  if (real.length < 2) return null;
+  const W = 300;
+  const H = 56;
+  const x = (i: number) => (i / (weeks.length - 1)) * W;
+  const y = (p: number) => H - 4 - (p / 100) * (H - 8);
+  // A new stroke starts after each gap, so a missing week is never drawn as a score.
+  const strokes: string[] = [];
+  let open = false;
+  for (const pt of points) {
+    if (!pt) {
+      open = false;
+      continue;
+    }
+    strokes.push(`${open ? "L" : "M"}${x(pt.i).toFixed(1)} ${y(pt.p).toFixed(1)}`);
+    open = true;
+  }
+  const first = real[0];
+  const last = real[real.length - 1];
+  return (
+    <div className="mt-4 border-t-2 pt-3">
+      <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`Percent correct by week over the last six weeks, from ${first.p} to ${last.p} percent`}>
+        <path d={strokes.join(" ")} fill="none" stroke="var(--color-primary)" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <div className="mt-1 flex justify-between text-xs text-muted-foreground">
+        <span>6 weeks ago</span>
+        <span>This week</span>
+      </div>
     </div>
   );
 }
