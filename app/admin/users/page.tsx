@@ -44,6 +44,10 @@ async function UsersData({ searchParams }: { searchParams: Params }) {
           <h1 className="text-3xl font-semibold">Students</h1>
           <p className="text-muted-foreground">Who should I message today?</p>
         </div>
+        <p className="game-card ml-auto px-4 py-2 text-sm font-semibold text-muted-foreground">
+          <span className="mr-2 font-display text-2xl font-semibold text-foreground">{o.total}</span>
+          total students
+        </p>
         <RefreshButton at={result.at} />
       </div>
 

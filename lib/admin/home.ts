@@ -33,6 +33,8 @@ export interface Home {
   };
   /** Missing until the database change is applied. */
   today?: {
+    /** Missing until the database change of 12 Dec is applied. */
+    members?: number;
     quiet_once: number;
     reports: number;
     reminder_members: number;

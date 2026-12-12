@@ -53,7 +53,8 @@ async function OverviewData() {
   return (
     <div className="space-y-5">
       {header}
-      <section aria-label={`The last ${DAYS} days`} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section aria-label={`The last ${DAYS} days`} className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+        <Card label="Total members" value={o.today?.members ?? "–"} note="everyone who has signed up" />
         <Card label="New members" value={o.users.joined} note={`joined in the last ${DAYS} days`} before={o.joined_before} now={o.users.joined} />
         <Card label="Practised" value={i?.active ?? "–"} note="answered a question" before={i?.active_before} now={i?.active} />
         <Card label="Came back" value={could ? `${pct(back, could)}%` : "–"} note={`${back} of ${could} members practised again on a later day`} />

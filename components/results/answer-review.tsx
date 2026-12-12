@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Grid3x3, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Meter } from "@/components/game/game-ui";
+import { FreePlanLine } from "@/components/premium/free-line";
 import { AnswerFeedback } from "@/components/session/answer-feedback";
 import { QuestionView } from "@/components/session/question-view";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -163,6 +164,7 @@ export function AnswerReview({
               onSelect={() => {}}
             />
             <AnswerFeedback reveal={row.reveal} selected={row.selected} />
+            {isLast ? <FreePlanLine /> : null}
           </div>
         ) : (
           <div className="game-card mt-4 p-6 text-center">

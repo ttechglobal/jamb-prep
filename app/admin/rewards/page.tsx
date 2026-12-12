@@ -4,6 +4,7 @@ import { AdminPage } from "@/components/admin/gate";
 import { formatDate } from "@/components/admin/period-nav";
 import { RefreshButton } from "@/components/admin/refresh-button";
 import { Button } from "@/components/ui/button";
+import { accountLabel } from "@/lib/auth/phone";
 import { adminRpc } from "@/lib/admin/data";
 
 interface Req {
@@ -24,6 +25,19 @@ interface Page {
   points_held: number;
   inviters: number;
   friends: number;
+  /** Missing until the database change of 12 Dec is applied. */
+  opened?: number;
+  who?: Inviter[];
+}
+interface Inviter {
+  id: string;
+  name: string;
+  email: string | null;
+  invited: number;
+  practised: number;
+  paid: number;
+  points: number;
+  friends: string[];
 }
 
 export default function AdminRewardsPage() {
@@ -89,9 +103,10 @@ async function Data() {
       </AdminCard>
 
       <AdminCard title="So far" sub="Points are only ever a promise until you pay them out.">
-        <dl className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <dl className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {(
             [
+              ["Opened Invite", d.opened === undefined ? "–" : String(d.opened)],
               ["Paid out", naira(d.paid_naira)],
               ["Points students hold", d.points_held.toLocaleString("en-NG")],
               ["Students inviting", String(d.inviters)],
@@ -105,6 +120,28 @@ async function Data() {
           ))}
         </dl>
       </AdminCard>
+
+      {d.who ? (
+        <AdminCard title="Who is inviting" sub="Most friends first. A friend counts once they sign up with the student's code.">
+          {d.who.length ? (
+            <ul className="mt-2 divide-y">
+              {d.who.map((w) => (
+                <li key={w.id} className="py-3">
+                  <p className="font-semibold">
+                    {w.name} <span className="text-sm font-normal text-muted-foreground">{w.email ? accountLabel(w.email) : ""}</span>
+                  </p>
+                  <p className="text-sm">
+                    {w.invited} {w.invited === 1 ? "friend" : "friends"} joined, {w.practised} practised, {w.paid} paid. {w.points.toLocaleString("en-NG")} points.
+                  </p>
+                  <p className="text-sm text-muted-foreground">{w.friends.join(", ")}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-1 text-sm text-muted-foreground">Nobody has joined through a friend yet.</p>
+          )}
+        </AdminCard>
+      ) : null}
 
       {d.recent.length ? (
         <AdminCard title="Recently settled">

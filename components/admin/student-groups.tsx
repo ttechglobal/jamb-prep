@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { Drawer } from "@/components/admin/drawer";
 import { UserPanelBody } from "@/components/admin/user-panel";
@@ -101,35 +102,43 @@ export function StudentGroups({ users, activity, today }: { users: UserRow[]; ac
   const order = (a: Student, b: Student) => (b.last ?? "").localeCompare(a.last ?? "") || b.joined.localeCompare(a.joined);
   const groups = GROUPS.map((g) => ({ ...g, students: students.filter((s) => g.has(s, ago(s))).sort(order) }));
   const wanted = students.filter((s) => s.tapped && !s.paid).sort(order);
+  const all = [
+    ...groups,
+    ...(wanted.length ? [{ key: "wanted", name: "Wanted Premium, has not paid", rule: "Tapped Subscribe. Worth a personal message.", message: UPGRADE, students: wanted }] : []),
+  ];
 
-  const [picked, setPicked] = useState<(typeof GROUPS)[number]["key"]>("once");
-  const group = groups.find((g) => g.key === picked)!;
+  // Every group starts closed, so the full list of students below is in view.
+  const [picked, setPicked] = useState<string | null>(null);
+  const group = all.find((g) => g.key === picked);
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-5" role="group" aria-label="Groups of students">
-        {groups.map((g) => (
+      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-6" role="group" aria-label="Groups of students">
+        {all.map((g) => (
           <button
             key={g.key}
             type="button"
-            aria-pressed={g.key === picked}
-            onClick={() => setPicked(g.key)}
-            className="game-card p-3 text-left aria-pressed:border-primary aria-pressed:bg-secondary"
+            aria-expanded={g.key === picked}
+            onClick={() => setPicked(g.key === picked ? null : g.key)}
+            className="game-card p-3 text-left aria-expanded:border-primary aria-expanded:bg-secondary"
           >
-            <span className="block font-display text-3xl font-semibold leading-none">{g.students.length}</span>
+            <span className="flex items-center justify-between gap-2">
+              <span className="font-display text-3xl font-semibold leading-none">{g.students.length}</span>
+              <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", g.key === picked && "rotate-180")} aria-hidden />
+            </span>
             <span className="mt-1 block text-sm font-bold leading-tight">{g.name}</span>
           </button>
         ))}
       </div>
 
-      <GroupList key={group.key} title={`${group.name} (${group.students.length})`} rule={group.rule} start={group.message} students={group.students} today={today} ago={ago} />
-
-      {wanted.length ? <GroupList title={`Wanted Premium, has not paid (${wanted.length})`} rule="Tapped Subscribe. Worth a personal message." start={UPGRADE} students={wanted} today={today} ago={ago} /> : null}
+      {group ? (
+        <GroupList key={group.key} title={`${group.name} (${group.students.length})`} rule={group.rule} start={group.message} students={group.students} today={today} ago={ago} onClose={() => setPicked(null)} />
+      ) : null}
     </>
   );
 }
 
-function GroupList({ title, rule, start, students, today, ago }: { title: string; rule: string; start: string; students: Student[]; today: string; ago: (s: Student) => number }) {
+function GroupList({ title, rule, start, students, today, ago, onClose }: { title: string; rule: string; start: string; students: Student[]; today: string; ago: (s: Student) => number; onClose: () => void }) {
   const [message, setMessage] = useState<string>(start);
   const [all, setAll] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -150,7 +159,12 @@ function GroupList({ title, rule, start, students, today, ago }: { title: string
 
   return (
     <section className="game-card overflow-x-auto p-4" aria-label={title}>
-      <h2 className="text-lg font-semibold">{title}</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold">{title}</h2>
+        <Button variant="ghost" size="lg" onClick={onClose}>
+          Hide
+        </Button>
+      </div>
       <p className="text-sm text-muted-foreground">{rule}</p>
       <label className="mt-3 block rounded-xl bg-muted p-3">
         <span className="text-xs font-bold uppercase text-muted-foreground">Ready message (you can change it)</span>
