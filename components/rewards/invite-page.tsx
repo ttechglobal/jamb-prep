@@ -6,8 +6,8 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useAppState } from "@/lib/app-state";
-import { trackSection } from "@/lib/analytics";
-import { POINTS, REDEEM_NAIRA, REDEEM_POINTS, getRewards, inviteLink, naira, points, whatsappLink, type FriendStatus, type Rewards } from "@/lib/rewards/client";
+import { track, trackSection } from "@/lib/analytics";
+import { POINTS, REDEEM_NAIRA, REDEEM_POINTS, getRewards, inviteLink, inviteMessage, naira, points, whatsappLink, type FriendStatus, type Rewards } from "@/lib/rewards/client";
 import { cn } from "@/lib/utils";
 
 const STATUS: Record<FriendStatus, { label: string; tone: string }> = {
@@ -44,7 +44,7 @@ export function InvitePage() {
   if (isGuest) {
     return (
       <div className="mx-auto max-w-xl">
-        <h1 className="text-3xl font-semibold leading-tight">Invite and earn</h1>
+        <h1 className="text-3xl font-semibold leading-tight">Invite friends, earn rewards</h1>
         <div className="game-card mt-4 p-5 text-center">
           <p className="font-display text-lg font-semibold">Create your account to invite friends</p>
           <p className="mt-1 text-sm text-muted-foreground">You get a code to share, and points you can swap for airtime or data.</p>
@@ -80,17 +80,18 @@ export function InvitePage() {
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(link);
+      await navigator.clipboard.writeText(inviteMessage(origin, data!.code));
+      void track("invite_shared", { how: "copy" });
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error("Couldn't copy. Press and hold the link to copy it.");
+      toast.error("Couldn't copy. Use Share on WhatsApp instead.");
     }
   }
 
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-4">
-      <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">Invite and earn</h1>
+      <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">Invite friends, earn rewards</h1>
 
       <section aria-label="Your points" className="rounded-3xl border-b-[6px] border-black/30 bg-brand-deep p-5 text-white">
         <p className="text-sm text-white/85">Your points</p>
@@ -121,10 +122,10 @@ export function InvitePage() {
           <span className="font-display text-4xl font-semibold tracking-[0.12em] text-brand-deep">{data.code}</span>
           <Button variant="outline" size="lg" onClick={copy}>
             {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-            {copied ? "Copied" : "Copy link"}
+            {copied ? "Copied" : "Copy invite"}
           </Button>
         </div>
-        <a href={whatsappLink(origin, data.code)} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "xl", className: "mt-3 w-full" })}>
+        <a href={whatsappLink(origin, data.code)} target="_blank" rel="noopener noreferrer" onClick={() => void track("invite_shared", { how: "whatsapp" })} className={buttonVariants({ size: "xl", className: "mt-3 w-full" })}>
           <Send aria-hidden /> Share on WhatsApp
         </a>
         <p className="mt-3 text-center text-sm text-muted-foreground">

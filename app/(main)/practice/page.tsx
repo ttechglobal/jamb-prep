@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
  * its own tab. The level and desired score live on the profile. Community quizzes are reached by their link, not from here.
  */
 export default function PracticePage() {
-  const { profile, isGuest } = useAppState();
+  const { profile } = useAppState();
   const premium = usePremium();
 
   if (!profile) return null;
@@ -36,7 +36,7 @@ export default function PracticePage() {
         <FreeNotice />
         <FreePlanLine />
         <QuickFiveBlock />
-        {isGuest ? null : <InviteCard />}
+        <InviteCard />
 
         <section aria-labelledby="more-title" className="flex flex-col gap-3 lg:grid lg:grid-cols-3">
           <h2 id="more-title" className="-mb-1 mt-1 font-display text-lg font-semibold lg:col-span-3">

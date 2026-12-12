@@ -1,5 +1,6 @@
 import { BookOpenText, Sigma } from "lucide-react";
 import Link from "next/link";
+import { InviteCard } from "@/components/practice/invite-card";
 import { PracticeTabs } from "@/components/practice/practice-tabs";
 
 const WORLDS = [
@@ -31,6 +32,9 @@ export default function GamesPage() {
           </li>
         ))}
       </ul>
+      <div className="mt-4">
+        <InviteCard />
+      </div>
     </div>
   );
 }

@@ -172,7 +172,7 @@ function ProfileForm({ email, profile, startWith, editStudy }: { email: string; 
 
       <nav aria-label="Account" className="game-card divide-y-2 px-4">
         <RowLink href="/upgrade" icon={Crown} title="Premium" description={<PriceText />} />
-        <RowLink href="/invite" icon={Gift} title="Invite and earn" description="Points for airtime and data" />
+        <RowLink href="/invite" icon={Gift} title="Invite friends" description="Earn rewards" />
       </nav>
 
       <DeviceSettings />

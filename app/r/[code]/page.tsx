@@ -6,8 +6,8 @@ import { adminDb } from "@/lib/admin/auth";
 import { cleanReferralCode } from "@/lib/referral/client";
 
 export const metadata: Metadata = {
-  title: "Welcome to JAMB Prep",
-  description: "Free JAMB UTME practice. Create your account and start practising.",
+  title: "Join me on JAMB Prep",
+  description: "Real past questions, mock exams, your progress, a study plan, topics explained step by step and a leaderboard. Free to start.",
 };
 
 /** Where an ambassador's link lands: the main landing page, plus who invited the visitor. */

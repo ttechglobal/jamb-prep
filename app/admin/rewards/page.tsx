@@ -33,6 +33,8 @@ interface Inviter {
   id: string;
   name: string;
   email: string | null;
+  /** Taps on Share or Copy, counted from 12 Dec. */
+  shares?: number;
   invited: number;
   practised: number;
   paid: number;
@@ -122,7 +124,7 @@ async function Data() {
       </AdminCard>
 
       {d.who ? (
-        <AdminCard title="Who is inviting" sub="Most friends first. A friend counts once they sign up with the student's code.">
+        <AdminCard title="Who is inviting" sub="Everyone who has opened Invite. A friend shows as joined as soon as they sign up with the code, before any practice.">
           {d.who.length ? (
             <ul className="mt-2 divide-y">
               {d.who.map((w) => (
@@ -131,14 +133,14 @@ async function Data() {
                     {w.name} <span className="text-sm font-normal text-muted-foreground">{w.email ? accountLabel(w.email) : ""}</span>
                   </p>
                   <p className="text-sm">
-                    {w.invited} {w.invited === 1 ? "friend" : "friends"} joined, {w.practised} practised, {w.paid} paid. {w.points.toLocaleString("en-NG")} points.
+                    Shared {w.shares ?? 0} {w.shares === 1 ? "time" : "times"}. {w.invited} {w.invited === 1 ? "friend" : "friends"} joined, {w.practised} practised, {w.paid} paid. {w.points.toLocaleString("en-NG")} points.
                   </p>
                   <p className="text-sm text-muted-foreground">{w.friends.join(", ")}</p>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-1 text-sm text-muted-foreground">Nobody has joined through a friend yet.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Nobody has opened Invite yet.</p>
           )}
         </AdminCard>
       ) : null}

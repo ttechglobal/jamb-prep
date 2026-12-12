@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Loader2, Minus, RefreshCw, Sparkle, Trophy, Zap } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Loader2, Minus, RefreshCw, Trophy, Zap } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -255,7 +255,7 @@ function YourPlace({ board, period }: { board: Board; period: Period }) {
 
 /** Up, down, the same, or new on the board since the end of yesterday. */
 function Movement({ move, label }: { move?: number | null; label?: boolean }) {
-  const Icon = move == null ? Sparkle : move > 0 ? ArrowUp : move < 0 ? ArrowDown : Minus;
+  const Icon = move == null ? null : move > 0 ? ArrowUp : move < 0 ? ArrowDown : Minus;
   const words = move == null ? "New on the board" : move > 0 ? `Up ${move} since yesterday` : move < 0 ? `Down ${-move} since yesterday` : "Same place as yesterday";
   return (
     <span
@@ -267,8 +267,8 @@ function Movement({ move, label }: { move?: number | null; label?: boolean }) {
       title={words}
     >
       <span className="sr-only">{words}</span>
-      <Icon className="size-3.5" strokeWidth={3} aria-hidden />
-      <span aria-hidden>{move == null ? (label ? "New" : "") : move === 0 ? "" : Math.abs(move)}</span>
+      {Icon ? <Icon className="size-3.5" strokeWidth={3} aria-hidden /> : null}
+      <span aria-hidden>{move == null ? "New" : move === 0 ? "" : Math.abs(move)}</span>
     </span>
   );
 }

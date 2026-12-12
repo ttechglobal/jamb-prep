@@ -40,8 +40,22 @@ export async function redeemPoints(kind: RedeemKind, network: Network, phone: st
 
 export const inviteLink = (origin: string, code: string) => `${origin}/r/${code}`;
 
-export const whatsappLink = (origin: string, code: string) =>
-  `https://wa.me/?text=${encodeURIComponent(`Practise for JAMB free on JAMB Prep. Join with my code ${code}: ${inviteLink(origin, code)}`)}`;
+/** What a friend reads. It says what they get, not only that it is free. */
+export const inviteMessage = (origin: string, code: string) =>
+  [
+    "I'm preparing for JAMB with JAMB Prep. Join me and you can:",
+    "",
+    "• Practise real past questions, with explanations",
+    "• Take mock exams like the real CBT",
+    "• See your progress, topic by topic",
+    "• Follow a study plan",
+    "• Read topics step by step, in simple words",
+    "• Climb the leaderboard",
+    "",
+    `It is free to start. Use my code ${code}: ${inviteLink(origin, code)}`,
+  ].join("\n");
+
+export const whatsappLink = (origin: string, code: string) => `https://wa.me/?text=${encodeURIComponent(inviteMessage(origin, code))}`;
 
 export const points = (n: number) => n.toLocaleString("en-NG");
 export const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
