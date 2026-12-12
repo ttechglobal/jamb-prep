@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { HOME_HREF } from "@/lib/path/flag";
+import { HOME_HREF, PARTNERS_VISIBLE } from "@/lib/path/flag";
 import { adminDb } from "@/lib/admin/auth";
 import { sendPush } from "@/lib/push/send";
 
@@ -7,7 +7,8 @@ import { sendPush } from "@/lib/push/send";
  * Called every fifteen minutes by the database's scheduler (scripts/setup-study-reminders.mjs).
  * It sends two kinds of push:
  *  - a study-time reminder to each student whose chosen time has just come, unless they have already practised
- *  - a note to a study partner when the other has gone two days in a row without practising
+ *  - a note to a study partner when the other has gone two days in a row without practising (only while partners
+ *    are shown in the app)
  * The database decides who is due and records it as it does, so a repeated call sends nothing twice.
  */
 type DueReminder = { uid: string; first_name: string; promise_kind: "sessions" | "questions" | null; promise_amount: number | null };
@@ -26,7 +27,8 @@ export async function POST(request: Request) {
   if (!secret || given.length !== expected.length || !timingSafeEqual(given, expected)) return Response.json({ error: "unauthorized" }, { status: 401 });
 
   const db = adminDb();
-  const [reminders, alerts] = await Promise.all([db.rpc("study_reminders_due"), db.rpc("partner_alerts_due")]);
+  // Asking for the alerts also records them as sent, so they are not asked for while partners are hidden.
+  const [reminders, alerts] = await Promise.all([db.rpc("study_reminders_due"), PARTNERS_VISIBLE ? db.rpc("partner_alerts_due") : { data: [], error: null }]);
   if (reminders.error || alerts.error) return Response.json({ error: "failed" }, { status: 500 });
 
   const dueReminders = (reminders.data ?? []) as DueReminder[];
