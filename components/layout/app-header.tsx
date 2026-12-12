@@ -60,7 +60,7 @@ export function AppHeader() {
           <XpPill xp={progress.xp} />
           <Link
             href="/settings"
-            aria-label="Your profile and progress"
+            aria-label="Your profile"
             className="ml-1 grid size-10 place-items-center rounded-full border-2 border-b-4 border-primary bg-secondary font-display font-semibold text-secondary-foreground transition hover:brightness-95"
           >
             {initial}

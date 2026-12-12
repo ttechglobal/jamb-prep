@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FreePlanLine } from "@/components/premium/free-line";
 import { PremiumCard } from "@/components/premium/premium-card";
 import { usePremium } from "@/hooks/use-premium";
 import { SUBJECTS } from "@/lib/catalog";
@@ -25,7 +26,8 @@ export function SetSeenCard({ subjectId }: { subjectId: string }) {
     };
   }, [premium, subjectId]);
 
-  if (premium || !seen) return null;
+  if (premium) return null;
+  if (!seen) return <div className="mt-3"><FreePlanLine>Free rounds use a limited set of questions. Premium opens many more.</FreePlanLine></div>;
   return (
     <div className="mt-3 space-y-2">
       <p className="text-[0.95rem] text-muted-foreground">You have seen all the free {name} questions. From here they repeat.</p>

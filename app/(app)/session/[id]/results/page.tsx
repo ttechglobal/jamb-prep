@@ -8,6 +8,7 @@ import { Confetti, LevelBadge, Meter, Stars, SubjectIcon } from "@/components/ga
 import { rankFor } from "@/lib/game/rules";
 import { PathOutcome } from "@/components/path/path-outcome";
 import { PlanOutcome } from "@/components/plan/outcome";
+import { FreePlanLine } from "@/components/premium/free-line";
 import { SetSeenCard } from "@/components/premium/set-seen";
 import { ReminderAsk } from "@/components/pwa/reminder-ask";
 import { buttonVariants } from "@/components/ui/button";
@@ -158,6 +159,7 @@ function Results() {
       <PathOutcome path={reward.path} subjectId={subject} />
 
       {!isGuest && !isMock ? <SetSeenCard subjectId={subject} /> : null}
+      {isMock ? <div className="mt-3"><FreePlanLine>Free accounts get one mock exam a month. Premium has no limit.</FreePlanLine></div> : null}
 
       {isGuest ? (
         <section className="mt-3 rounded-2xl border-2 border-b-[5px] border-gold-edge bg-gold-soft p-4">

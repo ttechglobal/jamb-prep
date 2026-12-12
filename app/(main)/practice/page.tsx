@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpenCheck, ChevronRight, Clock, Gift, Loader2, Route, Trophy, Zap } from "lucide-react";
+import { BookOpenCheck, ChevronRight, Clock, Gift, Loader2, Trophy, Zap } from "lucide-react";
 import { useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { PartnerCard } from "@/components/partners/partner-card";
 import { PracticeTabs } from "@/components/practice/practice-tabs";
 import { FreeNotice } from "@/components/premium/free-notice";
-import { PremiumLine } from "@/components/premium/premium-card";
+import { FreePlanLine } from "@/components/premium/free-line";
 import { Button } from "@/components/ui/button";
 import { usePremium } from "@/hooks/use-premium";
 import { useStartSession } from "@/hooks/use-start-session";
@@ -18,8 +18,8 @@ import { PARTNERS_VISIBLE } from "@/lib/path/flag";
 import { cn } from "@/lib/utils";
 
 /**
- * Practice, the home page: Quick Five first, a way into the study plan, then the three modes. The level and desired
- * score live on the profile. Community quizzes are reached by their link, not from here.
+ * Practice, the home page: Quick Five first, then the other three ways to practise, then invites. The study plan has
+ * its own tab. The level and desired score live on the profile. Community quizzes are reached by their link, not from here.
  */
 export default function PracticePage() {
   const { profile, isGuest } = useAppState();
@@ -34,19 +34,20 @@ export default function PracticePage() {
 
       <div className="flex flex-col gap-4">
         <FreeNotice />
-        {premium ? null : <PremiumLine>Free practice uses a limited set of questions. Premium opens thousands.</PremiumLine>}
+        <FreePlanLine />
         <QuickFiveBlock />
-        <StudyPlanCard />
-        {isGuest ? null : <InviteCard />}
 
-        {PARTNERS_VISIBLE ? <PartnerCard /> : null}
-
-        <section aria-label="More practice" className="flex flex-col gap-3 lg:grid lg:grid-cols-3">
+        <section aria-labelledby="more-title" className="flex flex-col gap-3 lg:grid lg:grid-cols-3">
+          <h2 id="more-title" className="-mb-1 mt-1 font-display text-lg font-semibold lg:col-span-3">
+            More ways to practise
+          </h2>
           <ModeCard href="/practice/mock" icon={Trophy} tint="bg-violet-soft text-violet" title="Mock Exam" description={premium ? "Full UTME CBT, 2 hours" : "One free each month"} />
           <ModeCard href="/practice/subject" icon={BookOpenCheck} tint="bg-sky-soft text-sky" title="Subject Practice" description="Pick a subject and topic" />
           <ModeCard href="/practice/timed" icon={Clock} tint="bg-flame-soft text-flame" title="Timed Practice" description="Beat the clock" />
         </section>
 
+        {isGuest ? null : <InviteCard />}
+        {PARTNERS_VISIBLE ? <PartnerCard /> : null}
       </div>
     </div>
   );
@@ -99,22 +100,6 @@ function QuickFiveBlock() {
         })}
       </ul>
     </section>
-  );
-}
-
-/** Says what the study plan is, in plain words. No request: it reads the same with or without a plan. */
-function StudyPlanCard() {
-  return (
-    <Link href="/plan" className="game-card game-tap flex items-center gap-3.5 p-4 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-      <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-2xl bg-violet-soft text-violet">
-        <Route className="size-6" strokeWidth={2.4} />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block font-display text-lg font-semibold leading-tight">Follow a study plan</span>
-        <span className="block text-sm text-muted-foreground">Not sure what to read?</span>
-      </span>
-      <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-    </Link>
   );
 }
 

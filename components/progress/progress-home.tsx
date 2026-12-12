@@ -5,6 +5,7 @@ import { ArrowRight, Check, ChevronRight, Loader2, Minus, TrendingDown, Trending
 import { useEffect, useMemo, useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { Accuracy, BAR, RANGES, SUBJECT_MIN, WEAK, level, loadAnalytics, percent, type Analytics, type Days, type Range, type Tally, type Topic } from "@/components/progress/accuracy";
+import { FreePlanLine } from "@/components/premium/free-line";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useReadData, finishedCount, lessonCount } from "@/hooks/use-read-data";
 import { useStartSession } from "@/hooks/use-start-session";
@@ -112,6 +113,7 @@ export function ProgressHome() {
             </>
           )}
           <Reading />
+          <FreePlanLine />
           <details className="game-card p-4">
             <summary className="min-h-11 cursor-pointer font-display text-lg font-semibold">All topics, strongest and weakest</summary>
             <div className="mt-3">
