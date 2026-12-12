@@ -204,7 +204,7 @@ export function StudyTimerProvider({ children }: { children: React.ReactNode }) 
       try {
         new Notification(s.phase === "focus" ? "Focus block done" : "Break over", {
           body: s.phase === "focus" ? "Nice work. Take a break or keep going." : "Ready for the next block?",
-          icon: "/icons/icon-192.png",
+          icon: "/icons/v2/icon-192.png",
           tag: "jambprep-study-timer",
         });
       } catch {}

@@ -13,8 +13,8 @@ import { adminDb } from "@/lib/admin/auth";
 const SLOTS = [
   {
     key: "morning",
-    title: "Morning",
-    time: "7:00 am",
+    title: "Afternoon",
+    time: "2:00 pm",
     icon: Sun,
     kinds: [
       {
@@ -63,12 +63,12 @@ export default function AdminNotificationsPage() {
 }
 
 function nextRun(now: Date) {
-  // 7:00 and 18:00 Lagos are 06:00 and 17:00 UTC.
-  for (const h of [6, 17]) {
+  // 14:00 and 18:00 Lagos are 13:00 and 17:00 UTC.
+  for (const h of [13, 17]) {
     const t = new Date(
       Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), h),
     );
-    if (t > now) return { at: t, label: h === 6 ? "Morning" : "Evening" };
+    if (t > now) return { at: t, label: h === 13 ? "Afternoon" : "Evening" };
   }
   return {
     at: new Date(
@@ -76,10 +76,10 @@ function nextRun(now: Date) {
         now.getUTCFullYear(),
         now.getUTCMonth(),
         now.getUTCDate() + 1,
-        6,
+        13,
       ),
     ),
-    label: "Morning",
+    label: "Afternoon",
   };
 }
 
@@ -165,7 +165,7 @@ async function Notifications() {
             {students.length}{" "}
             {students.length === 1 ? "student has" : "students have"} reminders
             on, across {devices} {devices === 1 ? "device" : "devices"}. It runs
-            by itself at 7 am and 6 pm.
+            by itself at 2 pm and 6 pm. At 2 pm, a streak of 2+ days gets "10 hours left" instead of these.
           </p>
         </div>
         <form action={setRemindersEnabled}>

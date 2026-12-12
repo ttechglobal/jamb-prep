@@ -4,7 +4,7 @@ import { adminDb } from "@/lib/admin/auth";
 
 /**
  * The day's practice reminders. The database's scheduler calls this twice a day (scripts/setup-reminders.mjs):
- *   POST /api/cron/reminders?slot=morning   (7:00 Lagos)
+ *   POST /api/cron/reminders?slot=morning   (14:00 Lagos; the first of the day)
  *   POST /api/cron/reminders?slot=evening   (18:00 Lagos)
  * The wording lives in the reminder_templates table and is edited from the admin page.
  * Adding check=1 counts who would get one and sends nothing.
@@ -23,6 +23,8 @@ type Student = {
 };
 
 const lagosDay = (d: Date) => new Date(d.getTime() + 3_600_000).toISOString().slice(0, 10); // Lagos is UTC+1 all year
+/** For a streak that ends at midnight, at 2pm. Fixed wording: the hours in it follow from when it is sent. */
+const STREAK_AT_TWO = { title: "10 hours left for your {streak}-day streak", body: "{name}, one Quick Five before midnight keeps it alive." };
 const fill = (text: string, v: Record<string, string | number | null>) => text.replace(/\{(\w+)\}/g, (m, k) => String(v[k] ?? m));
 
 export async function POST(request: Request) {
@@ -57,11 +59,12 @@ export async function POST(request: Request) {
     const list = (templates.data as Template[]).filter((t) => t.kind === kind);
     return list.length ? list[Math.floor(Date.parse(today) / 86_400_000) % list.length] : undefined;
   };
-  const choose = (s: Student): Template | undefined => {
+  const choose = (s: Student): Pick<Template, "title" | "body"> | undefined => {
+    if (s.practised_today) return undefined; // never nag someone who already practised
     if (slot === "evening") {
-      if (s.practised_today) return undefined; // never nag someone who already practised
       return (s.streak >= 2 ? pick("evening_streak") : undefined) ?? pick("evening_nudge");
     }
+    if (s.streak >= 2) return STREAK_AT_TWO;
     return (countdownDay ? pick("morning_countdown") : undefined) ?? (s.target ? pick("morning_goal") : undefined) ?? pick("morning_plain");
   };
 
@@ -73,6 +76,8 @@ export async function POST(request: Request) {
   if (query.has("check")) return Response.json({ slot, devices: students.length, wouldSend: due.length });
 
   webpush.setVapidDetails(subject, pub, priv);
+  // A phone that is offline gets nothing late: the 2pm "hours left" lapses at 6pm, the 6pm one at midnight.
+  const ttl = (slot === "morning" ? 4 : 6) * 3600;
   let sent = 0;
   let failed = 0;
   const gone: string[] = [];
@@ -81,7 +86,7 @@ export async function POST(request: Request) {
       const vars = { name: s.first_name, target: s.target, streak: s.streak, days };
       const payload = JSON.stringify({ title: fill(t.title, vars), body: fill(t.body, vars), tag: slot, url: "/practice" });
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 6 * 3600 });
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: ttl });
         sent++;
       } catch (err) {
         const status = (err as { statusCode?: number }).statusCode;

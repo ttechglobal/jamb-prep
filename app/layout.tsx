@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     "Free JAMB UTME practice questions. Quick Five, subject practice, timed drills and full CBT mock exams.",
   applicationName: "JAMB Prep",
   appleWebApp: { capable: true, title: "JAMB Prep", statusBarStyle: "default" },
-  icons: { apple: "/icons/apple-touch-icon.png" },
+  icons: { apple: "/icons/v2/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {

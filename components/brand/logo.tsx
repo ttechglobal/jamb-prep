@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 type Tone = "dark" | "light";
 
 export function LogoMark() {
-  return <Image src="/icons/icon-192.png" alt="" width={44} height={44} className="size-11 shrink-0" />;
+  return <Image src="/icons/v2/icon-192.png" alt="" width={44} height={44} className="size-11 shrink-0" />;
 }
 
 export function Logo({

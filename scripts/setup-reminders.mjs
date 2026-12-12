@@ -1,4 +1,4 @@
-// Schedules the daily reminders: 7:00 and 18:00 Lagos (06:00 and 17:00 UTC). Safe to re-run:
+// Schedules the daily reminders: 14:00 and 18:00 Lagos (13:00 and 17:00 UTC). Safe to re-run:
 //   npm run reminders:setup -- https://your-site.example
 // The database calls POST <site>/api/cron/reminders with the shared secret. The site must have the same
 // CRON_SECRET, and the push keys, set in its environment.
@@ -34,14 +34,14 @@ try {
   await sql`select vault.create_secret(${process.env.CRON_SECRET}, 'reminders_cron_secret')`;
 
   for (const [name, schedule, slot] of [
-    ["reminders-morning", "0 6 * * *", "morning"],
+    ["reminders-morning", "0 13 * * *", "morning"],
     ["reminders-evening", "0 17 * * *", "evening"],
   ]) {
     await sql`select cron.unschedule(jobid) from cron.job where jobname = ${name}`;
     const command = `select net.http_post(url := '${site}/api/cron/reminders?slot=${slot}', headers := jsonb_build_object('x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'reminders_cron_secret'), 'content-type', 'application/json'), body := '{}'::jsonb, timeout_milliseconds := 30000)`;
     await sql`select cron.schedule(${name}, ${schedule}, ${command})`;
   }
-  console.log(`Scheduled: 7:00 and 18:00 Lagos, calling ${site}/api/cron/reminders`);
+  console.log(`Scheduled: 14:00 and 18:00 Lagos, calling ${site}/api/cron/reminders`);
 } finally {
   await sql.end();
 }

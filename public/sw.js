@@ -6,7 +6,7 @@
 //  - Notes (/api/read) are answered from the device at once and refreshed behind the scenes.
 //  - Questions, answers, progress and pages are never kept here, so a student never sees a stale question bank.
 
-const STATIC = "jp-static-v1";
+const STATIC = "jp-static-v2";
 const NOTES = "jp-notes-v1";
 const KEEP = [STATIC, NOTES];
 // A dev server rebuilds files under the same address, so it is left alone.
@@ -70,8 +70,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body: payload.body || "Time for a quick round.",
-      icon: "/icons/icon-192.png",
-      badge: "/icons/badge-96.png",
+      icon: "/icons/v2/icon-192.png",
+      badge: "/icons/v2/badge-96.png",
       tag: payload.tag || "jambprep-reminder",
       data: { url: payload.url || "/practice" },
     }),

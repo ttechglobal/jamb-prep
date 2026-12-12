@@ -4,7 +4,7 @@ import Image from "next/image";
 export function NotificationPreview({ title, body }: { title: string; body: string }) {
   return (
     <div className="flex items-start gap-3 rounded-2xl border-2 bg-card p-3">
-      <Image src="/icons/icon-192.png" alt="" width={36} height={36} className="size-9 shrink-0 rounded-lg" />
+      <Image src="/icons/v2/icon-192.png" alt="" width={36} height={36} className="size-9 shrink-0 rounded-lg" />
       <div className="min-w-0">
         <p className="text-[0.7rem] uppercase tracking-wide text-muted-foreground">JAMB Prep · now</p>
         <p className="truncate text-sm font-semibold leading-snug">{title || "Title"}</p>
