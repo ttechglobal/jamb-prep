@@ -21,6 +21,7 @@
     "db:test:path": "node --env-file=.env.local supabase/tests/path.test.mjs",
     "db:test:offline": "node --env-file=.env.local supabase/tests/offline.test.mjs",
     "db:test:features": "node --env-file=.env.local supabase/tests/features.test.mjs",
+    "db:test:app-plan": "node --env-file=.env.local supabase/tests/app-plan.test.mjs",
     "db:test:app-rounds": "node --env-file=.env.local supabase/tests/app-rounds.test.mjs",
     "db:test:app-downloads": "node --env-file=.env.local supabase/tests/app-downloads.test.mjs",
     "db:test:usage": "node --env-file=.env.local supabase/tests/app-usage.test.mjs",
