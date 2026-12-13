@@ -261,3 +261,14 @@ export async function resolveReward(form: FormData) {
   if (error) throw new Error("Couldn't save. Try again.");
   updateTag(ADMIN_TAG);
 }
+
+/** Gives a school's computers the full question bank, or takes it back. Until then they hold the free set. */
+export async function approveSchool(form: FormData) {
+  if (!(await isAdmin())) return;
+  const id = String(form.get("school") ?? "");
+  if (!/^[0-9a-f-]{36}$/.test(id)) return;
+  const { error } = await adminDb().rpc("admin_approve_school", { p_school: id, p_approved: form.get("approve") === "yes" });
+  if (error) throw new Error("Couldn't change the approval. Try again.");
+  updateTag(ADMIN_TAG);
+  revalidatePath("/admin/schools", "layout");
+}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AdminPage } from "@/components/admin/gate";
 import { ago, PeriodNav, periodFrom, Stat, Th } from "@/components/admin/period-nav";
 import { RefreshButton } from "@/components/admin/refresh-button";
+import { adminDb } from "@/lib/admin/auth";
 import { adminRpc } from "@/lib/admin/data";
 
 interface School {
@@ -42,6 +43,9 @@ async function SchoolsData({ searchParams }: { searchParams: Params }) {
       </div>
     );
   const all = result.data.schools;
+  // Read fresh: a school waiting to be approved should not sit unseen.
+  const { data: unapproved } = await adminDb().from("school_devices").select("school_id").is("approved_at", null);
+  const waiting = new Set((unapproved ?? []).map((x) => x.school_id as string));
   const shown = all.filter((s) => !q || `${s.name} ${s.state} ${s.area}`.toLowerCase().includes(q));
 
   const active = all.filter((s) => s.sessions_started > 0).length;
@@ -91,6 +95,7 @@ async function SchoolsData({ searchParams }: { searchParams: Params }) {
                     <Link href={`/admin/schools/${s.id}?days=${days}`} className="font-semibold text-primary underline-offset-2 hover:underline">
                       {s.name}
                     </Link>
+                    {waiting.has(s.id) ? <span className="ml-2 rounded-full bg-gold-soft px-2 py-0.5 text-xs font-bold text-gold-ink">Waiting for approval</span> : null}
                     <p className="text-xs text-muted-foreground">
                       {s.area}, {s.state} · {s.phone}
                     </p>

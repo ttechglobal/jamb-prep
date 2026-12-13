@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { approveSchool } from "@/app/admin/actions";
 import { AdminPage } from "@/components/admin/gate";
 import { ago, formatDate, PeriodNav, periodFrom, Stat, Th } from "@/components/admin/period-nav";
 import { adminDb } from "@/lib/admin/auth";
@@ -40,6 +41,9 @@ async function SchoolData({ params, searchParams }: Props) {
   const d = data as Detail;
   const s = d.school;
   const questions = d.daily.reduce((n, x) => n + x.questions, 0);
+  const { data: devices } = await adminDb().from("school_devices").select("approved_at").eq("school_id", id);
+  const waiting = (devices ?? []).filter((x) => !x.approved_at).length;
+  const approved = (devices ?? []).length - waiting;
 
   return (
     <div className="space-y-5">
@@ -55,6 +59,30 @@ async function SchoolData({ params, searchParams }: Props) {
         </div>
         <PeriodNav href={`/admin/schools/${s.id}`} days={days} />
       </div>
+
+      <section aria-labelledby="access-t" className={`game-card flex flex-wrap items-center gap-3 p-4 ${waiting ? "border-gold bg-gold-soft" : ""}`}>
+        <div className="min-w-0 flex-1">
+          <h2 id="access-t" className="text-lg font-semibold">
+            {waiting ? `${waiting} ${waiting === 1 ? "computer is" : "computers are"} waiting for approval` : approved ? "Approved: all questions" : "No computers yet"}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {waiting ? "They have the free set of questions. Confirm it is this school (call the number), then approve." : "Approved computers download every question."}
+          </p>
+        </div>
+        {waiting ? (
+          <form action={approveSchool}>
+            <input type="hidden" name="school" value={s.id} />
+            <input type="hidden" name="approve" value="yes" />
+            <button className="h-11 rounded-xl bg-primary px-4 font-semibold text-primary-foreground">Approve</button>
+          </form>
+        ) : null}
+        {approved ? (
+          <form action={approveSchool}>
+            <input type="hidden" name="school" value={s.id} />
+            <button className="h-11 rounded-xl border-2 bg-background px-4 font-semibold">Remove access</button>
+          </form>
+        ) : null}
+      </section>
 
       <section aria-label="Key numbers" className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Computers" value={d.devices.length} />
