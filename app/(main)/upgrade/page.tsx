@@ -7,6 +7,8 @@ import { PriceLine } from "@/components/premium/price";
 import { track } from "@/lib/analytics";
 import { useAppState } from "@/lib/app-state";
 import { accountLabel } from "@/lib/auth/phone";
+import { brandFor } from "@/lib/organisations/brands";
+import { myOrganisation } from "@/lib/organisations/client";
 import { isPremium, subscribeLink } from "@/lib/premium";
 import { supabase } from "@/lib/supabase/client";
 
@@ -26,8 +28,10 @@ export default function UpgradePage() {
   const { account, profile } = useAppState();
   const [until, setUntil] = useState<string | null | undefined>(undefined);
 
+  const [sponsor, setSponsor] = useState<string | null>(null);
   useEffect(() => {
     if (!account) return;
+    void myOrganisation().then((m) => setSponsor(m?.status === "placed" ? (brandFor(m.code)?.name ?? m.name) : null), () => {});
     const db = supabase();
     void db.auth.getUser().then(async ({ data: { user } }) => {
       if (!user) return setUntil(null);
@@ -53,6 +57,7 @@ export default function UpgradePage() {
             <Check className="size-5" aria-hidden /> You&apos;re on Premium
           </p>
           <p className="mt-1 text-gold-ink">Active until {date.format(new Date(until!))}.</p>
+          {sponsor ? <p className="mt-1 text-gold-ink">Sponsored by {sponsor}.</p> : null}
         </section>
       ) : null}
 

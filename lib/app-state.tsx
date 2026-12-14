@@ -7,6 +7,7 @@ import { clearUserCache } from "@/lib/cache";
 import { data } from "@/lib/data";
 import { emptyProgress } from "@/lib/game/rules";
 import { releaseReminders } from "@/lib/pwa/push";
+import { orgPath, savedOrg } from "@/lib/organisations/client";
 import { savedInvite } from "@/lib/partners/client";
 import { cleanReferralCode } from "@/lib/referral/client";
 import { currentSession, supabase } from "@/lib/supabase/client";
@@ -107,7 +108,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       async register(email, password, referralCode) {
         const auth = supabase().auth;
         const session = await currentSession();
-        const options = { emailRedirectTo: redirectTo("/onboarding") };
+        // Someone joining an organisation comes back to its page, wherever the confirmation link is opened.
+        const org = savedOrg();
+        const options = { emailRedirectTo: redirectTo(org ? orgPath(org) : "/onboarding") };
         // A friend's invite goes into the account itself, so it still works when the confirmation link
         // is opened on another browser or in an email app, where this device's storage is out of reach.
         const invite = savedInvite();
@@ -150,7 +153,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
       async saveProfile(next) {
         await data.saveProfile(next);
-        setProfile({ ...next, premiumUntil: next.premiumUntil ?? profile?.premiumUntil ?? null });
+        // Premium can be on before setup is finished (a sponsored place), so the first save reads it back.
+        const saved = profile ? null : await data.getProfile().catch(() => null);
+        setProfile({ ...next, premiumUntil: next.premiumUntil ?? profile?.premiumUntil ?? saved?.premiumUntil ?? null });
       },
     }),
     [hydrated, account, profile, progress, load],

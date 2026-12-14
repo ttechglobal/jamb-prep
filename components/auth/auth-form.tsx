@@ -10,6 +10,8 @@ import { Label } from "@/components/ui/label";
 import { track, trackOnce } from "@/lib/analytics";
 import { useAppState } from "@/lib/app-state";
 import { normalisePhone, phoneToEmail } from "@/lib/auth/phone";
+import { brandFor } from "@/lib/organisations/brands";
+import { organisationName, orgPath, savedOrg } from "@/lib/organisations/client";
 import { inviterName, savedInvite } from "@/lib/partners/client";
 import { cleanReferralCode, clearReferral, referralOwner, savedReferral } from "@/lib/referral/client";
 import { HOME_HREF } from "@/lib/path/flag";
@@ -57,6 +59,13 @@ export function AuthForm({ mode }: { mode: Mode }) {
     if (code) void inviterName(code).then(setInviter);
   }, [mode]);
 
+  // Someone who came by an organisation's link is told which, on the way to joining it.
+  const [organisation, setOrganisation] = useState<string | null>(null);
+  useEffect(() => {
+    const code = savedOrg();
+    if (code) void organisationName(code).then((name) => setOrganisation(brandFor(code)?.name ?? name), () => {});
+  }, []);
+
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
@@ -85,6 +94,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
       }
       if (mode === "login") {
         await login(email, password);
+        const org = savedOrg();
+        if (org) return router.push(orgPath(org));
         // The account gate sends students who haven't finished setup to onboarding.
         router.push(HOME_HREF);
       } else {
@@ -92,7 +103,10 @@ export function AuthForm({ mode }: { mode: Mode }) {
         clearReferral();
         void track("register_submitted");
         if (result === "confirm_email") setConfirmEmail(typed);
-        else router.push("/onboarding");
+        else {
+          const org = savedOrg();
+          router.push(org ? orgPath(org) : "/onboarding");
+        }
       }
     } catch (err) {
       setErrors({ form: err instanceof Error ? err.message : "That didn't work. Try again." });
@@ -120,6 +134,12 @@ export function AuthForm({ mode }: { mode: Mode }) {
       {inviter ? (
         <p className="mt-4 rounded-xl bg-sky-soft px-3.5 py-2.5 text-sm font-medium text-sky">
           {inviter} invited you to study together. Create your account and you will be study partners.
+        </p>
+      ) : null}
+
+      {organisation ? (
+        <p className="mt-4 rounded-xl bg-sky-soft px-3.5 py-2.5 text-sm font-medium text-sky">
+          {mode === "register" ? "Create your account" : "Sign in"}, then join {organisation}.
         </p>
       ) : null}
 
