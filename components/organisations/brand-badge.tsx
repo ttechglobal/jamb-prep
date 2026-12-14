@@ -1,12 +1,25 @@
-import Image from "next/image";
-import type { Brand } from "@/lib/organisations/brands";
+import type { OrganisationPage } from "@/lib/organisations/client";
 import { cn } from "@/lib/utils";
 
-/** The organisation's logo, or its initials until we have the file. */
-export function BrandBadge({ brand, className }: { brand: Brand; className?: string }) {
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 3)
+    .map((word) => word[0].toUpperCase())
+    .join("");
+
+/** The organisation's logo, or its initials when none has been added. */
+export function BrandBadge({ page, className }: { page: Pick<OrganisationPage, "name" | "logo">; className?: string }) {
   return (
-    <span className={cn("grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl border-b-4 border-gold-edge bg-gold font-display text-lg font-semibold text-gold-ink", className)}>
-      {brand.logo ? <Image src={brand.logo} alt="" width={96} height={96} className="size-full bg-white object-contain p-1" /> : <span aria-hidden>{brand.initials}</span>}
+    <span className={cn("grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-white", !page.logo && "border-b-4 border-gold-edge bg-gold", className)}>
+      {page.logo ? (
+        // A small picture already in the page's data, so there is nothing for next/image to fetch or resize.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={page.logo} alt="" className="size-full object-contain" />
+      ) : (
+        <span aria-hidden className="font-display text-lg font-semibold text-gold-ink">{initials(page.name)}</span>
+      )}
     </span>
   );
 }

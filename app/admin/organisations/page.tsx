@@ -3,6 +3,8 @@ import { AdminCard } from "@/components/admin/card";
 import { AdminPage } from "@/components/admin/gate";
 import { CopyLink, OrganisationForm } from "@/components/admin/organisation-forms";
 import { RefreshButton } from "@/components/admin/refresh-button";
+import { makeTestLink } from "@/app/admin/organisations/actions";
+import { Button } from "@/components/ui/button";
 import { adminRpc } from "@/lib/admin/data";
 import type { Organisation } from "@/lib/organisations/admin";
 
@@ -43,10 +45,18 @@ async function Data() {
             </Link>
           </div>
           <OrganisationForm organisation={o} />
+          {!o.test_of && !result.data.some((t) => t.test_of === o.id) ? (
+            <form action={makeTestLink} className="mt-3">
+              <input type="hidden" name="id" value={o.id} />
+              <Button type="submit" size="sm" variant="outline">
+                Make a test link
+              </Button>
+            </form>
+          ) : null}
         </AdminCard>
       ))}
 
-      <AdminCard title="Add an organisation" sub="It gets its own link. Students who join through it take the places in turn.">
+      <AdminCard title="Add an organisation" sub="It gets its own page and link at once. Make a test link afterwards if they want to try it first.">
         <OrganisationForm />
       </AdminCard>
     </div>

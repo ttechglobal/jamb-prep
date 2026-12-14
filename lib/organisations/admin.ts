@@ -4,6 +4,10 @@ export interface Organisation {
   name: string;
   code: string;
   active: boolean;
+  about: string | null;
+  logo: string | null;
+  /** Set on a test link: the organisation it is for. */
+  test_of: string | null;
   places: number;
   used: number;
   joined: number;

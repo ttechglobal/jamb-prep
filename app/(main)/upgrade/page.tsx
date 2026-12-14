@@ -7,7 +7,6 @@ import { PriceLine } from "@/components/premium/price";
 import { track } from "@/lib/analytics";
 import { useAppState } from "@/lib/app-state";
 import { accountLabel } from "@/lib/auth/phone";
-import { brandFor } from "@/lib/organisations/brands";
 import { myOrganisation } from "@/lib/organisations/client";
 import { isPremium, subscribeLink } from "@/lib/premium";
 import { supabase } from "@/lib/supabase/client";
@@ -31,7 +30,7 @@ export default function UpgradePage() {
   const [sponsor, setSponsor] = useState<string | null>(null);
   useEffect(() => {
     if (!account) return;
-    void myOrganisation().then((m) => setSponsor(m?.status === "placed" ? (brandFor(m.code)?.name ?? m.name) : null), () => {});
+    void myOrganisation().then((m) => setSponsor(m?.status === "placed" ? m.name : null), () => {});
     const db = supabase();
     void db.auth.getUser().then(async ({ data: { user } }) => {
       if (!user) return setUntil(null);

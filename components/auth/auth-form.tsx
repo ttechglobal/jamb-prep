@@ -10,8 +10,7 @@ import { Label } from "@/components/ui/label";
 import { track, trackOnce } from "@/lib/analytics";
 import { useAppState } from "@/lib/app-state";
 import { normalisePhone, phoneToEmail } from "@/lib/auth/phone";
-import { brandFor } from "@/lib/organisations/brands";
-import { organisationName, orgPath, savedOrg } from "@/lib/organisations/client";
+import { organisationPage, orgPath, savedOrg } from "@/lib/organisations/client";
 import { inviterName, savedInvite } from "@/lib/partners/client";
 import { cleanReferralCode, clearReferral, referralOwner, savedReferral } from "@/lib/referral/client";
 import { HOME_HREF } from "@/lib/path/flag";
@@ -63,7 +62,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const [organisation, setOrganisation] = useState<string | null>(null);
   useEffect(() => {
     const code = savedOrg();
-    if (code) void organisationName(code).then((name) => setOrganisation(brandFor(code)?.name ?? name), () => {});
+    if (code) void organisationPage(code).then((page) => setOrganisation(page?.name ?? null), () => {});
   }, []);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {

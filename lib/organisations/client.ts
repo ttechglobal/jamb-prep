@@ -42,11 +42,20 @@ export interface Membership {
   until: string | null;
 }
 
+/** What an organisation's page shows, all of it filled in from the admin. */
+export interface OrganisationPage {
+  name: string;
+  about: string | null;
+  logo: string | null;
+  /** A link for the organisation to try. It has its own places and its own student list. */
+  test: boolean;
+}
+
 /** The organisation behind a link, or null when the code is wrong or closed. Throws when it can't be checked. */
-export async function organisationName(code: string): Promise<string | null> {
-  const { data, error } = await supabase().rpc("organisation_for_code", { p_code: code });
+export async function organisationPage(code: string): Promise<OrganisationPage | null> {
+  const { data, error } = await supabase().rpc("organisation_page", { p_code: code });
   if (error) throw new Error("Couldn't check the link.");
-  return (data as string | null) ?? null;
+  return (data as OrganisationPage | null) ?? null;
 }
 
 export async function myOrganisation(): Promise<Membership | null> {

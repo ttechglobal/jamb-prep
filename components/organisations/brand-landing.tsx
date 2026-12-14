@@ -3,7 +3,7 @@ import { BookOpen, Check, ChartColumn, CalendarDays, FileText, Trophy, Zap, type
 import { Logo } from "@/components/brand/logo";
 import { BrandBadge } from "@/components/organisations/brand-badge";
 import { buttonVariants } from "@/components/ui/button";
-import type { Brand } from "@/lib/organisations/brands";
+import type { OrganisationPage } from "@/lib/organisations/client";
 import { cn } from "@/lib/utils";
 
 const FEATURES: { icon: LucideIcon; title: string; text: string; tint: string }[] = [
@@ -22,7 +22,7 @@ const STEPS = [
 ];
 
 /** What a visitor sees at a sponsor's link before signing in. */
-export function BrandLanding({ brand }: { brand: Brand }) {
+export function BrandLanding({ page }: { page: OrganisationPage }) {
   const cta = (
     <Link href="/register" className={cn(buttonVariants({ size: "xl" }), "w-full sm:w-auto")}>
       Claim my sponsored place
@@ -30,7 +30,7 @@ export function BrandLanding({ brand }: { brand: Brand }) {
   );
   return (
     <div className="flex min-h-dvh flex-col">
-      {brand.test ? (
+      {page.test ? (
         <p className="bg-gold px-4 py-2 text-center text-sm font-semibold text-gold-ink">Test link. Joining here does not use a real sponsored place.</p>
       ) : null}
       <div className="bg-brand-deep text-white">
@@ -43,11 +43,11 @@ export function BrandLanding({ brand }: { brand: Brand }) {
 
         <section className="mx-auto grid w-full max-w-5xl items-center gap-10 px-4 pb-12 pt-4 sm:pt-8 lg:grid-cols-[1fr_22.5rem] lg:gap-16 lg:pb-16">
           <div>
-            <div className="flex items-center gap-3">
-              <BrandBadge brand={brand} />
+            <div className="flex items-center gap-4">
+              <BrandBadge page={page} className="size-24" />
               <p className="font-display leading-tight">
                 <span className="block text-sm text-white/70">Sponsored by</span>
-                <span className="text-lg font-semibold">{brand.name}</span>
+                <span className="text-lg font-semibold">{page.name}</span>
               </p>
             </div>
             <h1 className="mt-6 text-[2.6rem] font-semibold leading-[1.04] text-balance sm:text-5xl lg:text-6xl">Your JAMB Prep Premium is paid for</h1>
@@ -68,10 +68,10 @@ export function BrandLanding({ brand }: { brand: Brand }) {
 
           <div aria-hidden className="mx-auto w-full max-w-xs rotate-1 rounded-3xl border-b-[6px] border-black/25 bg-white p-5 text-foreground lg:max-w-none">
             <div className="flex items-center gap-3">
-              <BrandBadge brand={brand} className="size-12 text-base" />
+              <BrandBadge page={page} className="size-14" />
               <div>
                 <p className="font-display text-lg font-semibold leading-tight">Premium is on</p>
-                <p className="text-sm text-muted-foreground">Paid for by {brand.name}</p>
+                <p className="text-sm text-muted-foreground">Paid for by {page.name}</p>
               </div>
             </div>
             <ul className="mt-4 space-y-2 text-sm font-medium">
@@ -127,13 +127,15 @@ export function BrandLanding({ brand }: { brand: Brand }) {
           </ol>
         </section>
 
-        <section className="mb-10 grid gap-4 lg:grid-cols-2">
+        <section className={cn("mb-10 grid gap-4", page.about && "lg:grid-cols-2")}>
+          {page.about ? (
+            <div className="game-card p-5">
+              <h2 className="text-xl font-semibold">About {page.name}</h2>
+              <p className="mt-1.5 text-muted-foreground">{page.about}</p>
+            </div>
+          ) : null}
           <div className="game-card p-5">
-            <h2 className="text-xl font-semibold">About the Foundation</h2>
-            <p className="mt-1.5 text-muted-foreground">{brand.about}</p>
-          </div>
-          <div className="game-card p-5">
-            <h2 className="text-xl font-semibold">What the Foundation sees</h2>
+            <h2 className="text-xl font-semibold">What {page.name} sees</h2>
             <p className="mt-1.5 text-muted-foreground">
               Your name and how you practise: when you were last active, your streak, questions answered, scores by subject and mock results. Never your
               phone number, email or password.
