@@ -49,6 +49,8 @@ export interface OrganisationPage {
   logo: string | null;
   /** A link for the organisation to try. It has its own places and its own student list. */
   test: boolean;
+  /** Whether any sponsored places are left. Never how many. When none are, the page does not say Premium is paid for. */
+  places_free: boolean;
 }
 
 /** The organisation behind a link, or null when the code is wrong or closed. Throws when it can't be checked. */

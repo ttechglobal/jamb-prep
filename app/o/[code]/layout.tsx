@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 
 /** Sponsor links are sent by hand, so search engines are asked to leave them alone. */
 export const metadata: Metadata = {
-  title: "Your sponsored place on JAMB Prep",
-  description: "Join through your sponsor's link and JAMB Prep Premium switches on at once.",
+  title: "Prepare for JAMB with your organisation",
+  description: "Join JAMB Prep through your organisation's link.",
   robots: { index: false, follow: false },
 };
 

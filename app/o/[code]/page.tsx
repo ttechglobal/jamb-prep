@@ -65,12 +65,38 @@ function Join() {
   const mine = current?.mine && current.mine.code === code ? current.mine : null;
 
   const page = current?.page ?? null;
-  // Visitors get the sponsor's whole page. A closed link falls through to "isn't valid".
-  if (page && !member && !failed) return <BrandLanding page={page} />;
-
   function onJoined(joined: Membership) {
     clearOrg();
     setFound({ page, mine: joined, member });
+  }
+
+  // Everyone gets the sponsor's whole page, signed in or not. A signed-in student has the join card in its hero,
+  // so the owner sees what students see. A closed link falls through to "isn't valid".
+  if (page && !failed) {
+    if (!member) return <BrandLanding page={page} />;
+    const panel = mine ? (
+      <Joined membership={mine} onboarded={Boolean(profile)} page={page} id="join" />
+    ) : current?.mine ? (
+      <Card id="join" title="You've already joined one" text={`This season you are with ${current.mine.name}. You can only be with one organisation.`}>
+        <Link href={HOME_HREF} className={cn(buttonVariants({ size: "xl" }), "mt-5 w-full")}>
+          Go to practice
+        </Link>
+      </Card>
+    ) : (
+      <Card
+        id="join"
+        page={page}
+        title={page.places_free ? "Claim your sponsored place" : `Join ${page.name}`}
+        text={
+          page.places_free
+            ? `A sponsored place from ${page.name} switches Premium on at once, for 6 months: every past question, all topics, mock exams and a study plan.`
+            : `Join through this page and practise for your exam. ${page.name} can follow how you are getting on.`
+        }
+      >
+        <ConsentForm code={code!} organisation={page.name} knownName={profile?.displayName ?? ""} onJoined={onJoined} />
+      </Card>
+    );
+    return <BrandLanding page={page} panel={panel} />;
   }
 
   return (
@@ -114,9 +140,9 @@ function Join() {
   );
 }
 
-function Card({ title, text, page, children }: { title: string; text: string; page?: OrganisationPage | null; children: React.ReactNode }) {
+function Card({ title, text, page, id, children }: { title: string; text: string; page?: OrganisationPage | null; id?: string; children: React.ReactNode }) {
   return (
-    <div className="game-card p-6 text-center">
+    <div id={id} className="game-card scroll-mt-6 p-6 text-center text-foreground">
       {page ? (
         <BrandBadge page={page} className="mx-auto size-24" />
       ) : (
@@ -174,7 +200,7 @@ function ConsentForm({ code, organisation, knownName, onJoined }: { code: string
   );
 }
 
-function Joined({ membership, onboarded, page }: { membership: Membership; onboarded: boolean; page: OrganisationPage | null }) {
+function Joined({ membership, onboarded, page, id }: { membership: Membership; onboarded: boolean; page: OrganisationPage | null; id?: string }) {
   const { name, status, until } = membership;
   const title = status === "placed" ? "Premium is on" : status === "waiting" ? `You've joined ${name}` : "Your place was removed";
   const text =
@@ -184,7 +210,7 @@ function Joined({ membership, onboarded, page }: { membership: Membership; onboa
         ? "The sponsored places are full. You can still practise free, and if a place opens you'll get Premium."
         : `Your place with ${name} was removed. You can still practise.`;
   return (
-    <Card title={title} text={text} page={page}>
+    <Card id={id} title={title} text={text} page={page}>
       {/* A full load, so the app reads Premium afresh. */}
       <Button size="xl" className="mt-5 w-full" onClick={() => window.location.assign(onboarded ? HOME_HREF : "/onboarding")}>
         {onboarded ? "Start practising" : "Set up my subjects"}
