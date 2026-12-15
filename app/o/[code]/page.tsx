@@ -162,7 +162,8 @@ function ConsentForm({ code, organisation, knownName, onJoined }: { code: string
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-primary" />
         <span>
           I agree that {organisation} can see my name and how I practise: when I was last active, my streak, questions answered,
-          scores by subject and mock results. Not my phone number, email or password.
+          scores by subject and mock results. Not my phone number, email or password. If I am under 18, my parent or guardian
+          agrees. <Link href="/privacy" target="_blank" className="underline">Privacy</Link>
         </span>
       </label>
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}

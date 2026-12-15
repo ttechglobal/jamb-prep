@@ -220,6 +220,12 @@ export function AuthForm({ mode }: { mode: Mode }) {
         </Button>
       </form>
 
+      {mode === "register" ? (
+        <p className="mt-4 text-center text-xs text-muted-foreground">
+          See <Link href="/privacy" target="_blank" className="underline">how we use your information</Link>. Under 18? Ask a parent or guardian first.
+        </p>
+      ) : null}
+
       <p className="mt-6 text-center text-sm text-muted-foreground">
         {mode === "login" ? (
           <>New here? <Link href="/register" className="font-semibold text-primary hover:underline">Create an account</Link></>

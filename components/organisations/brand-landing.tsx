@@ -153,7 +153,10 @@ export function BrandLanding({ page }: { page: OrganisationPage }) {
       </main>
 
       <footer className="mx-auto w-full max-w-5xl px-4 py-6 text-xs text-muted-foreground">
-        JAMB Prep is an independent practice tool by Exam Prep A1 and is not affiliated with JAMB.
+        JAMB Prep is an independent practice tool by Exam Prep A1 and is not affiliated with JAMB.{" "}
+        <Link href="/privacy" className="underline">
+          Privacy
+        </Link>
       </footer>
     </div>
   );
