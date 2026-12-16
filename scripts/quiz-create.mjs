@@ -33,7 +33,18 @@ const inline = (text) =>
     .filter((p) => p.math || p.text);
 const para = (text) => [{ type: "paragraph", content: inline(text) }];
 
-const words = (content) => content.map((p) => p.text ?? `$${p.math}$`).join("");
+// The preview keeps raised and lowered text, so x² never reads as x2. Text with no Unicode form stays in <sup> or <sub>.
+const RAISED = Object.fromEntries([..."0123456789+-−=()nx"].map((c, i) => [c, [..."⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁼⁽⁾ⁿˣ"][i]]));
+const LOWERED = Object.fromEntries([..."0123456789+-−=()n"].map((c, i) => [c, [..."₀₁₂₃₄₅₆₇₈₉₊₋₋₌₍₎ₙ"][i]]));
+function word(p) {
+  if (p.text === undefined) return `$${p.math}$`;
+  const tag = p.marks?.includes("superscript") ? "sup" : p.marks?.includes("subscript") ? "sub" : null;
+  if (!tag) return p.text;
+  const map = tag === "sup" ? RAISED : LOWERED;
+  const chars = [...p.text].filter((c) => c !== " ");
+  return chars.every((c) => map[c]) ? chars.map((c) => map[c]).join("") : `<${tag}>${p.text}</${tag}>`;
+}
+const words = (content) => content.map(word).join("");
 const plain = (blocks) =>
   (blocks ?? []).map((b) => (b.content ? words(b.content) : b.tex ? `$${b.tex}$` : `[${b.type}: see it in the app]`)).join(" ");
 
