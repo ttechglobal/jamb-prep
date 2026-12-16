@@ -145,7 +145,7 @@ function Body({ section }: { section: Section }) {
         </ul>
       ) : null}
       {section.tip ? (
-        <p className="mt-5 rounded-2xl border-l-4 border-gold bg-gold-soft p-4 text-base leading-relaxed text-gold-ink [&_strong]:text-gold-ink">
+        <p className="mt-5 rounded-2xl bg-gold-soft p-4 text-base leading-relaxed text-gold-ink [&_strong]:text-gold-ink">
           <Rich text={section.tip} />
         </p>
       ) : null}
