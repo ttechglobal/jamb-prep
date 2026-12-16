@@ -1,11 +1,12 @@
 "use client";
 
-import { ClipboardCheck, Clock, Loader2, Lock, Target, Trophy } from "lucide-react";
+import { ChevronRight, ClipboardCheck, Clock, Loader2, Lock, Target, Trophy } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { Confetti, Meter, Stars, SubjectIcon } from "@/components/game/game-ui";
 import { CommunityInvite, ShareQuiz } from "@/components/quiz/invite";
 import { AnswerReview } from "@/components/results/answer-review";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAppState } from "@/lib/app-state";
 import { normalisePhone, phoneToEmail } from "@/lib/auth/phone";
@@ -78,6 +79,12 @@ export function QuizResultView({ info, result, board, inApp, onAnother, onRefres
   const stars = percent >= 80 ? 3 : percent >= 60 ? 2 : percent >= 40 ? 1 : 0;
   const closes = new Date(result.closesAt).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" });
   const open = info.state === "open";
+  const { profile } = useAppState();
+  const inside = inApp || !!profile;
+  const score = info.openToAll ? (result.score ?? null) : null;
+  const shown = score === null ? `${result.correct}/${result.total}` : `${score}/400`;
+  const weak = result.weakTopics ?? [];
+  const names = new Map(result.bySubject.map((s) => [s.id, s.name]));
 
   if (reviewing && result.review) {
     const review = <AnswerReview result={toSessionResult(info.code, result)} onClose={() => setReviewing(false)} />;
@@ -97,7 +104,7 @@ export function QuizResultView({ info, result, board, inApp, onAnother, onRefres
       </section>
 
       <section aria-label="Your score" className="grid grid-cols-3 gap-2.5 pt-2">
-        <Stat icon={<Target className="size-5 text-primary" aria-hidden />} value={`${result.correct}/${result.total}`} label={`${percent}% correct`} className="bg-secondary" />
+        <Stat icon={<Target className="size-5 text-primary" aria-hidden />} value={shown} label={score === null ? `${percent}% correct` : "Your score"} className="bg-secondary" />
         <Stat icon={<Trophy className="size-5 text-gold-edge" aria-hidden />} value={`#${result.rank}`} label={`of ${result.finishers} so far`} className="bg-gold-soft" />
         <Stat icon={<Clock className="size-5 text-sky" aria-hidden />} value={formatDuration(result.durationSec)} label="Time" className="bg-sky-soft" />
       </section>
@@ -117,6 +124,49 @@ export function QuizResultView({ info, result, board, inApp, onAnother, onRefres
         ))}
       </ul>
 
+      {weak.length ? (
+        <section aria-labelledby="weak-title" className="game-card p-4">
+          <h2 id="weak-title" className="text-lg font-semibold">Topics to work on</h2>
+          <ul className="mt-1 divide-y">
+            {weak.map((w) => {
+              const row = (
+                <>
+                  <SubjectIcon id={w.subjectId} className="size-9" />
+                  <span className="min-w-0 flex-1 leading-tight">
+                    <span className="block font-semibold">{w.topic}</span>
+                    <span className="block text-sm text-muted-foreground">
+                      {names.get(w.subjectId)} · {w.correct} of {w.total} right
+                    </span>
+                  </span>
+                </>
+              );
+              return (
+                <li key={`${w.subjectId}-${w.topic}`}>
+                  {inside ? (
+                    <Link href={`/practice/subject?s=${w.subjectId}`} className="flex min-h-14 items-center gap-3 py-2">
+                      {row}
+                      <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+                    </Link>
+                  ) : (
+                    <div className="flex min-h-14 items-center gap-3 py-2">{row}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
+      {info.openToAll && !inside ? (
+        <section aria-labelledby="prepare-title" className="rounded-3xl bg-brand-deep p-5 text-white">
+          <h2 id="prepare-title" className="text-xl font-semibold">Prepare for JAMB with JAMB Prep</h2>
+          <p className="mt-1 text-sm text-white/80">Past questions with explanations, topics to study and full CBT mocks.</p>
+          <Link href="/start" className={buttonVariants({ variant: "gold", size: "xl", className: "mt-4 w-full" })}>
+            Start practising free
+          </Link>
+        </section>
+      ) : null}
+
       {onAnother ? (
         <Button size="xl" className="w-full" onClick={onAnother}>
           Take another subject
@@ -132,8 +182,8 @@ export function QuizResultView({ info, result, board, inApp, onAnother, onRefres
       {result.locked === "until_close" ? <p className="game-card p-4 text-sm">Answers and explanations open when the quiz closes: {closes}. Come back with the same link.</p> : null}
 
       <ShareQuiz
-        message={open ? `I scored ${result.correct}/${result.total} on ${info.title}. Can you beat me?` : "Take this week's 300+ Community quiz:"}
-        link={`${window.location.origin}${open ? `/quiz/${info.code}` : "/quiz"}`}
+        message={open ? `I scored ${shown} on ${info.title}. Can you beat me?` : info.openToAll ? `I scored ${shown} on ${info.title}.` : "Take this week's 300+ Community quiz:"}
+        link={`${window.location.origin}${open || info.openToAll ? `/quiz/${info.code}` : "/quiz"}`}
       />
 
       <section aria-labelledby="board-title" className="game-card p-4">
@@ -142,13 +192,13 @@ export function QuizResultView({ info, result, board, inApp, onAnother, onRefres
           {board.map((r, i) => (
             <li key={i} className={cn("flex justify-between gap-3 py-2 text-sm", r.me && "font-semibold text-primary")}>
               <span className="min-w-0 truncate">{r.rank}. {r.name}</span>
-              <span className="tabular-nums">{r.correct}/{r.total}</span>
+              <span className="tabular-nums">{info.openToAll ? r.score : `${r.correct}/${r.total}`}</span>
             </li>
           ))}
         </ol>
       </section>
 
-      <CommunityInvite inApp={inApp} />
+      {info.openToAll ? null : <CommunityInvite inApp={inApp} />}
     </div>
   );
 }

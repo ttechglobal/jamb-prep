@@ -3,11 +3,15 @@
 //   npm run quiz:create -- path/to/week-01.json --publish   saves exactly the previewed quiz to the database.
 // File shape:
 //   { "code": "WEEK01", "kind": "weekly", "title": "...", "week": 1, "opensAt": "2026-12-12T08:00:00+01:00",
-//     "closesAt": "2026-12-13T20:00:00+01:00", "secondsPerQuestion": 60, "maxSubjects": 4, "reveal": "after_close",
+//     "closesAt": "2026-12-13T20:00:00+01:00", "secondsPerQuestion": 60, "maxSubjects": 4, "reveal": "after_close", "openToAll": false,
 //     "sections": [{ "subject": "physics", "topics": ["Motion"], "count": 8 },
 //                  { "subject": "english", "subtopics": ["Synonyms"], "count": 10 }],
 //     "passage": { "title": "...", "paragraphs": ["..."], "questions": [{ "question": "...", "options": [...], "answer": "A", "why": "..." }] },
 //     "own": [{ "subject": "physics", "question": "Text, with $formulas$", "options": ["a","b","c","d"], "answer": "B", "why": "..." }] }
+// Also: "passages": [ ...several of "passage" ]; a section may be { "subject": "physics", "count": 40, "frequent": true }
+// (every topic, the most asked ones getting more) or { "subject": "english", "novel": 10 } (from the set novel);
+// "drop": [ids] leaves bank questions out and draws others; "fix": { id: { "correct": "C", "why": "..." } }.
+// The same file always draws the same questions, and a question used in an earlier quiz or mock is never drawn again.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import postgres from "postgres";
 
@@ -58,6 +62,8 @@ try {
         values (${spec.code}, ${spec.kind}, ${spec.title}, ${spec.week ?? null}, ${spec.opensAt}, ${spec.closesAt},
           ${spec.secondsPerQuestion ?? 60}, ${spec.maxSubjects ?? 4}, ${spec.reveal ?? "after_close"})
         returning id`;
+      // A monthly mock: anyone may sit it, and it is scored out of 400.
+      if (spec.openToAll) await tx`update public.quizzes set open_to_all = true where id = ${id}`;
       for (const [i, x] of items.entries()) {
         await tx`
           insert into public.quiz_questions (quiz_id, position, subject_id, question, correct_option, solution, source_question_id)
@@ -70,37 +76,100 @@ try {
     const notes = [];
     await sql.begin("read only", async (tx) => {
       const [{ live }] = await tx`select to_regclass('public.quiz_questions') is not null as live`;
-      for (const s of spec.sections ?? []) {
-        const names = s.subtopics ?? s.topics;
-        const used = items.map((x) => x.source);
+      // Anything sat before, by its content, so another year's copy of the same question is not drawn either.
+      const usedRows = live
+        ? await tx`
+            select q.content_hash as hash, p.question ->> 'id' as ref
+            from public.quiz_questions p
+            join public.quizzes z on z.id = p.quiz_id
+            left join public.questions q on q.id = p.source_question_id
+            where z.code <> ${spec.code}`
+        : [];
+      const usedHashes = usedRows.map((r) => r.hash).filter(Boolean);
+      const usedRefs = usedRows.map((r) => r.ref).filter(Boolean);
+      const dropped = spec.drop ?? [];
+
+      // The most asked topics get the most questions: the bank keeps one row per exam year, so rows count asking.
+      const shares = async (subject, count) => {
+        const topics = await tx`
+          select t.name, count(*)::int as n
+          from public.questions q join public.topics t on t.id = q.topic_id
+          where q.subject_id = ${subject} and q.status = 'published' and t.active
+          group by t.name order by n desc, t.name`;
+        const all = topics.reduce((sum, t) => sum + t.n, 0);
+        const exact = topics.map((t) => ({ name: t.name, share: (count * t.n) / all }));
+        const out = exact.map((t) => ({ name: t.name, count: Math.floor(t.share), rest: t.share % 1 }));
+        let left = count - out.reduce((sum, t) => sum + t.count, 0);
+        for (const t of [...out].sort((a, b) => b.rest - a.rest)) if (left-- > 0) t.count++;
+        return out.filter((t) => t.count);
+      };
+
+      const draw = async (subject, names, subtopics, count, needsContext) => {
+        const taken = items.map((x) => x.source).filter(Boolean);
         // public_question is private to the database owner, which is who this script connects as.
         const rows = await tx`
           select q.id, private.public_question(q) as question, a.correct_option, a.solution
-          from public.questions q
+          from (
+            select distinct on (q.content_hash) q.*
+            from public.questions q
+            left join public.topics t on t.id = q.topic_id
+            left join public.subtopics st on st.id = q.subtopic_id
+            where q.subject_id = ${subject} and q.status = 'published'
+              and ${subtopics ? tx`st.name` : tx`t.name`} in ${tx(names)}
+              and q.content_hash <> all (${usedHashes}::text[])
+              and q.id <> all (${[...taken, ...dropped]}::uuid[])
+              and ${needsContext ? tx`q.context_id is not null` : tx`true`}
+            order by q.content_hash, q.year desc nulls last
+          ) q
           join public.question_solutions a on a.question_id = q.id
-          left join public.topics t on t.id = q.topic_id
-          left join public.subtopics st on st.id = q.subtopic_id
-          where q.subject_id = ${s.subject} and q.status = 'published'
-            and ${s.subtopics ? tx`st.name` : tx`t.name`} in ${tx(names)}
-            and q.id <> all (${used}::uuid[])
-            ${live ? tx`and not exists (select 1 from public.quiz_questions p where p.source_question_id = q.id)` : tx``}
-          order by (q.year >= 2016) desc nulls last, random()
-          limit ${s.count}`;
-        if (rows.length < s.count) notes.push(`${s.subject} (${names.join(", ")}): asked for ${s.count}, found ${rows.length}.`);
-        for (const r of rows) items.push({ subject: s.subject, source: r.id, correct: r.correct_option, solution: r.solution, question: r.question });
+          order by (q.year >= 2016) desc nulls last, md5(q.id::text || ${spec.code})
+          limit ${count}`;
+        for (const r of rows) items.push({ subject, source: r.id, correct: r.correct_option, solution: r.solution, question: r.question });
+        return rows.length;
+      };
+
+      for (const s of spec.sections ?? []) {
+        if (s.novel) {
+          // One chapter each before any chapter gives a second.
+          const rows = await tx`
+            select * from (
+              select n.*, row_number() over (partition by n.chapter order by md5(n.id || ${spec.code})) as turn
+              from public.novel_questions n
+              where ('novel-' || n.id) <> all (${usedRefs}::text[]) and n.id <> all (${dropped}::text[])
+            ) r
+            order by r.turn, md5(r.id || ${spec.code})
+            limit ${s.novel}`;
+          if (rows.length < s.novel) notes.push(`novel: asked for ${s.novel}, found ${rows.length}.`);
+          for (const r of rows) {
+            const item = ownQuestion({ subject: s.subject, question: r.question, options: r.options, answer: "ABCD"[r.answer], why: r.why }, 0);
+            item.ref = r.id;
+            item.question = { ...item.question, id: `novel-${r.id}`, topicName: "Reading Text: Wounds to Wings" };
+            items.push(item);
+          }
+          continue;
+        }
+        const parts = s.frequent ? await shares(s.subject, s.count) : [{ names: s.subtopics ?? s.topics, count: s.count }];
+        let found = 0;
+        for (const p of parts) found += await draw(s.subject, p.names ?? [p.name], !!s.subtopics, p.count, s.needsContext);
+        if (found < s.count) notes.push(`${s.subject}: asked for ${s.count}, found ${found}.`);
       }
     });
     // A comprehension or cloze passage: its questions share one text.
-    const p = spec.passage;
-    if (p) {
-      const context = { id: `passage-${spec.code}`, kind: "passage", title: p.title, blocks: p.paragraphs.flatMap(para), credit: null };
+    for (const [n, p] of [...(spec.passage ? [spec.passage] : []), ...(spec.passages ?? [])].entries()) {
+      const context = { id: `passage-${spec.code}-${n}`, kind: "passage", title: p.title, blocks: p.paragraphs.flatMap(para), credit: null };
       for (const [i, x] of p.questions.entries()) {
         const item = ownQuestion({ ...x, subject: p.subject ?? "english" }, i);
-        item.question = { ...item.question, id: `passage-${i + 1}`, context };
+        item.question = { ...item.question, id: `passage-${n}-${i + 1}`, context, topicName: p.topicName ?? null };
         items.push(item);
       }
     }
     items.push(...(spec.own ?? []).map(ownQuestion));
+    for (const item of items) {
+      const f = spec.fix?.[item.source ?? item.ref];
+      if (!f) continue;
+      if (f.correct) item.correct = f.correct;
+      if (f.why) item.solution = { answer: para(f.why) };
+    }
     if (!items.length) throw new Error("No questions were picked. Check the subject and topic names.");
     items.sort((a, b) => a.subject.localeCompare(b.subject));
     writeFileSync(picksFile, JSON.stringify({ specText: JSON.stringify(spec), items }));
@@ -112,7 +181,7 @@ try {
       ...notes.map((n) => `> ${n}`),
       "",
       ...items.flatMap((x, i) => [
-        `## ${i + 1}. ${x.subject}${x.source ? "" : " (own question)"}`,
+        `## ${i + 1}. ${x.subject} ${x.source ?? x.ref ?? "(own question)"}`,
         "",
         ...(x.question.context ? [`*Has a passage or figure: ${x.question.context.title ?? x.question.context.kind}*`, ""] : []),
         plain(x.question.stem),

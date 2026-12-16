@@ -27,7 +27,7 @@ export function QuizRunner({ info, attempt, leaveHref, onDone }: { info: QuizInf
   const answers = useRef<Record<string, OptionKey>>({ ...attempt.answers });
 
   const host: SessionHost = {
-    title: info.kind === "mock" ? "Community mock" : "Community quiz",
+    title: info.openToAll ? "JAMB Prep mock" : info.kind === "mock" ? "Community mock" : "Community quiz",
     subtitle: info.title,
     leaveHref,
     async save(questionId, option) {

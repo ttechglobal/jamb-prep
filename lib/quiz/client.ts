@@ -11,6 +11,8 @@ export interface QuizInfo {
   opensAt: string;
   closesAt: string;
   state: "upcoming" | "open" | "closed";
+  /** A monthly mock: anyone may sit it, and it is scored out of 400. */
+  openToAll?: boolean;
   secondsPerQuestion: number;
   maxSubjects: number;
   subjects: { id: string; name: string; questions: number }[];
@@ -41,10 +43,14 @@ export interface QuizResult {
   name: string;
   correct: number;
   total: number;
+  /** Out of 400, for a monthly mock. */
+  score?: number | null;
   durationSec: number;
   rank: number;
   finishers: number;
   bySubject: { id: string; name: string; correct: number; total: number }[];
+  /** Monthly mock: topics under 60%, weakest first. */
+  weakTopics?: { subjectId: string; topic: string; correct: number; total: number }[];
   /** Why the answers are held back, or null when they are shown. */
   locked: "account" | "until_close" | null;
   closesAt: string;
@@ -56,6 +62,7 @@ export interface LeaderRow {
   name: string;
   correct: number;
   total: number;
+  score?: number | null;
   me: boolean;
 }
 
@@ -80,7 +87,7 @@ async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
 
 export type QuizAccess = "ok" | "account_required" | "plan_required" | "premium_required";
 
-/** Whether this student may start the quiz: it needs a study plan, and past the free weeks, Premium. */
+/** Whether this student may start: a weekly quiz needs a study plan, then Premium; a monthly mock needs nothing. */
 export const quizAccess = (code: string) => rpc<QuizAccess>("quiz_access", { p_code: code });
 
 export const quizInfo = (code: string) => rpc<QuizInfo>("quiz_info", { p_code: code });

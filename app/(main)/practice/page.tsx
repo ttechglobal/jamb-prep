@@ -6,6 +6,7 @@ import { useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { PartnerCard } from "@/components/partners/partner-card";
 import { InviteCard } from "@/components/practice/invite-card";
+import { MonthlyMockCard } from "@/components/practice/monthly-mock-card";
 import { PracticeTabs } from "@/components/practice/practice-tabs";
 import { QuickFiveSheet } from "@/components/practice/quick-five-sheet";
 import { FreeNotice } from "@/components/premium/free-notice";
@@ -19,7 +20,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * Practice, the home page: Quick Five first, then invites, then the other three ways to practise. The study plan has
- * its own tab. The level and desired score live on the profile. Community quizzes are reached by their link, not from here.
+ * its own tab. The level and desired score live on the profile. Weekly community quizzes are
+ * reached by their link; only the monthly mock has a card here.
  */
 export default function PracticePage() {
   const { profile } = useAppState();
@@ -36,6 +38,7 @@ export default function PracticePage() {
         <FreeNotice />
         <FreePlanLine />
         <QuickFiveBlock />
+        <MonthlyMockCard />
         <InviteCard />
 
         <section aria-labelledby="more-title" className="flex flex-col gap-3 lg:grid lg:grid-cols-3">

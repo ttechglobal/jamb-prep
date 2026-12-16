@@ -29,6 +29,9 @@ try {
     const [{ sittings }] = await tx`select exists (select 1 from information_schema.columns where table_name = 'quiz_attempts' and column_name = 'sitting') as sittings`;
     if (!sittings) await tx.unsafe(readFileSync(new URL("../migrations/20261207000005_quiz_sittings_plan_sets.sql", import.meta.url), "utf8"));
 
+    const [{ monthly }] = await tx`select exists (select 1 from information_schema.columns where table_name = 'quizzes' and column_name = 'open_to_all') as monthly`;
+    if (!monthly) await tx.unsafe(readFileSync(new URL("../migrations/20261216000002_monthly_mock.sql", import.meta.url), "utf8"));
+
     await tx`insert into auth.users (id, aud, role, email, is_anonymous) values
       (${GUEST}, 'authenticated', 'authenticated', 'quiz-guest@example.test', true),
       (${MEMBER}, 'authenticated', 'authenticated', 'quiz-member@example.test', false)`;
@@ -105,6 +108,30 @@ try {
     await as(null);
     const [{ board }] = await tx`select public.quiz_leaderboard('ZZTEST', 'physics') as board`;
     check("the leaderboard shortens names", board.length === 1 && board[0].name === "Ada O." && board[0].me === false, board);
+
+    // The monthly mock: open to a guest with no plan, English and three others, out of 400.
+    await tx.unsafe("reset role");
+    const [{ id: mock }] = await tx`insert into public.quizzes (code, kind, title, week, opens_at, closes_at, max_subjects, open_to_all)
+      values ('ZZMOCK', 'mock', 'Test mock', 3, now() - interval '1 hour', now() + interval '1 hour', 4, true) returning id`;
+    let n = 0;
+    for (const subject of ["english", "english", "physics", "physics", "chemistry", "chemistry", "biology", "biology", "government"]) {
+      await tx`insert into public.quiz_questions (quiz_id, position, subject_id, question, correct_option)
+        values (${mock}, ${++n}, ${subject}, ${tx.json({ id: `m${n}`, subjectId: subject, topicName: `${subject} topic`, stem: [], options: [] })}, 'B')`;
+    }
+    await tx`update auth.users set is_anonymous = true where id = ${GUEST}`;
+    await as(GUEST, true);
+    await refused("English is required", (s) => s`select public.quiz_start('ZZMOCK', 'Ada', array['physics','chemistry','biology','government'])`, "invalid_subjects");
+    await refused("four subjects are required", (s) => s`select public.quiz_start('ZZMOCK', 'Ada', array['english','physics'])`, "invalid_subjects");
+    const [{ paper }] = await tx`select public.quiz_start('ZZMOCK', 'ada obi', array['english','physics','chemistry','biology']) as paper`;
+    check("a guest with no plan may sit the open mock", paper.questions.length === 8, paper.questions.length);
+    // English 2 of 2, physics 1 of 2, chemistry 0, biology 2 of 2: 100 + 50 + 0 + 100.
+    await tx`select public.quiz_save('ZZMOCK', ${tx.json({ 1: "B", 2: "B", 3: "B", 7: "B", 8: "B" })}, true)`;
+    const [{ mine }] = await tx`select public.quiz_result('ZZMOCK') as mine`;
+    check("scored out of 400", mine.score === 250 && mine.rank === 1, mine);
+    check("weak topics, weakest first", mine.weakTopics.map((w) => w.subjectId).join() === "chemistry,physics", mine.weakTopics);
+    check("a guest still needs an account for answers", mine.locked === "account" && mine.review === null, mine.locked);
+    const [{ table }] = await tx`select public.quiz_leaderboard('ZZMOCK') as table`;
+    check("the leaderboard carries the score", table[0].score === 250 && table[0].me === true, table);
 
     throw new Rollback();
   });

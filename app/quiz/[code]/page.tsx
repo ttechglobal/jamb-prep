@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { QuizPage } from "@/components/quiz/quiz-page";
 
-export const metadata: Metadata = { title: "Community quiz" };
+export const metadata: Metadata = { title: "Mock and quiz", description: "Take a timed JAMB mock or quiz on JAMB Prep and see where you rank." };
 
 /** Where a quiz or mock link lands: /quiz/CODE. */
 export default function Page() {

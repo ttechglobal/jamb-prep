@@ -87,7 +87,7 @@ export function QuizPage({ inApp = false }: { inApp?: boolean }) {
   // The paper takes the whole screen, over the app's frame when there is one.
   if (screen.at === "running") {
     const sat = screen.info.kind === "weekly" ? screen.attempt.subjectIds[0] : undefined;
-    const paper = <QuizRunner info={screen.info} attempt={screen.attempt} leaveHref={base} onDone={() => void load(sat)} />;
+    const paper = <QuizRunner info={screen.info} attempt={screen.attempt} leaveHref={screen.info.openToAll ? `${base}/${code}` : base} onDone={() => void load(sat)} />;
     return inApp ? <div className="fixed inset-0 z-50 overflow-y-auto bg-background">{paper}</div> : paper;
   }
   if (screen.at === "result") {
@@ -95,7 +95,7 @@ export function QuizPage({ inApp = false }: { inApp?: boolean }) {
     const another = info.kind === "weekly" && info.state === "open" && offered(info, mine).some((s) => !info.taken?.[s.id]);
     return (
       <>
-        {inApp ? <Back /> : null}
+        {inApp ? <Back toPractice={info.openToAll} /> : <Logo className="mx-auto flex w-full max-w-xl px-4 pt-4" />}
         <QuizResultView
           info={info}
           result={screen.result}
@@ -112,7 +112,7 @@ export function QuizPage({ inApp = false }: { inApp?: boolean }) {
 
   return (
     <div className={cn("mx-auto w-full max-w-xl", !inApp && "min-h-dvh px-4 pb-10 pt-6")}>
-      {inApp ? <Back /> : <Logo />}
+      {inApp ? <Back toPractice={"info" in screen && screen.info.openToAll} /> : <Logo />}
       <div className={cn("space-y-3", inApp ? "mt-1" : "mt-6")}>
         {screen.at === "loading" ? <Loader2 className="mx-auto size-6 animate-spin text-muted-foreground" aria-label="Loading" /> : null}
         {screen.at === "error" ? (
@@ -136,10 +136,10 @@ export function QuizPage({ inApp = false }: { inApp?: boolean }) {
   );
 }
 
-function Back() {
+function Back({ toPractice }: { toPractice?: boolean }) {
   return (
-    <Link href="/plan" className="mb-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-muted-foreground hover:text-foreground">
-      <ArrowLeft className="size-4" aria-hidden /> My plan
+    <Link href={toPractice ? "/practice" : "/plan"} className="mb-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-muted-foreground hover:text-foreground">
+      <ArrowLeft className="size-4" aria-hidden /> {toPractice ? "Practice" : "My plan"}
     </Link>
   );
 }
@@ -155,7 +155,11 @@ interface JoinProps {
 
 function Join({ info, base, defaultName, mine, onStart, onResult }: JoinProps) {
   const weekly = info.kind === "weekly";
-  const subjects = weekly ? offered(info, mine) : info.subjects;
+  const open = !!info.openToAll;
+  // A monthly mock is Use of English and a fixed number of others, so that scores compare.
+  const need = Math.min(info.maxSubjects, info.subjects.length);
+  const englishFirst = [...info.subjects].sort((a, b) => Number(b.id === "english") - Number(a.id === "english"));
+  const subjects = weekly ? offered(info, mine) : open ? englishFirst : info.subjects;
   const [name, setName] = useState(defaultName);
   // A weekly quiz starts on the first subject still to take. A mock starts with English and the student's own.
   const [picked, setPicked] = useState(() => {
@@ -182,13 +186,14 @@ function Join({ info, base, defaultName, mine, onStart, onResult }: JoinProps) {
 
   const pick = (id: string) => {
     if (weekly) return setPicked([id]);
+    if (open && id === "english") return;
     setPicked(picked.includes(id) ? picked.filter((p) => p !== id) : [...picked, id]);
   };
 
   return (
     <>
       <header className="rounded-3xl bg-brand-deep p-5 text-white">
-        <p className="font-display text-sm font-semibold text-white/75">{info.kind === "mock" ? "Community mock" : "Community quiz"}</p>
+        <p className="font-display text-sm font-semibold text-white/75">{open ? "JAMB Prep monthly mock" : info.kind === "mock" ? "Community mock" : "Community quiz"}</p>
         <h1 className="mt-0.5 text-2xl font-semibold text-balance">{info.title}</h1>
         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/85">
           <span className="inline-flex items-center gap-1.5">
@@ -212,7 +217,7 @@ function Join({ info, base, defaultName, mine, onStart, onResult }: JoinProps) {
           </div>
           <fieldset>
             <legend className="mb-2 text-sm font-semibold">
-              {weekly ? "Choose one subject" : info.subjects.length === 1 ? "Subject" : `Choose up to ${info.maxSubjects} subjects`}
+              {weekly ? "Choose one subject" : info.subjects.length === 1 ? "Subject" : open ? `Use of English and ${need - 1} more` : `Choose up to ${info.maxSubjects} subjects`}
             </legend>
             <div className="space-y-2.5">
               {subjects.map((s) => {
@@ -259,8 +264,8 @@ function Join({ info, base, defaultName, mine, onStart, onResult }: JoinProps) {
                   {weekly ? "One attempt for each subject" : "You get one attempt"}, and the timer does not pause.
                 </span>
               </p>
-              <Button size="xl" className="w-full" disabled={busy || !picked.length || name.trim().length < 2} onClick={start}>
-                {busy ? <Loader2 className="animate-spin" aria-label="Starting" /> : "Start quiz"}
+              <Button size="xl" className="w-full" disabled={busy || (open ? picked.length !== need : !picked.length) || name.trim().length < 2} onClick={start}>
+                {busy ? <Loader2 className="animate-spin" aria-label="Starting" /> : open ? "Start mock" : "Start quiz"}
               </Button>
             </>
           ) : (
@@ -281,14 +286,14 @@ function Join({ info, base, defaultName, mine, onStart, onResult }: JoinProps) {
                   See my {s.name} score
                 </Button>
               ))}
-              {info.code !== activeQuiz()?.code ? (
+              {!open && info.code !== activeQuiz()?.code ? (
                 <Link href={base} className={buttonVariants({ size: "xl", className: "w-full" })}>
                   Go to this week&apos;s quiz
                 </Link>
               ) : null}
             </>
           )}
-          <CommunityInvite inApp={base === "/community"} />
+          {open ? null : <CommunityInvite inApp={base === "/community"} />}
         </>
       )}
     </>

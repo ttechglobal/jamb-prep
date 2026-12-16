@@ -70,6 +70,8 @@ if (args.includes("--apply")) {
         await tx`delete from public.novel_questions`;
         const rows = questions.map((q) => ({ id: q.id, chapter: q.chapter, question: q.question, options: tx.json(q.options), answer: q.answer, why: q.why, page: q.page }));
         await tx`insert into public.novel_questions ${tx(rows)}`;
+        // The copy in the question bank, which mocks and English rounds draw from.
+        await tx`select private.sync_novel_questions()`;
       }
     });
     console.log("Written.");
