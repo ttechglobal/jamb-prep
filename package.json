@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "db:push": "node --env-file=.env.local scripts/db-push.mjs",
+    "app:test": "node --env-file=.env.local scripts/app-test.mjs",
     "db:test": "node --env-file=.env.local supabase/tests/engine.test.mjs",
     "path:suggest": "node --env-file=.env.local scripts/path-suggest.mjs",
     "db:test:quiz": "node --env-file=.env.local supabase/tests/quiz.test.mjs",
