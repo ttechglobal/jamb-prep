@@ -5,8 +5,10 @@ import { Logo } from "@/components/brand/logo";
 import { Meter } from "@/components/game/game-ui";
 import { LaunchVideo } from "@/components/landing/launch-video";
 import { StartPractisingButton } from "@/components/landing/start-practising-button";
+import { PostCard } from "@/components/blog/post-card";
 import { LandingInstall } from "@/components/apk/landing-install";
 import { buttonVariants } from "@/components/ui/button";
+import { POSTS } from "@/lib/blog/posts";
 import { cn } from "@/lib/utils";
 
 const FEATURES: { icon: LucideIcon; title: string; text: string; tint: string; card?: string }[] = [
@@ -42,9 +44,12 @@ export function LandingPage({ from = null }: { from?: string | null }) {
       <div className="bg-brand-deep text-white">
         <header className="mx-auto flex h-14 w-full max-w-5xl items-center px-4 lg:h-16">
           <Logo tone="light" />
+          <Link href="/blog" className="ml-auto inline-flex h-11 items-center rounded-xl px-3 font-display font-semibold text-white hover:bg-white/10">
+            Blog
+          </Link>
           <Link
             href="/login"
-            className="ml-auto inline-flex h-11 items-center rounded-xl px-3 font-display font-semibold text-white hover:bg-white/10"
+            className=" inline-flex h-11 items-center rounded-xl px-3 font-display font-semibold text-white hover:bg-white/10"
           >
             Sign in
           </Link>
@@ -154,6 +159,24 @@ export function LandingPage({ from = null }: { from?: string | null }) {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section aria-labelledby="blog-title" className="pb-10 lg:pb-16">
+          <h2 id="blog-title" className="text-3xl font-semibold leading-tight lg:text-center lg:text-4xl">
+            JAMB guides
+          </h2>
+          <ul className="mt-5 grid gap-5 sm:grid-cols-3 lg:gap-6">
+            {POSTS.slice(0, 3).map((post) => (
+              <li key={post.slug}>
+                <PostCard post={post} />
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 lg:text-center">
+            <Link href="/blog" className="inline-flex min-h-11 items-center rounded-xl border-2 border-primary px-5 font-display font-semibold text-primary">
+              See all guides
+            </Link>
+          </p>
         </section>
 
         <section className="mb-10 rounded-3xl border-b-[6px] border-primary-edge bg-primary px-5 py-8 text-center text-primary-foreground lg:mb-16 lg:py-10">

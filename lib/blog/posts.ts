@@ -26,7 +26,7 @@ export type Post = {
   published: string;
   updated: string;
   topic: string;
-  cover: "register" | "sim";
+  cover: "register" | "subjects" | "sim";
   intro: string[];
   sections: Section[];
   /** Questions as people type them into Google. */
@@ -67,7 +67,7 @@ export const POSTS: Post[] = [
         tip: "**Want the mock?** Choose it when you pay, and do it by 20 December 2026. JAMB does not refund the fee.",
       },
       {
-        heading: "What to get ready",
+        heading: "JAMB 2027 registration requirements",
         checks: [
           "**Your NIN.** Check the name, date of birth, gender and state on it. JAMB copies these from NIMC.",
           "**Your own phone number**, one that no other candidate has used with JAMB. Keep it active.",
@@ -107,7 +107,7 @@ export const POSTS: Post[] = [
         heading: "Choose your four subjects correctly",
         text: [
           "You sit four subjects. **Use of English is compulsory.** The other three depend on your course, and a wrong combination can cost you admission even with a high score.",
-          "Check yours on [IBASS](https://ibass.jamb.gov.ng), JAMB's official brochure. Pick your institution and course, and it shows the UTME subjects and the O'level credits you need. Trust IBASS over any list shared on WhatsApp.",
+          "See our [subject combination guide](/blog/jamb-subject-combination), then check yours on [IBASS](https://ibass.jamb.gov.ng), JAMB's official brochure. Pick your institution and course, and it shows the UTME subjects and the O'level credits you need. Trust IBASS over any list shared on WhatsApp.",
         ],
       },
       {
@@ -137,6 +137,10 @@ export const POSTS: Post[] = [
       { q: "How do I get my profile code again?", a: "Send RESEND from the number you used to 55019 or 66019." },
       { q: "Can I register without my O'level result?", a: "Yes, if you are still waiting for it. Upload it when it is released, before admission." },
       { q: "When is the 2027 UTME?", a: "From 15 to 25 March 2027." },
+      { q: "What is a JAMB profile code?", a: "A 10-character code tied to your NIN and phone number. You need it to buy your e-PIN and register." },
+      { q: "Can I write JAMB at 15?", a: "You can apply. To get an age waiver you need at least 80% in the UTME, post-UTME, SSCE and a further assessment." },
+      { q: "Can I write JAMB before WAEC?", a: "Yes. Register as awaiting result, and upload your result when it is released." },
+      { q: "What is the JAMB novel for 2027?", a: "Wounds to Wings by Adekoya Samuel Ebunoluwa." },
     ],
     sources: [
       { label: "JAMB: news and notices for 2027", url: "https://www.jamb.gov.ng/News" },
@@ -146,11 +150,92 @@ export const POSTS: Post[] = [
     ],
   },
   {
-    slug: "how-to-change-jamb-sim-card-or-email-address",
-    title: "How to Change Your JAMB SIM Card or Email Address",
-    seoTitle: "How to Change Your JAMB SIM Card or Email Address (2027)",
+    slug: "jamb-subject-combination",
+    title: "JAMB Subject Combination 2027: How to Choose the Right One",
+    seoTitle: "JAMB Subject Combination 2027 for All Popular Courses",
     description:
-      "Lost your JAMB SIM or can't open your email? How to change your JAMB phone number or email address: requirements, steps at the CBT centre and FAQs.",
+      "JAMB subject combination for Medicine, Nursing, Law, Computer Science, Accounting, Engineering, Mass Communication and more, plus how to check yours on IBASS.",
+    published: "2026-12-16",
+    updated: "2026-12-16",
+    topic: "Subjects",
+    cover: "subjects",
+    intro: [
+      "You can score 300 and still miss admission if you sit the **wrong four subjects**. The good news is that it takes about five minutes to get it right.",
+      "Here are the combinations for popular courses, and the way to confirm yours for the school you want.",
+    ],
+    sections: [
+      {
+        heading: "How JAMB subjects work",
+        text: [
+          "You sit **four subjects**. **Use of English** is compulsory for everyone. The other three depend on your course.",
+          "Your **O'level subjects** are a separate check. You usually need five credits, and they must match your course too.",
+        ],
+      },
+      {
+        heading: "Science and health courses",
+        text: ["These are the three subjects you add to Use of English:"],
+        rows: [
+          ["Medicine and Surgery", "Biology, Chemistry, Physics"],
+          ["Nursing Science", "Biology, Chemistry, Physics"],
+          ["Pharmacy", "Physics, Chemistry, Biology"],
+          ["Medical Laboratory Science", "Biology, Chemistry, Physics"],
+          ["Computer Science", "Mathematics, Physics, and Chemistry or Biology"],
+          ["Civil Engineering", "Mathematics, Physics, Chemistry"],
+          ["Electrical Engineering", "Mathematics, Physics, Chemistry"],
+          ["Mechanical Engineering", "Mathematics, Physics, Chemistry"],
+        ],
+      },
+      {
+        heading: "Arts, management and social science courses",
+        rows: [
+          ["Law", "Any three Arts or Social Science subjects"],
+          ["Accounting", "Mathematics, Economics, and one of Financial Accounting, Geography, Government or Biology"],
+          ["Business Administration", "Mathematics, Economics, and one more subject"],
+          ["Mass Communication", "Literature, and two Arts or Social Science subjects"],
+          ["Political Science", "Government, Economics or Geography, and one of History, Literature or CRS/IRS"],
+          ["English Language", "Literature, and two of CRS/IRS, French, History, Government or a Nigerian language"],
+        ],
+        tip: "These are the combinations the **University of Lagos** lists on JAMB's IBASS, checked on 16 December 2026. Other schools can differ, so confirm yours before you register.",
+      },
+      {
+        heading: "How to check your combination on IBASS",
+        steps: [
+          { title: "Open IBASS", text: "Go to [ibass.jamb.gov.ng](https://ibass.jamb.gov.ng/brochure-by-institution) and choose Brochure by institution. It is free." },
+          { title: "Find your school", text: "Type its name and tap **View Courses**." },
+          { title: "Find your course", text: "Search for it and tap **View Details**." },
+          { title: "Read two columns", text: "**Subjects** is what you sit in the UTME. **O'level Requirements** is what your WAEC or NECO result must have." },
+          { title: "Check your second choice too", text: "Do the same for every school on your list, and make sure your four subjects work for all of them." },
+        ],
+      },
+      {
+        heading: "How to choose when you have options",
+        checks: [
+          "Pick a subject you **studied in senior secondary school**.",
+          "Pick the one you **score highest in** when you practise, not the one your friend chose.",
+          "Make sure it is accepted by **both** your first and second choice.",
+          "Check the school's special notes. Some do not accept certain subjects. Lagos, for example, takes only one of Economics, Commerce or Accounting for Law.",
+        ],
+        text: ["Before you approve your registration with your fingerprint, read the four subjects on the screen one more time. Then [follow our registration guide](/blog/how-to-register-for-jamb-utme-2027)."],
+      },
+    ],
+    faqs: [
+      { q: "What is the JAMB subject combination for Medicine?", a: "Use of English, Biology, Chemistry and Physics." },
+      { q: "What is the JAMB subject combination for Nursing?", a: "Use of English, Biology, Chemistry and Physics." },
+      { q: "What is the JAMB subject combination for Law?", a: "Use of English and any three Arts or Social Science subjects. Literature in English is needed at O'level, and many candidates sit it in the UTME too." },
+      { q: "What is the JAMB subject combination for Computer Science?", a: "Use of English, Mathematics, Physics, and Chemistry or Biology at the University of Lagos. Other schools may accept other subjects." },
+      { q: "What is the JAMB subject combination for Accounting?", a: "Use of English, Mathematics, Economics and one more subject, such as Financial Accounting or Government." },
+      { q: "Is Mathematics compulsory in JAMB?", a: "No. Only Use of English is compulsory. Mathematics depends on your course." },
+    ],
+    sources: [
+      { label: "JAMB IBASS: brochure by institution (University of Lagos)", url: "https://ibass.jamb.gov.ng/brochure-by-institution" },
+    ],
+  },
+  {
+    slug: "how-to-change-jamb-sim-card-or-email-address",
+    title: "How to Change Your JAMB Email Address, Phone Number or Password",
+    seoTitle: "How to Change JAMB Email, Phone Number and Password (2027)",
+    description:
+      "How to change your JAMB email address or phone number after a lost SIM, and reset your JAMB password by SMS. Requirements, steps and answers.",
     published: "2026-12-16",
     updated: "2026-12-16",
     topic: "Phone and email",
@@ -167,6 +252,13 @@ export const POSTS: Post[] = [
           ["Lost profile code", "RESEND"],
           ["Lost e-PIN", "UTMEPIN"],
           ["Forgot password", "PASSWORD, space, your email"],
+        ],
+      },
+      {
+        heading: "How to change your JAMB password by SMS",
+        text: [
+          "A password needs no visit and no affidavit. From the number on your profile, text **PASSWORD**, a space and your email address to **55019** or **66019**.",
+          "For example: PASSWORD yourname@gmail.com",
         ],
       },
       {
@@ -209,6 +301,8 @@ export const POSTS: Post[] = [
       },
     ],
     faqs: [
+      { q: "Can I change my JAMB email by SMS?", a: "No. SMS can reset your password, but an email change is paid for on e-Facility and completed at a JAMB centre." },
+      { q: "How do I change my name on JAMB?", a: "JAMB takes your name from your NIN record. Correct it with NIMC before you register." },
       { q: "Can I change my JAMB phone number?", a: "Yes, once, for a fee. Pay on e-Facility and complete it at a JAMB centre." },
       { q: "Can I change my SIM and email at the same time?", a: "Yes. You can change the number, the email address or both in the same visit." },
       { q: "How much does it cost?", a: "The fee is shown on e-Facility when you choose SIM Swap/eMail Change Payment." },
