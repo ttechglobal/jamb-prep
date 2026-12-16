@@ -95,7 +95,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
           <div className="mt-3">
             <PostMeta post={post} />
           </div>
-          <Cover kind={post.cover} className="mt-5 aspect-[320/210] rounded-3xl sm:aspect-[2/1]" />
+          <Cover kind={post.cover} preload sizes="(min-width: 700px) 672px, 100vw" className="mt-5 rounded-3xl" />
 
           <div className="mt-6 text-[1.0625rem] leading-[1.75]">
             <div className="rounded-2xl border bg-card p-5">

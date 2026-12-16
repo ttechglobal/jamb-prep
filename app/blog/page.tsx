@@ -18,7 +18,7 @@ export default function BlogPage() {
       <p className="mt-1 text-muted-foreground">Plain answers for UTME candidates.</p>
 
       <Link href={`/blog/${first.slug}`} className="group mt-6 grid gap-4 md:grid-cols-[1.2fr_1fr] md:items-center md:gap-8">
-        <Cover kind={first.cover} className="aspect-[320/210] rounded-3xl" />
+        <Cover kind={first.cover} preload sizes="(min-width: 768px) 540px, 100vw" className="rounded-3xl" />
         <div>
           <Topic>{first.topic}</Topic>
           <h2 className="mt-2 text-2xl font-semibold leading-tight group-hover:text-primary md:text-3xl">{first.title}</h2>

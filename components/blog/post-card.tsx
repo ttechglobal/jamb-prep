@@ -18,7 +18,7 @@ export function Topic({ children }: { children: React.ReactNode }) {
 export function PostCard({ post }: { post: Post }) {
   return (
     <Link href={`/blog/${post.slug}`} className="group flex items-start gap-4 sm:flex-col sm:gap-3">
-      <Cover kind={post.cover} className="aspect-square w-24 shrink-0 rounded-2xl sm:aspect-[320/210] sm:w-full" />
+      <Cover kind={post.cover} sizes="(min-width: 640px) 320px, 128px" className="w-32 shrink-0 rounded-2xl sm:w-full" />
       <div>
         <Topic>{post.topic}</Topic>
         <h3 className="mt-1 text-lg font-semibold leading-snug group-hover:text-primary">{post.title}</h3>
