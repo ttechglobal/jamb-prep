@@ -110,7 +110,7 @@ export const POSTS: Post[] = [
     topic: "Email change",
     cover: "email",
     answer:
-      "If you have lost access to the email on your profile, you can request a change through your JAMB e-Facility profile and complete it at a designated CBT centre. It can be done only once and there is a fee.",
+      "If you have lost access to the email on your profile, pay for the change on your JAMB e-Facility profile, then complete it at a designated JAMB centre. You can change your phone number at the same time. It can be done only once and there is a fee.",
     sections: [
       {
         heading: "Read this first",
@@ -123,18 +123,21 @@ export const POSTS: Post[] = [
         heading: "What you need",
         items: [
           "A court affidavit supporting the change, scanned so you can upload it.",
-          "Your login details for your JAMB profile, such as your profile code or registration number.",
+          "A way into your JAMB profile: your profile code, registration number or existing login.",
           "A new email address that is yours and that you can open.",
+          "Money for JAMB's processing fee, paid through e-Facility.",
         ],
       },
       {
         heading: "The steps",
         steps: [
-          "Sign in to your profile on JAMB's e-Facility portal, efacility.jamb.gov.ng.",
+          "Sign in on JAMB's e-Facility portal, efacility.jamb.gov.ng, with your email address, registration number or profile code.",
           "Choose SIM Swap/eMail Change Payment and pay the fee shown.",
-          "Go to a designated JAMB CBT centre (a Professional Test Centre or state office).",
-          "At the centre, open SIM Swap/eMail Change, fetch your details and verify your fingerprint.",
-          "Choose email, enter the new address, upload the affidavit and update.",
+          "Go to a centre that offers the service: a JAMB Professional Test Centre or Professional Registration Centre, an accredited CBT centre or a JAMB state office.",
+          "Open the SIM Swap/eMail Change quick link, enter your profile code or registered phone number and fetch your details.",
+          "Let the officials verify your identity with your fingerprint.",
+          "Choose email only, or both number and email. Enter the new details, upload the affidavit and click Update.",
+          "Wait for the confirmation message before you leave.",
           "Check the new address letter by letter before you submit. You may not get a second chance.",
         ],
       },
@@ -144,6 +147,10 @@ export const POSTS: Post[] = [
       },
     ],
     sources: [
+      {
+        label: "Leadership: how to change your JAMB SIM card or email address",
+        url: "https://leadership.ng/how-to-change-your-jamb-sim-card-or-email-address-step-by-step-guide-for-utme-candidates/",
+      },
       {
         label: "DGR News: JAMB lifts ban on SIM swap and email changes",
         url: "https://dgrnews.com.ng/jamb-lifts-ban-on-sim-swap-email-changes-for-candidates/",
@@ -182,15 +189,21 @@ export const POSTS: Post[] = [
         heading: "If you cannot get the number back",
         steps: [
           "Get a court affidavit supporting the change, and scan it.",
-          "Sign in on efacility.jamb.gov.ng, choose SIM Swap/eMail Change Payment and pay the fee shown.",
-          "Go to a designated JAMB CBT centre or state office for fingerprint verification.",
-          "Choose the phone number change, enter a number no other candidate has used, upload the affidavit and update.",
+          "Sign in on efacility.jamb.gov.ng with your email address, registration number or profile code, choose SIM Swap/eMail Change Payment and pay the fee shown.",
+          "Go to a centre that offers the service: a JAMB Professional Test Centre or Professional Registration Centre, an accredited CBT centre or a JAMB state office.",
+          "Open the SIM Swap/eMail Change quick link, enter your profile code or old phone number, fetch your details and verify your fingerprint.",
+          "Choose number only, or both number and email. Enter a number no other candidate has used, upload the affidavit and click Update.",
+          "Wait for the confirmation message before you leave.",
         ],
         note: "JAMB's 2027 notice confirms that the number can be changed after a lost SIM, once, for a fee. The detailed steps come from news reports, so confirm them at the centre before you pay.",
       },
     ],
     sources: [
       NOTICE,
+      {
+        label: "Leadership: how to change your JAMB SIM card or email address",
+        url: "https://leadership.ng/how-to-change-your-jamb-sim-card-or-email-address-step-by-step-guide-for-utme-candidates/",
+      },
       {
         label: "Vreporters: the one-time SIM and email change service, step by step",
         url: "https://www.vreporters.com/2026/09/jamb-opens-one-time-sim-email-change-service-for-candidates-who-lost-access-step-by-step-guide/",
