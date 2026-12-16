@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { Cover } from "@/components/blog/cover";
-import { readMinutes, type Post } from "@/lib/blog/posts";
+import { longDate, readMinutes, type Post } from "@/lib/blog/posts";
 
 export function PostMeta({ post }: { post: Post }) {
   return (
     <p className="text-sm text-muted-foreground">
-      Updated {post.updated} · {readMinutes(post)} min read
+      Updated {longDate(post.updated)} · {readMinutes(post)} min read
     </p>
   );
 }

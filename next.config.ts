@@ -18,6 +18,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path((?!api/read/embed).*)", headers: SECURITY_HEADERS }];
   },
+  // Posts that were merged: old links and search results land on the new one.
+  async redirects() {
+    return ["how-to-change-jamb-email-address", "lost-jamb-registration-sim"].map((slug) => ({
+      source: `/blog/${slug}`,
+      destination: "/blog/how-to-change-jamb-sim-card-or-email-address",
+      permanent: true,
+    }));
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

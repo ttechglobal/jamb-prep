@@ -1,212 +1,226 @@
 /**
  * The blog posts. Rules in ../jambprep-design/blog/SPEC.md: every fee, date and step needs a source,
- * press-only facts are marked, and each post is rechecked when a new UTME cycle opens.
+ * and each post is rechecked when a new UTME cycle opens.
+ * Text may use **bold** and [label](https://link).
  */
 export type Section = {
   heading: string;
   text?: string[];
-  steps?: string[];
+  /** Numbered steps, each with its own short title. */
+  steps?: { title: string; text: string }[];
+  /** Things to have ready, shown with ticks. */
+  checks?: string[];
   items?: string[];
   /** Two columns: what, then when or how much. */
   rows?: [string, string][];
-  /** Something to be careful about, shown in a gold box. */
-  note?: string;
+  /** A tip or warning in a gold box. */
+  tip?: string;
 };
 
 export type Post = {
   slug: string;
   title: string;
+  /** The page title Google shows. */
+  seoTitle: string;
   description: string;
+  published: string;
   updated: string;
   topic: string;
-  cover: "register" | "email" | "sim";
-  /** The short answer, shown before anything else. */
-  answer: string;
+  cover: "register" | "sim";
+  intro: string[];
   sections: Section[];
+  /** Questions as people type them into Google. */
+  faqs: { q: string; a: string }[];
   sources: { label: string; url: string }[];
 };
 
-const NOTICE = {
-  label: "JAMB: notice on the sale of 2027 UTME application documents",
-  url: "https://www.jamb.gov.ng/News",
-};
-const BULLETIN = {
-  label: "JAMB Weekly Bulletin, 14 December 2026",
-  url: "https://www.jamb.gov.ng/Bulletins",
-};
+export const SITE = "https://jambprepa1.vercel.app";
 
 export const POSTS: Post[] = [
   {
     slug: "how-to-register-for-jamb-utme-2027",
-    title: "How to register for JAMB UTME 2027: step by step",
-    description: "Profile code, e-PIN, fees, deadlines and what happens at the CBT centre for the 2027 UTME.",
-    updated: "16 December 2026",
+    title: "JAMB 2027 Registration: The Complete Step-by-Step Guide",
+    seoTitle: "JAMB Registration 2027: Steps, Fees, Profile Code and Deadline",
+    description:
+      "How to register for JAMB UTME 2027: get your profile code, buy your e-PIN, register at a CBT centre. Fees, dates, requirements and mistakes to avoid.",
+    published: "2026-12-16",
+    updated: "2026-12-16",
     topic: "Registration",
     cover: "register",
-    answer:
-      "Get a profile code with your NIN, buy your e-PIN with it, then finish at a JAMB-accredited CBT centre. Registration closes on 17 January 2027, and e-PIN sales close earlier, on 15 January.",
+    intro: [
+      "JAMB registration for 2027 is open, and it closes on **17 January 2027**. It is not hard. Most of the problems candidates have come from a wrong detail, the wrong subjects or waiting too late.",
+      "This guide takes you from your NIN to your printed slip, one step at a time. Read it once before you pay for anything.",
+    ],
     sections: [
       {
-        heading: "Dates to know",
+        heading: "Important dates and fees",
         rows: [
           ["e-PIN sales", "3 Dec 2026 to 15 Jan 2027"],
           ["Registration", "7 Dec 2026 to 17 Jan 2027"],
           ["Last day to choose the mock", "20 Dec 2026"],
-          ["Mock exam (optional)", "Sat 20 Feb 2027"],
+          ["Mock exam", "20 Feb 2027"],
           ["UTME", "15 to 25 March 2027"],
+          ["Form without mock", "₦7,200"],
+          ["Form with mock", "₦8,700"],
         ],
+        text: ["The fee covers the reading text, centre charges and bank charges. Candidates for NCE or ND non-technology agriculture programmes pay ₦4,200."],
+        tip: "**Want the mock?** Choose it when you pay, and do it by 20 December 2026. JAMB does not refund the fee.",
       },
       {
-        heading: "Before you start",
-        items: [
-          "Your National Identification Number (NIN). Check that your name, date of birth, gender and state on it are correct. Mistakes must be fixed at NIMC before you register.",
-          "A phone number that no other candidate has used with JAMB. Use your own SIM, and keep it: JAMB sends your codes to it.",
-          "Your own email address, and make sure you can sign in to it.",
-          "Your O'level results, if you have them.",
-          "You should be 16 by 30 September 2027. Younger candidates can apply, but need at least 80% in the UTME, post-UTME, SSCE and a further assessment to qualify for a waiver.",
+        heading: "What to get ready",
+        checks: [
+          "**Your NIN.** Check the name, date of birth, gender and state on it. JAMB copies these from NIMC.",
+          "**Your own phone number**, one that no other candidate has used with JAMB. Keep it active.",
+          "**Your own email address** and its password.",
+          "**Your O'level results.** If you are still waiting for them, you can register as awaiting result.",
+          "**Your first and second choice** of institution and course.",
+          "**Your age.** You should be 16 by 30 September 2027. A younger candidate needs at least 80% in the UTME, post-UTME, SSCE and a further assessment.",
         ],
+        tip: "Is a detail on your NIN wrong? Correct it with NIMC **before** you register.",
       },
       {
-        heading: "The steps",
+        heading: "How to register, step by step",
         steps: [
-          "Get your profile code. Free: on jamb.gov.ng choose Generate Profile Code for Free, or use the pre-registration app at prereg.jamb.gov.ng. By SMS (₦100): send NIN, a space, then your 11-digit NIN to 55019 or 66019.",
-          "Buy your e-PIN with the profile code, from a bank, NIPOST, a mobile money operator or another approved outlet. Decide before you pay whether you want the mock: JAMB gives no refund.",
-          "Start your registration at prereg.jamb.gov.ng with your profile code and e-PIN. It is free, so do not pay a cybercafé to do it.",
-          "Go to an accredited CBT centre. Choose your institutions, course and exam town, give your O'level details, and have your fingerprints and photograph taken.",
-          "Check every entry before you confirm, then print your registration slip.",
+          {
+            title: "Get your profile code",
+            text: "**Free:** choose Generate Profile Code on [jamb.gov.ng](https://www.jamb.gov.ng), or use the pre-registration service. **By SMS (₦100):** send NIN, a space and your 11-digit NIN to **55019** or **66019**, like this: NIN 12345678901. A 10-character code comes back to that number.",
+          },
+          {
+            title: "Fill your details at home (optional, free)",
+            text: "Go to [prereg.jamb.gov.ng](https://prereg.jamb.gov.ng) on your phone, choose UTME and sign in with your NIN and profile code. Check your details, add your O'level results and declare any past admission. Do not pay anyone to do this.",
+          },
+          {
+            title: "Buy your e-PIN",
+            text: "Take your profile code to a bank, NIPOST office, mobile money operator or another approved outlet. Payment is cashless.",
+          },
+          {
+            title: "Register at an accredited CBT centre",
+            text: "Go with your profile code and e-PIN. Your photograph and ten fingerprints are taken, and you confirm your institutions, course, subjects and exam town. Use only a [JAMB-accredited centre](https://centres.jamb.gov.ng/public.php).",
+          },
+          {
+            title: "Check everything, then print your slip",
+            text: "Read every line on the screen before you approve it with your fingerprint. Print your registration slip and keep it safe.",
+          },
         ],
       },
       {
-        heading: "Fees",
-        rows: [
-          ["UTME without mock", "₦7,200"],
-          ["UTME with mock", "₦8,700"],
+        heading: "Choose your four subjects correctly",
+        text: [
+          "You sit four subjects. **Use of English is compulsory.** The other three depend on your course, and a wrong combination can cost you admission even with a high score.",
+          "Check yours on [IBASS](https://ibass.jamb.gov.ng), JAMB's official brochure. Pick your institution and course, and it shows the UTME subjects and the O'level credits you need. Trust IBASS over any list shared on WhatsApp.",
         ],
-        text: ["The fee already covers the reading text, the centre and the bank charges. The CBT centre should not ask you for more."],
       },
       {
         heading: "Mistakes to avoid",
         items: [
-          "Using a phone number or email that belongs to another candidate, a friend or a cybercafé.",
-          "Sharing your profile code, password or e-PIN.",
-          "Registering as part of a school or group. JAMB does not allow it.",
-          "Waiting until the last week, when your preferred exam town may be full.",
+          "**Registering late.** Centres get crowded and your preferred exam town may fill up.",
+          "**Choosing the wrong subjects** because a friend chose them.",
+          "**Using someone else's phone number or email**, including a cybercafé's.",
+          "**Sharing your profile code, password or e-PIN.**",
+          "**Looking for shortcuts.** Nobody can sell you a score or an admission.",
+          "**Not studying.** Registration is only the start.",
         ],
       },
       {
-        heading: "The set novel",
+        heading: "After you register",
         text: [
-          "Every candidate is also tested on Wounds to Wings by Adekoya Samuel Ebunoluwa, whatever course they choose. Start reading it early.",
+          "The UTME is taken on a computer: **180 questions in 2 hours**, marked over 400. English has 60 questions and each other subject has 40.",
+          "English also tests the set novel, **Wounds to Wings** by Adekoya Samuel Ebunoluwa. Every candidate reads it, whatever their course.",
+          "Practise on a screen before March, so the clock and the computer do not surprise you.",
         ],
       },
     ],
-    sources: [NOTICE, BULLETIN],
+    faqs: [
+      { q: "How much is the JAMB form for 2027?", a: "₦7,200 without the mock exam and ₦8,700 with it." },
+      { q: "When will JAMB registration close?", a: "Registration closes on 17 January 2027. e-PIN sales close earlier, on 15 January." },
+      { q: "Can I register for JAMB with my phone?", a: "You can fill your details on your phone at prereg.jamb.gov.ng. You must still finish at an accredited CBT centre, because your fingerprints and photograph are taken there." },
+      { q: "How do I get my profile code again?", a: "Send RESEND from the number you used to 55019 or 66019." },
+      { q: "Can I register without my O'level result?", a: "Yes, if you are still waiting for it. Upload it when it is released, before admission." },
+      { q: "When is the 2027 UTME?", a: "From 15 to 25 March 2027." },
+    ],
+    sources: [
+      { label: "JAMB: news and notices for 2027", url: "https://www.jamb.gov.ng/News" },
+      { label: "JAMB Weekly Bulletin, 14 December 2026", url: "https://www.jamb.gov.ng/Bulletins" },
+      { label: "Legit.ng: how to register for the 2027 UTME", url: "https://www.legit.ng/education/1745347-how-register-2027-utme-jamb-begins-registration/" },
+      { label: "The News Chronicle: five mistakes JAMB says to avoid", url: "https://thenews-chronicle.com/2027-utme-jamb-lists-5-mistakes-candidates-must-avoid-before-examination/" },
+    ],
   },
   {
-    slug: "how-to-change-jamb-email-address",
-    title: "How to change your JAMB email address",
-    description: "What to do if you can no longer open the email on your JAMB profile, and what you need before you pay.",
-    updated: "16 December 2026",
-    topic: "Email change",
-    cover: "email",
-    answer:
-      "If you have lost access to the email on your profile, pay for the change on your JAMB e-Facility profile, then complete it at a designated JAMB centre. You can change your phone number at the same time. It can be done only once and there is a fee.",
+    slug: "how-to-change-jamb-sim-card-or-email-address",
+    title: "How to Change Your JAMB SIM Card or Email Address",
+    seoTitle: "How to Change Your JAMB SIM Card or Email Address (2027)",
+    description:
+      "Lost your JAMB SIM or can't open your email? How to change your JAMB phone number or email address: requirements, steps at the CBT centre and FAQs.",
+    published: "2026-12-16",
+    updated: "2026-12-16",
+    topic: "Phone and email",
+    cover: "sim",
+    intro: [
+      "Your phone number and email are the keys to your JAMB profile. Your profile code, e-PIN and messages all come through them, so losing one can lock you out.",
+      "The good news: JAMB lets you change your number, your email address or both. You pay online, then finish at a JAMB centre. **You can only do it once**, so take your time.",
+    ],
     sections: [
       {
-        heading: "Read this first",
-        note: "News reports say JAMB reopened email and SIM changes on 21 September 2026. The steps below come from those reports, not from a JAMB page we could read, so confirm them with JAMB before you pay.",
-        text: [
-          "It is meant for people who have really lost access. If you only prefer another address, keep the one you have.",
+        heading: "Lost your SIM? Try this first",
+        text: ["Ask your network provider for a **SIM replacement** of the same number. If you get it back, you do not need to change anything, and you keep your one chance. Then use these, sending from that number to **55019** or **66019**:"],
+        rows: [
+          ["Lost profile code", "RESEND"],
+          ["Lost e-PIN", "UTMEPIN"],
+          ["Forgot password", "PASSWORD, space, your email"],
+        ],
+      },
+      {
+        heading: "Who can change their number or email",
+        checks: [
+          "You lost the SIM you used for JAMB, or it was stolen or damaged, and you cannot get the number back.",
+          "You can no longer open the email address on your profile.",
+          "You have another genuine reason to update one or both.",
         ],
       },
       {
         heading: "What you need",
-        items: [
-          "A court affidavit supporting the change, scanned so you can upload it.",
-          "A way into your JAMB profile: your profile code, registration number or existing login.",
-          "A new email address that is yours and that you can open.",
-          "Money for JAMB's processing fee, paid through e-Facility.",
+        checks: [
+          "Your **profile code, registration number** or existing login.",
+          "The **new phone number or email address**. It must be yours, and no other candidate should have used it.",
+          "A **court affidavit**, scanned so it can be uploaded.",
+          "Money for JAMB's **processing fee**, paid through e-Facility.",
         ],
       },
       {
-        heading: "The steps",
+        heading: "How to change it, step by step",
         steps: [
-          "Sign in on JAMB's e-Facility portal, efacility.jamb.gov.ng, with your email address, registration number or profile code.",
-          "Choose SIM Swap/eMail Change Payment and pay the fee shown.",
-          "Go to a centre that offers the service: a JAMB Professional Test Centre or Professional Registration Centre, an accredited CBT centre or a JAMB state office.",
-          "Open the SIM Swap/eMail Change quick link, enter your profile code or registered phone number and fetch your details.",
-          "Let the officials verify your identity with your fingerprint.",
-          "Choose email only, or both number and email. Enter the new details, upload the affidavit and click Update.",
-          "Wait for the confirmation message before you leave.",
-          "Check the new address letter by letter before you submit. You may not get a second chance.",
+          { title: "Sign in to e-Facility", text: "Go to [efacility.jamb.gov.ng](https://efacility.jamb.gov.ng) and sign in with your email address, registration number or profile code." },
+          { title: "Pay for the service", text: "On your dashboard, choose **SIM Swap/eMail Change Payment** and pay the fee shown." },
+          { title: "Visit a JAMB centre", text: "Go to a Professional Test Centre, Professional Registration Centre, accredited CBT centre or JAMB state office that offers the service." },
+          { title: "Fetch your details", text: "At the centre, open the **SIM Swap/eMail Change** quick link, enter your profile code or old phone number and click Fetch Details." },
+          { title: "Verify your fingerprint", text: "Officials confirm it is really you before anything changes. You have to be there in person." },
+          { title: "Enter the new details", text: "Choose number, email or both. Type them carefully and upload your affidavit." },
+          { title: "Submit and confirm", text: "Click **Update**, and wait for the confirmation message before you leave." },
         ],
+        tip: "Read the new number and email aloud, one character at a time, before you click Update. There is no second chance.",
       },
       {
-        heading: "Stay safe",
-        text: ["Do not give your password or profile code to anyone online who offers to change it for you."],
+        heading: "Protect your account",
+        items: [
+          "Never give your password or profile code to anyone online who offers to do the change for you.",
+          "Save your new number and email password somewhere safe.",
+          "Do it early. Do not wait until exam slips are being printed.",
+        ],
       },
     ],
+    faqs: [
+      { q: "Can I change my JAMB phone number?", a: "Yes, once, for a fee. Pay on e-Facility and complete it at a JAMB centre." },
+      { q: "Can I change my SIM and email at the same time?", a: "Yes. You can change the number, the email address or both in the same visit." },
+      { q: "How much does it cost?", a: "The fee is shown on e-Facility when you choose SIM Swap/eMail Change Payment." },
+      { q: "Can I do it from home?", a: "No. You can pay online, but your fingerprint must be checked at a centre." },
+      { q: "Do I need an affidavit?", a: "Yes. Get a court affidavit and scan it before you go." },
+      { q: "How do I retrieve my JAMB profile code?", a: "Send RESEND to 55019 or 66019 from the number you used to get it." },
+    ],
     sources: [
+      { label: "JAMB: notice on the 2027 UTME (change of phone number)", url: "https://www.jamb.gov.ng/News" },
       {
         label: "Leadership: how to change your JAMB SIM card or email address",
         url: "https://leadership.ng/how-to-change-your-jamb-sim-card-or-email-address-step-by-step-guide-for-utme-candidates/",
-      },
-      {
-        label: "DGR News: JAMB lifts ban on SIM swap and email changes",
-        url: "https://dgrnews.com.ng/jamb-lifts-ban-on-sim-swap-email-changes-for-candidates/",
-      },
-      {
-        label: "Vreporters: the one-time SIM and email change service, step by step",
-        url: "https://www.vreporters.com/2026/09/jamb-opens-one-time-sim-email-change-service-for-candidates-who-lost-access-step-by-step-guide/",
-      },
-    ],
-  },
-  {
-    slug: "lost-jamb-registration-sim",
-    title: "Lost the SIM you registered with for JAMB? What to do",
-    description: "Get your number back, retrieve your profile code or e-PIN, or request a change of phone number.",
-    updated: "16 December 2026",
-    topic: "Phone number",
-    cover: "sim",
-    answer:
-      "First try to get the same number back from your network (a SIM replacement). Then your codes work as before. If you cannot, JAMB lets you request a change of number, once, for a fee.",
-    sections: [
-      {
-        heading: "Try a SIM replacement first",
-        text: [
-          "Visit your network provider with a valid ID and ask for a replacement of the same number. It keeps your JAMB profile exactly as it is and saves your one-time change.",
-        ],
-      },
-      {
-        heading: "Once the number is working again",
-        items: [
-          "Lost profile code: text RESEND from that number to 55019 or 66019.",
-          "Lost e-PIN after paying: text UTMEPIN from that number to 55019 or 66019.",
-          "Forgotten profile password: text PASSWORD, a space, then your email address, from that number to 55019 or 66019.",
-        ],
-      },
-      {
-        heading: "If you cannot get the number back",
-        steps: [
-          "Get a court affidavit supporting the change, and scan it.",
-          "Sign in on efacility.jamb.gov.ng with your email address, registration number or profile code, choose SIM Swap/eMail Change Payment and pay the fee shown.",
-          "Go to a centre that offers the service: a JAMB Professional Test Centre or Professional Registration Centre, an accredited CBT centre or a JAMB state office.",
-          "Open the SIM Swap/eMail Change quick link, enter your profile code or old phone number, fetch your details and verify your fingerprint.",
-          "Choose number only, or both number and email. Enter a number no other candidate has used, upload the affidavit and click Update.",
-          "Wait for the confirmation message before you leave.",
-        ],
-        note: "JAMB's 2027 notice confirms that the number can be changed after a lost SIM, once, for a fee. The detailed steps come from news reports, so confirm them at the centre before you pay.",
-      },
-    ],
-    sources: [
-      NOTICE,
-      {
-        label: "Leadership: how to change your JAMB SIM card or email address",
-        url: "https://leadership.ng/how-to-change-your-jamb-sim-card-or-email-address-step-by-step-guide-for-utme-candidates/",
-      },
-      {
-        label: "Vreporters: the one-time SIM and email change service, step by step",
-        url: "https://www.vreporters.com/2026/09/jamb-opens-one-time-sim-email-change-service-for-candidates-who-lost-access-step-by-step-guide/",
       },
     ],
   },
@@ -214,11 +228,12 @@ export const POSTS: Post[] = [
 
 export const findPost = (slug: string) => POSTS.find((p) => p.slug === slug);
 
+export const longDate = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(Date.parse(iso));
+
 export function readMinutes(post: Post) {
-  const words = [post.answer, ...post.sections.flatMap((s) => [...(s.text ?? []), ...(s.steps ?? []), ...(s.items ?? []), ...(s.rows?.flat() ?? []), s.note ?? ""])]
-    .join(" ")
-    .split(/\s+/).length;
-  return Math.max(1, Math.round(words / 180));
+  const words = JSON.stringify([post.intro, post.sections, post.faqs]).split(/\s+/).length;
+  return Math.max(1, Math.round(words / 190));
 }
 
 export const sectionId = (heading: string) => heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

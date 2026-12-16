@@ -3,11 +3,12 @@ import Link from "next/link";
 import { BlogShell } from "@/components/blog/blog-shell";
 import { Cover } from "@/components/blog/cover";
 import { PostCard, PostMeta, Topic } from "@/components/blog/post-card";
-import { POSTS } from "@/lib/blog/posts";
+import { POSTS, SITE } from "@/lib/blog/posts";
 
 export const metadata: Metadata = {
-  title: "Blog",
-  description: "Plain answers to the questions JAMB UTME candidates ask: registration, profile codes, email and SIM changes.",
+  title: "JAMB Blog: 2027 Registration and UTME Guides",
+  description: "Step-by-step JAMB guides for UTME candidates: 2027 registration, profile code, e-PIN, and changing your SIM card or email address.",
+  alternates: { canonical: `${SITE}/blog` },
 };
 
 export default function BlogPage() {
@@ -15,7 +16,7 @@ export default function BlogPage() {
   return (
     <BlogShell>
       <h1 className="text-3xl font-semibold sm:text-4xl">JAMB Prep blog</h1>
-      <p className="mt-1 text-muted-foreground">Plain answers for UTME candidates.</p>
+      <p className="mt-1 text-muted-foreground">Step-by-step guides for UTME candidates.</p>
 
       <Link href={`/blog/${first.slug}`} className="group mt-6 grid gap-4 md:grid-cols-[1.2fr_1fr] md:items-center md:gap-8">
         <Cover kind={first.cover} preload sizes="(min-width: 768px) 540px, 100vw" className="rounded-3xl" />
