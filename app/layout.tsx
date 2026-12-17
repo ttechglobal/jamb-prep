@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     "Free JAMB UTME practice questions. Quick Five, subject practice, timed drills and full CBT mock exams.",
   applicationName: "JAMB Prep",
   // Proves to Google Search Console that the site is ours. Removing it loses the verification.
-  verification: { google: "6_3nQ6fq6_ciZ7EUT5YkgfP97CMLFVIc0ScnwNkDxFY" },
+  verification: { google: "Wph-dCnhoqKJ7I9N23hVsGgQymKXBH0Caugwl_vTvuI" },
   appleWebApp: { capable: true, title: "JAMB Prep", statusBarStyle: "default" },
   icons: { apple: "/icons/v2/apple-touch-icon.png" },
 };
