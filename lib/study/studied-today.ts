@@ -36,10 +36,10 @@ export function useStudiedToday() {
 }
 
 /** The headline: today when enough students studied, else this week, else nothing. */
-export function headline(d: StudiedToday | null): string | null {
+export function headlineParts(d: StudiedToday | null): { count: string; label: string } | null {
   if (!d) return null;
-  const plural = (n: number) => `${n.toLocaleString("en-NG")} ${n === 1 ? "student" : "students"}`;
-  if (d.today >= TODAY_MIN) return `${plural(d.today)} studied today`;
-  if (d.week >= TODAY_MIN) return `${plural(d.week)} studied this week`;
+  const say = (n: number, when: string) => ({ count: n.toLocaleString("en-NG"), label: `${n === 1 ? "student" : "students"} studied ${when}` });
+  if (d.today >= TODAY_MIN) return say(d.today, "today");
+  if (d.week >= TODAY_MIN) return say(d.week, "this week");
   return null;
 }

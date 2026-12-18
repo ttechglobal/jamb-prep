@@ -6,7 +6,7 @@ import { useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { PartnerCard } from "@/components/partners/partner-card";
 import { MonthlyMockCard } from "@/components/practice/monthly-mock-card";
-import { StudiedTodayLine } from "@/components/practice/studied-today";
+import { StudiedTodayCard } from "@/components/practice/studied-today";
 import { QuickFiveSheet } from "@/components/practice/quick-five-sheet";
 import { FreeNotice } from "@/components/premium/free-notice";
 import { FreePlanLine } from "@/components/premium/free-line";
@@ -36,6 +36,7 @@ export default function PracticePage() {
         <FreeNotice />
         <FreePlanLine />
         <InstallBanner />
+        <StudiedTodayCard />
         <QuickFiveBlock />
         <MonthlyMockCard />
 
@@ -76,11 +77,7 @@ function QuickFiveBlock() {
         </div>
       </div>
 
-      <div className="mt-3 text-primary-foreground/85 [&_svg]:text-gold [&_p]:text-primary-foreground/85">
-        <StudiedTodayLine data={studied} />
-      </div>
-
-      <ul className="mt-3 grid grid-cols-2 gap-2.5 lg:mt-5 lg:grid-cols-4">
+      <ul className="mt-4 grid grid-cols-2 gap-2.5 lg:mt-5 lg:grid-cols-4">
         {profile.subjectIds.map((id) => {
           const subject = SUBJECTS.find((s) => s.id === id);
           return (
