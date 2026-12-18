@@ -21,7 +21,7 @@ function Field({ id, label, ...props }: { id: string; label: string } & React.Co
   );
 }
 
-export function AmbassadorLoginForm() {
+export function AmbassadorLoginForm({ notice }: { notice?: string }) {
   const [state, action, pending] = useActionState(ambassadorLogin, none);
   return (
     <form action={action} className="game-card space-y-4 p-6 sm:p-7">
@@ -29,6 +29,7 @@ export function AmbassadorLoginForm() {
         <h1 className="text-2xl font-semibold">Ambassador sign in</h1>
         <p className="mt-1 text-sm text-muted-foreground">See your link, your sign-ups and what you have earned.</p>
       </div>
+      {notice ? <p role="status" className="rounded-xl bg-success-soft px-3.5 py-2.5 text-sm font-medium text-success">{notice}</p> : null}
       <Field id="email" label="Email" type="email" autoComplete="email" autoFocus />
       <Field id="password" label="Password" type="password" autoComplete="current-password" />
       <p className="-mt-2 text-right text-sm">

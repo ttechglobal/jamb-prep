@@ -42,7 +42,7 @@ export async function POST(request: Request) {
       return {
         to: s.email,
         unsubscribe,
-        email: practiceNudge({ name: s.first_name, streak: s.streak, target: s.target, daysAway: s.days_away, practiseUrl: `${base}/practice`, unsubscribeUrl: unsubscribe }),
+        email: practiceNudge({ name: s.first_name, streak: s.streak, target: s.target, daysAway: s.days_away, site: base, unsubscribeUrl: unsubscribe }),
       };
     });
     if (await sendBatch(list)) {

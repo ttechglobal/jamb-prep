@@ -1,4 +1,4 @@
-import { emailConfigured, sendEmail } from "@/lib/email/resend";
+import { emailConfigured, sendEmail, siteUrl } from "@/lib/email/resend";
 import { confirmEmailChange, confirmSignup, resetPassword, type Email } from "@/lib/email/templates";
 import { validWebhook } from "@/lib/email/tokens";
 import { isPhoneEmail } from "@/lib/auth/phone";
@@ -44,8 +44,15 @@ export async function POST(request: Request) {
   const hash = type === "email_change" && user.email ? (data.token_hash_new ?? data.token_hash) : data.token_hash;
   const link = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/verify?token=${hash}&type=${type}&redirect_to=${encodeURIComponent(data.redirect_to)}`;
 
+  // The logo and links come from the live site; the redirect Supabase was given is on the same site.
+  let site = siteUrl();
+  if (!site) {
+    try {
+      site = new URL(data.redirect_to).origin;
+    } catch {}
+  }
   const mail: Email | null =
-    type === "signup" || type === "invite" ? confirmSignup(link) : type === "recovery" ? resetPassword(link) : type === "email_change" ? confirmEmailChange(link) : null;
+    type === "signup" || type === "invite" ? confirmSignup(link, site) : type === "recovery" ? resetPassword(link, site) : type === "email_change" ? confirmEmailChange(link, site) : null;
   if (!mail) return fail(400, `no template for ${type}`);
   if (!(await sendEmail(to, mail))) return fail(502, "the email could not be sent");
   return Response.json({});

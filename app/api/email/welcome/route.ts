@@ -25,7 +25,7 @@ export async function POST(request: Request) {
 
   const { data: profile } = await db.from("profiles").select("display_name").eq("id", user.id).maybeSingle();
   const base = siteUrl(new URL(request.url).origin);
-  const ok = await sendEmail(user.email, welcomeStudent(profile?.display_name?.split(" ")[0] ?? null, `${base}/practice`));
+  const ok = await sendEmail(user.email, welcomeStudent(profile?.display_name?.split(" ")[0] ?? null, base));
   if (!ok) await db.from("email_log").delete().eq("user_id", user.id).eq("kind", "welcome"); // let a later try send it
   return Response.json({ sent: ok });
 }

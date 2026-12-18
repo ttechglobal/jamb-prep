@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, BookOpen, CalendarDays, ChartColumn, Building2, Gift, Handshake, KeyRound, LayoutDashboard, LibraryBig, Menu, School, Settings, Smartphone, Users, X } from "lucide-react";
+import { Bell, BookOpen, CalendarDays, ChartColumn, Building2, Gift, Handshake, KeyRound, Mail, LayoutDashboard, LibraryBig, Menu, School, Settings, Smartphone, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -22,6 +22,7 @@ const ITEMS = [
 /** Looked after now and then, so they sit apart from the numbers. */
 const SETUP = [
   { href: "/admin/notifications", label: "Notifications", icon: Bell },
+  { href: "/admin/emails", label: "Emails", icon: Mail },
   { href: "/admin/community", label: "Community plan", icon: CalendarDays },
   { href: "/admin/questions", label: "Questions", icon: LibraryBig },
   { href: "/admin/schools", label: "Schools", icon: School },

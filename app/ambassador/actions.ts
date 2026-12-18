@@ -33,7 +33,7 @@ export async function ambassadorSignup(_: AmbassadorFormState, form: FormData): 
     const h = await headers();
     const host = h.get("x-forwarded-host") ?? h.get("host");
     const base = siteUrl(`${h.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https")}://${host}`);
-    await sendEmail(email, welcomeAmbassador(name.split(" ")[0], `${base}/r/${code.data.code}`, code.data.code, `${base}/ambassador`));
+    await sendEmail(email, welcomeAmbassador(name.split(" ")[0], code.data.code, base));
   }
   redirect("/ambassador");
 }
@@ -87,7 +87,7 @@ export async function ambassadorForgot(_: AmbassadorFormState & { sent?: boolean
         const h = await headers();
         const host = h.get("x-forwarded-host") ?? h.get("host");
         const base = siteUrl(`${h.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https")}://${host}`);
-        await sendEmail(email, resetAmbassadorPassword(`${base}/ambassador/reset?token=${token}`));
+        await sendEmail(email, resetAmbassadorPassword(`${base}/ambassador/reset?token=${token}`, base));
       }
     }
   }

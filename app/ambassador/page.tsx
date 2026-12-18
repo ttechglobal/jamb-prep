@@ -20,17 +20,20 @@ interface Stats {
 const naira = (kobo: number) => `₦${(kobo / 100).toLocaleString("en-NG", { maximumFractionDigits: 2 })}`;
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Lagos" });
 
-export default function AmbassadorPage() {
+export default function AmbassadorPage({ searchParams }: { searchParams: Promise<{ reset?: string }> }) {
   return (
     <Suspense fallback={<p className="py-10 text-center text-muted-foreground">Loading…</p>}>
-      <Gate />
+      <Gate searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Gate() {
+async function Gate({ searchParams }: { searchParams: Promise<{ reset?: string }> }) {
   const me = await currentAmbassador();
-  if (!me) return <div className="mx-auto mt-6 max-w-sm"><AmbassadorLoginForm /></div>;
+  if (!me) {
+    const { reset } = await searchParams;
+    return <div className="mx-auto mt-6 max-w-sm"><AmbassadorLoginForm notice={reset ? "Password changed. Sign in with your new password." : undefined} /></div>;
+  }
 
   const { data } = await adminDb().rpc("ambassador_stats", { p_id: me.id });
   if (!data) return <p role="alert">Couldn&apos;t load your numbers. Refresh to try again.</p>;

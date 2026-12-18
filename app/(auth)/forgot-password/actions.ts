@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { adminDb } from "@/lib/admin/auth";
-import { emailConfigured, sendEmail } from "@/lib/email/resend";
+import { emailConfigured, sendEmail, siteUrl } from "@/lib/email/resend";
 import { resetPassword } from "@/lib/email/templates";
 import { normalisePhone, phoneToEmail } from "@/lib/auth/phone";
 
@@ -56,6 +56,6 @@ export async function sendResetEmail(typed: string): Promise<"sent" | "fallback"
   const link = data?.properties?.action_link;
   if (error || !link) return "sent"; // no such account: say nothing
 
-  await sendEmail(email, resetPassword(link));
+  await sendEmail(email, resetPassword(link, siteUrl(`${proto}://${host}`)));
   return "sent";
 }
