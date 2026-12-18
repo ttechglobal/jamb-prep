@@ -272,3 +272,38 @@ export async function approveSchool(form: FormData) {
   updateTag(ADMIN_TAG);
   revalidatePath("/admin/schools", "layout");
 }
+
+/**
+ * Makes a one-time link that opens the "choose a new password" page for a student's account, without sending any
+ * email. The owner checks it is really the student first, then sends the link on WhatsApp. It works for phone
+ * accounts too, because their stand-in address is only ever used as a name here.
+ */
+export async function createResetLink(requestId: string): Promise<{ error?: string; link?: string }> {
+  if (!(await isAdmin())) return { error: "Sign in again." };
+  const db = adminDb();
+  const { data: request } = await db.from("password_reset_requests").select("login").eq("id", requestId).maybeSingle();
+  if (!request) return { error: "That request no longer exists." };
+
+  const { headers } = await import("next/headers");
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const proto = h.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https");
+  const { data, error } = await db.auth.admin.generateLink({
+    type: "recovery",
+    email: request.login,
+    options: { redirectTo: `${proto}://${host}/reset-password` },
+  });
+  if (error || !data.properties?.action_link) {
+    return { error: "No account was found with that phone number or email. Ask the student to check it, or to register." };
+  }
+  return { link: data.properties.action_link };
+}
+
+export async function finishResetRequest(form: FormData) {
+  if (!(await isAdmin())) return;
+  await adminDb()
+    .from("password_reset_requests")
+    .update({ status: "done", handled_at: new Date().toISOString() })
+    .eq("id", String(form.get("id") ?? ""));
+  revalidatePath("/admin/password-resets");
+}

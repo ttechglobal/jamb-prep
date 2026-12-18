@@ -1,58 +1,125 @@
 "use client";
 
 import Link from "next/link";
-import { MailCheck } from "lucide-react";
+import { Loader2, MailCheck, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { normalisePhone } from "@/lib/auth/phone";
 import { supabase } from "@/lib/supabase/client";
+import { requestPasswordHelp } from "./actions";
+
+type Step =
+  | { name: "start" }
+  | { name: "emailed" }
+  // A phone number has no inbox, so the owner helps. `login` is what they typed on the first step.
+  | { name: "help"; login: string }
+  | { name: "asked" };
 
 export default function ForgotPasswordPage() {
-  const [sent, setSent] = useState(false);
-  const [phone, setPhone] = useState(false);
+  const [step, setStep] = useState<Step>({ name: "start" });
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   return (
     <div className="game-card p-6 sm:p-7">
-      {sent ? (
+      {step.name === "emailed" ? (
         <div className="text-center" role="status">
           <MailCheck className="mx-auto size-10 text-primary" aria-hidden />
           <h1 className="mt-3 text-2xl font-semibold">Check your email</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             If an account exists for that address, we&apos;ve sent a link to reset your password.
           </p>
+          <button
+            type="button"
+            onClick={() => setStep({ name: "help", login: "" })}
+            className="mt-4 text-sm font-medium text-primary hover:underline"
+          >
+            Nothing arrived? Ask us for help
+          </button>
         </div>
-      ) : (
+      ) : step.name === "asked" ? (
+        <div className="text-center" role="status">
+          <MessageCircle className="mx-auto size-10 text-primary" aria-hidden />
+          <h1 className="mt-3 text-2xl font-semibold">Request sent</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            We&apos;ll check it&apos;s you, then send a reset link to the number you gave. Your account and premium stay safe.
+          </p>
+        </div>
+      ) : step.name === "help" ? (
         <>
-          <h1 className="text-2xl font-semibold">Reset your password</h1>
-          <p className="mt-1 text-sm text-muted-foreground">We&apos;ll email you a reset link.</p>
+          <h1 className="text-2xl font-semibold">Ask us to reset it</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            We&apos;ll contact you on WhatsApp or by call to check it&apos;s you, then send a link to choose a new password.
+          </p>
           <form
+            noValidate
             className="mt-6 space-y-4"
             onSubmit={async (e) => {
               e.preventDefault();
-              const email = String(new FormData(e.currentTarget).get("email") ?? "").trim();
-              // A phone number has no inbox, so there is nothing to send a link to.
-              if (normalisePhone(email)) {
-                setPhone(true);
-                return;
-              }
-              setPhone(false);
-              // Always shows the same message, so this page can't reveal who has an account.
-              await supabase().auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
-              setSent(true);
+              const form = new FormData(e.currentTarget);
+              setPending(true);
+              const result = await requestPasswordHelp(String(form.get("login") ?? ""), String(form.get("contact") ?? ""));
+              setPending(false);
+              if (result.error) return setError(result.error);
+              setStep({ name: "asked" });
             }}
           >
             <div className="space-y-1.5">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" name="email" type="text" inputMode="email" required autoComplete="email" className="h-12 text-base" />
-              {phone ? (
-                <p role="alert" className="text-sm text-destructive">
-                  That is a phone number. Accounts made with a phone number can&apos;t get a reset link, because nothing can be sent to a phone. Sign in with the password you chose, or create a new account.
-                </p>
-              ) : null}
+              <Label htmlFor="login">Phone number or email you signed up with</Label>
+              <Input id="login" name="login" type="text" inputMode="email" defaultValue={step.login} autoComplete="username" className="h-12 text-base" />
             </div>
-            <Button type="submit" size="xl" className="w-full">Send reset link</Button>
+            <div className="space-y-1.5">
+              <Label htmlFor="contact">Number we can reach you on</Label>
+              <Input
+                id="contact"
+                name="contact"
+                type="tel"
+                inputMode="tel"
+                defaultValue={normalisePhone(step.login) ? step.login : ""}
+                placeholder="0801 234 5678"
+                autoComplete="tel"
+                className="h-12 text-base"
+              />
+            </div>
+            {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+            <Button type="submit" size="xl" className="w-full" disabled={pending}>
+              {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}
+              Send request
+            </Button>
+          </form>
+        </>
+      ) : (
+        <>
+          <h1 className="text-2xl font-semibold">Reset your password</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Enter your email or phone number.</p>
+          <form
+            noValidate
+            className="mt-6 space-y-4"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const typed = String(new FormData(e.currentTarget).get("email") ?? "").trim();
+              if (!typed) return setError("Enter your email or phone number.");
+              setError(null);
+              // A phone number has no inbox, so those go to the owner instead of an email.
+              if (normalisePhone(typed)) return setStep({ name: "help", login: typed });
+              setPending(true);
+              // Always shows the same message, so this page can't reveal who has an account.
+              await supabase().auth.resetPasswordForEmail(typed, { redirectTo: `${window.location.origin}/reset-password` });
+              setPending(false);
+              setStep({ name: "emailed" });
+            }}
+          >
+            <div className="space-y-1.5">
+              <Label htmlFor="email">Email or phone number</Label>
+              <Input id="email" name="email" type="text" inputMode="email" autoComplete="username" className="h-12 text-base" aria-invalid={!!error} />
+              {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+            </div>
+            <Button type="submit" size="xl" className="w-full" disabled={pending}>
+              {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}
+              Continue
+            </Button>
           </form>
         </>
       )}
