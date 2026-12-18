@@ -3,7 +3,7 @@
 //   npm run quiz:create -- path/to/week-01.json --publish   saves exactly the previewed quiz to the database.
 // File shape:
 //   { "code": "WEEK01", "kind": "weekly", "title": "...", "week": 1, "opensAt": "2026-12-12T08:00:00+01:00",
-//     "closesAt": "2026-12-13T20:00:00+01:00", "secondsPerQuestion": 60, "maxSubjects": 4, "reveal": "after_close", "openToAll": false,
+//     "closesAt": "2026-12-13T20:00:00+01:00", "secondsPerQuestion": 60, "maxSubjects": 4, "reveal": "after_close", "openToAll": false, "premiumOnly": false,
 //     "sections": [{ "subject": "physics", "topics": ["Motion"], "count": 8 },
 //                  { "subject": "english", "subtopics": ["Synonyms"], "count": 10 }],
 //     "passage": { "title": "...", "paragraphs": ["..."], "questions": [{ "question": "...", "options": [...], "answer": "A", "why": "..." }] },
@@ -25,6 +25,12 @@ const base = file.replace(/\.json$/, "");
 const picksFile = `${base}.picked.json`;
 const previewFile = `${base}.preview.md`;
 const publish = flag === "--publish";
+// Only the December mock is free (supabase/migrations/20261218000004). A monthly mock must say, in its file, whether it
+// is Premium, so a forgotten flag can never give a Premium mock away.
+if (spec.kind === "mock" && spec.openToAll && spec.premiumOnly === undefined) {
+  console.error('A monthly mock must say "premiumOnly": true (January onwards) or false (December) in its file.');
+  process.exit(1);
+}
 
 const inline = (text) =>
   String(text)
@@ -74,7 +80,7 @@ try {
           ${spec.secondsPerQuestion ?? 60}, ${spec.maxSubjects ?? 4}, ${spec.reveal ?? "after_close"})
         returning id`;
       // A monthly mock: anyone may sit it, and it is scored out of 400.
-      if (spec.openToAll) await tx`update public.quizzes set open_to_all = true where id = ${id}`;
+      if (spec.openToAll) await tx`update public.quizzes set open_to_all = true, premium_only = ${spec.premiumOnly === true} where id = ${id}`;
       for (const [i, x] of items.entries()) {
         await tx`
           insert into public.quiz_questions (quiz_id, position, subject_id, question, correct_option, solution, source_question_id)
