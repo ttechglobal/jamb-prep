@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { normalisePhone } from "@/lib/auth/phone";
 import { supabase } from "@/lib/supabase/client";
-import { requestPasswordHelp } from "./actions";
+import { requestPasswordHelp, sendResetEmail } from "./actions";
 
 type Step =
   | { name: "start" }
@@ -106,7 +106,9 @@ export default function ForgotPasswordPage() {
               if (normalisePhone(typed)) return setStep({ name: "help", login: typed });
               setPending(true);
               // Always shows the same message, so this page can't reveal who has an account.
-              await supabase().auth.resetPasswordForEmail(typed, { redirectTo: `${window.location.origin}/reset-password` });
+              if ((await sendResetEmail(typed)) === "fallback") {
+                await supabase().auth.resetPasswordForEmail(typed, { redirectTo: `${window.location.origin}/reset-password` });
+              }
               setPending(false);
               setStep({ name: "emailed" });
             }}
