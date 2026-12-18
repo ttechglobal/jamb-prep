@@ -1,16 +1,22 @@
 import Link from "next/link";
-import { BookOpen, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { PriceText } from "@/components/premium/price";
-import { FREE_CHAPTERS, NOVEL_TITLE, type NovelChapterRow } from "@/lib/novel";
+import { FREE_CHAPTERS, NOVEL_COVER, NOVEL_TITLE, type NovelChapterRow } from "@/lib/novel";
 import { cn } from "@/lib/utils";
 
-/** Our own mark for the book, not its cover art. */
+/** The book's cover. The service worker keeps the file on the device after the first visit (public/sw.js). */
 export function BookMark({ className }: { className?: string }) {
   return (
-    <span aria-hidden className={cn("grid h-[72px] w-[54px] shrink-0 place-items-center rounded-r-xl rounded-l-lg border-l-[7px] border-gold-edge bg-gold text-gold-ink", className)}>
-      <BookOpen className="size-6" strokeWidth={2.2} />
-    </span>
+    // eslint-disable-next-line @next/next/no-img-element -- a plain file, so the service worker can keep it
+    <img
+      src={NOVEL_COVER}
+      alt={`${NOVEL_TITLE} cover`}
+      width={54}
+      height={80}
+      decoding="async"
+      className={cn("h-[80px] w-[54px] shrink-0 rounded-md bg-gold object-cover shadow-md ring-1 ring-black/10", className)}
+    />
   );
 }
 

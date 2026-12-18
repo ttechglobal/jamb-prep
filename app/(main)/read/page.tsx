@@ -9,6 +9,7 @@ import { NovelCard } from "@/components/novel/novel-ui";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePremium } from "@/hooks/use-premium";
 import { finishedCount, lessonCount, useReadData } from "@/hooks/use-read-data";
+import { useReadSuggestions, type SuggestionWhy } from "@/hooks/use-read-suggestions";
 import { isFreeTopicIndex } from "@/lib/free-access";
 import { SUBJECTS } from "@/lib/catalog";
 import type { NovelChapterRow } from "@/lib/novel";
@@ -48,8 +49,8 @@ export default function ReadPage() {
   }, []);
 
   const q = query.trim().toLowerCase();
+  const suggestions = useReadSuggestions({ catalogue, done, subjectIds: mine, premium, enabled: !q });
   const yours = subjects.filter((s) => mine.includes(s.subjectId ?? ""));
-  const others = subjects.filter((s) => !mine.includes(s.subjectId ?? ""));
   const comingSoon = mine
     .filter((id) => !subjects.some((s) => s.subjectId === id))
     .map((id) => SUBJECTS.find((s) => s.id === id))
@@ -198,13 +199,26 @@ export default function ReadPage() {
                 </section>
               ) : null}
 
-              {others.length > 0 ? (
-                <section aria-label="More subjects">
-                  <h2 className="mb-2.5 font-display text-lg font-semibold">{yours.length > 0 ? "More subjects" : "Subjects"}</h2>
-                  <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                    {others.map((s) => (
-                      <li key={s.slug}>
-                        <SubjectCard subject={s} read={finishedCount(s, done)} />
+              {suggestions && suggestions.length > 0 ? (
+                <section aria-label="What to read next">
+                  <h2 className="mb-2.5 font-display text-lg font-semibold">What to read next</h2>
+                  <ul className="game-card divide-y-2 overflow-hidden lg:max-w-2xl">
+                    {suggestions.map((r) => (
+                      <li key={r.lessonId}>
+                        <Link
+                          href={`/read/${r.lessonId}`}
+                          onPointerEnter={() => prefetchLesson(r.lessonId, "embed")}
+                          className="flex min-h-14 items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none"
+                        >
+                          {r.subjectId ? <SubjectIcon id={r.subjectId} className="size-9 rounded-lg" iconClassName="size-4" /> : null}
+                          <span className="min-w-0 flex-1">
+                            <span className="block font-display leading-tight font-semibold">{shortTitle(r.title)}</span>
+                            <span className="block truncate text-xs text-muted-foreground">
+                              {r.subjectName} · {r.topic}
+                            </span>
+                          </span>
+                          <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold", WHY[r.why].tint)}>{WHY[r.why].label}</span>
+                        </Link>
                       </li>
                     ))}
                   </ul>
@@ -217,6 +231,12 @@ export default function ReadPage() {
     </div>
   );
 }
+
+const WHY: Record<SuggestionWhy, { label: string; tint: string }> = {
+  weak: { label: "Needs work", tint: "bg-flame-soft text-flame" },
+  plan: { label: "On your plan", tint: "bg-sky-soft text-sky" },
+  asked: { label: "Often asked", tint: "bg-gold-soft text-gold-ink" },
+};
 
 function SubjectCard({ subject, read }: { subject: ReadSubject; read: number }) {
   const total = lessonCount(subject);

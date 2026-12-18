@@ -1,9 +1,10 @@
-/** This season's monthly mocks, kept here so the Practice card needs no database call. */
+/** This season's monthly mocks, kept here so the Practice card needs no database call. Only the December mock is free; the rest are Premium (the database enforces it: quizzes.premium_only). */
 
 export const MONTHLY_MOCKS = [
-  { code: "MOCKDEC", title: "December mock", opens: "2026-12-26", closes: "2026-12-27" },
-  { code: "MOCKJAN", title: "January mock", opens: "2027-01-23", closes: "2027-01-24" },
-  { code: "MOCKFEB", title: "February mock", opens: "2027-02-27", closes: "2027-02-28" },
+  { code: "MOCKDEC", title: "December mock", opens: "2026-12-26", closes: "2026-12-27", free: true },
+  { code: "MOCKJAN", title: "January mock", opens: "2027-01-23", closes: "2027-01-24", free: false },
+  { code: "MOCKFEB", title: "February mock", opens: "2027-02-27", closes: "2027-02-28", free: false },
+  { code: "MOCKMAR", title: "March mock", opens: "2027-03-27", closes: "2027-03-28", free: false },
 ] as const;
 
 const DAY = 24 * 60 * 60 * 1000;

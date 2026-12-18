@@ -4,15 +4,17 @@ import Link from "next/link";
 import { Download, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { usePwa } from "@/components/pwa/pwa-provider";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const KEY = "jp:install-banner:v1";
 
 /**
- * A closable nudge to install, for a student who has not. It leads to /install. When the mobile app launches, change
+ * A closable nudge to install, for a student who has not. Its Install button opens the browser's install dialog when it has one, otherwise /install. When the mobile app launches, change
  * the text to "Download the app to practise offline" and point `href` at the app's download page.
  */
 export function InstallBanner() {
-  const { installed, standalone } = usePwa();
+  const { installed, standalone, canInstall, install } = usePwa();
   const [closed, setClosed] = useState(true);
 
   useEffect(() => {
@@ -30,9 +32,17 @@ export function InstallBanner() {
   return (
     <section aria-label="Install JAMB Prep" className="game-card flex items-center gap-3 p-3 pl-4">
       <Download className="size-5 shrink-0 text-primary" aria-hidden />
-      <Link href="/install" className="min-w-0 flex-1 text-sm font-semibold leading-snug">
-        Install JAMB Prep on your device
-      </Link>
+      <span className="min-w-0 flex-1 text-sm font-semibold leading-snug">Install JAMB Prep on your device</span>
+      {/* Where the browser offers its own install dialog, open it; elsewhere (an iPhone) the page shows the steps. */}
+      {canInstall ? (
+        <button type="button" onClick={() => void install()} className={cn(buttonVariants({ size: "default" }), "h-9 shrink-0 px-4")}>
+          Install
+        </button>
+      ) : (
+        <Link href="/install" className={cn(buttonVariants({ size: "default" }), "h-9 shrink-0 px-4")}>
+          Install
+        </Link>
+      )}
       <button
         type="button"
         aria-label="Close"

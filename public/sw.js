@@ -12,7 +12,12 @@ const KEEP = [STATIC, NOTES];
 // A dev server rebuilds files under the same address, so it is left alone.
 const DEV = ["localhost", "127.0.0.1"].includes(self.location.hostname);
 
-self.addEventListener("install", () => self.skipWaiting());
+// The novel's cover is kept from the first visit, so the Read page never waits for it.
+const COVER = "/novel/wounds-to-wings.jpg";
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(STATIC).then((c) => c.add(COVER)).catch(() => {}));
+  self.skipWaiting();
+});
 self.addEventListener("activate", (event) =>
   event.waitUntil(
     caches
