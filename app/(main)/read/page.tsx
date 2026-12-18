@@ -176,7 +176,7 @@ export default function ReadPage() {
               ) : null}
 
               {yours.length > 0 || comingSoon.length > 0 ? (
-                <section aria-label="Your subjects">
+                <section aria-label="Your subjects" className="order-2">
                   <h2 className="mb-2.5 font-display text-lg font-semibold">Your subjects</h2>
                   <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                     {yours.map((s) => (
@@ -200,7 +200,8 @@ export default function ReadPage() {
               ) : null}
 
               {suggestions && suggestions.length > 0 ? (
-                <section aria-label="What to read next">
+                {/* On a phone it comes before the subjects; from the sm breakpoint up it sits after them. */}
+                <section aria-label="What to read next" className="order-1 sm:order-3">
                   <h2 className="mb-2.5 font-display text-lg font-semibold">What to read next</h2>
                   <ul className="game-card divide-y-2 overflow-hidden lg:max-w-2xl">
                     {suggestions.map((r) => (
