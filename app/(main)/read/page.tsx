@@ -199,8 +199,8 @@ export default function ReadPage() {
                 </section>
               ) : null}
 
+              {/* On a phone it comes before the subjects; from the sm breakpoint up it sits after them. */}
               {suggestions && suggestions.length > 0 ? (
-                {/* On a phone it comes before the subjects; from the sm breakpoint up it sits after them. */}
                 <section aria-label="What to read next" className="order-1 sm:order-3">
                   <h2 className="mb-2.5 font-display text-lg font-semibold">What to read next</h2>
                   <ul className="game-card divide-y-2 overflow-hidden lg:max-w-2xl">
