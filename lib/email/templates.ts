@@ -53,6 +53,18 @@ export function resetPassword(link: string): Email {
   };
 }
 
+export function resetAmbassadorPassword(link: string): Email {
+  return {
+    subject: "Reset your JAMB Prep ambassador password",
+    html: layout(
+      "Reset your password",
+      `<p>Press the button to choose a new password for your ambassador account. Your link, code and earnings stay as they are.</p>${button("Choose a new password", link)}<p style="color:#52525b;font-size:14px">The link works once and runs out in an hour.</p>`,
+      reason("You are getting this because a password reset was asked for on this ambassador email. If it wasn't you, ignore it and your password stays the same."),
+    ),
+    text: `Choose a new password for your JAMB Prep ambassador account:\n${link}\n\nThe link works once and runs out in an hour. If you didn't ask for this, ignore this email.`,
+  };
+}
+
 export function confirmEmailChange(link: string): Email {
   return {
     subject: "Confirm your email for JAMB Prep",

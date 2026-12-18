@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Check, Copy, Loader2, Share2 } from "lucide-react";
 import { useActionState, useEffect, useState } from "react";
-import { ambassadorLogin, ambassadorSignup, requestPayout, type AmbassadorFormState } from "@/app/ambassador/actions";
+import { ambassadorForgot, ambassadorLogin, ambassadorReset, ambassadorSignup, requestPayout, type AmbassadorFormState } from "@/app/ambassador/actions";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,6 +31,9 @@ export function AmbassadorLoginForm() {
       </div>
       <Field id="email" label="Email" type="email" autoComplete="email" autoFocus />
       <Field id="password" label="Password" type="password" autoComplete="current-password" />
+      <p className="-mt-2 text-right text-sm">
+        <Link href="/ambassador/forgot" className="font-medium text-primary hover:underline">Forgot password?</Link>
+      </p>
       {state.error ? <p role="alert" className="text-sm font-medium text-destructive">{state.error}</p> : null}
       <Button type="submit" size="xl" className="w-full" disabled={pending}>
         {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}
@@ -193,5 +196,57 @@ export function PayoutCard({
         </ul>
       ) : null}
     </section>
+  );
+}
+
+export function AmbassadorForgotForm() {
+  const [state, action, pending] = useActionState(ambassadorForgot, {} as AmbassadorFormState & { sent?: boolean });
+  if (state.sent) {
+    return (
+      <div className="game-card p-6 text-center sm:p-7" role="status">
+        <h1 className="text-2xl font-semibold">Check your email</h1>
+        <p className="mt-1 text-sm text-muted-foreground">If that email has an ambassador account, we&apos;ve sent a link to choose a new password. It runs out in an hour.</p>
+        <Link href="/ambassador" className="mt-6 inline-block text-sm font-semibold text-primary hover:underline">Back to sign in</Link>
+      </div>
+    );
+  }
+  return (
+    <form action={action} className="game-card space-y-4 p-6 sm:p-7">
+      <div>
+        <h1 className="text-2xl font-semibold">Reset your password</h1>
+        <p className="mt-1 text-sm text-muted-foreground">We&apos;ll email you a link to choose a new one.</p>
+      </div>
+      <Field id="email" label="Email" type="email" autoComplete="email" autoFocus />
+      {state.error ? <p role="alert" className="text-sm font-medium text-destructive">{state.error}</p> : null}
+      <Button type="submit" size="xl" className="w-full" disabled={pending}>
+        {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}
+        Send reset link
+      </Button>
+      <p className="text-center text-sm"><Link href="/ambassador" className="font-semibold text-primary hover:underline">Back to sign in</Link></p>
+    </form>
+  );
+}
+
+export function AmbassadorResetForm({ token }: { token: string }) {
+  const [state, action, pending] = useActionState(ambassadorReset, none);
+  return (
+    <form action={action} className="game-card space-y-4 p-6 sm:p-7">
+      <div>
+        <h1 className="text-2xl font-semibold">Choose a new password</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Use at least 8 characters.</p>
+      </div>
+      <input type="hidden" name="token" value={token} />
+      <Field id="password" label="New password" type="password" autoComplete="new-password" minLength={8} autoFocus />
+      <Field id="confirm" label="Confirm new password" type="password" autoComplete="new-password" minLength={8} />
+      {state.error ? (
+        <p role="alert" className="text-sm font-medium text-destructive">
+          {state.error} <Link href="/ambassador/forgot" className="underline">Get a new link</Link>
+        </p>
+      ) : null}
+      <Button type="submit" size="xl" className="w-full" disabled={pending}>
+        {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}
+        Update password
+      </Button>
+    </form>
   );
 }

@@ -43,3 +43,10 @@ test("practice emails pick wording from the student's situation and always carry
     assert.ok(mail.html.includes(base.unsubscribeUrl.replace("&", "&amp;")) && mail.text.includes(base.unsubscribeUrl));
   }
 });
+
+test("the ambassador reset email speaks to ambassadors, not students", () => {
+  const mail = templates.resetAmbassadorPassword("https://x.test/ambassador/reset?token=abc");
+  assert.match(mail.subject, /ambassador/i);
+  assert.ok(!/premium/i.test(mail.html));
+  assert.ok(mail.text.includes("token=abc"));
+});

@@ -10,6 +10,7 @@ they are set, the app keeps working: sign-up and reset emails fall back to Supab
 | Sign-up confirmation, email change | A student with a real email, when Supabase asks to confirm one | Supabase auth hook → `/api/auth/email-hook` |
 | Password reset | Email accounts | `/forgot-password` (works with just the Resend keys); the hook handles any Supabase-sent ones |
 | Welcome | A new student with a real email, once, when they finish setup | `/api/email/welcome` |
+| Ambassador password reset | An ambassador who asks at `/ambassador/forgot` (link works once, for an hour) | `ambassadorForgot` |
 | Ambassador welcome | A new ambassador | Ambassador sign-up |
 | Premium confirmed | A student you upgrade in Admin → Students | `grantPremium` |
 | Practice ("time to practise") | Students with an email who haven't practised today, at most one every 3 days, none after 30 days away | `/api/cron/emails`, 17:00 Lagos |
@@ -28,7 +29,7 @@ Pause the practice email any time from Admin → Notifications.
    - `SITE_URL` — the live address, e.g. `https://jambprep.com`
    - `EMAIL_SECRET` — any long random string; signs unsubscribe links (falls back to `CRON_SECRET`)
    - `EMAIL_DAILY_CAP` — optional, default 100. Resend's free plan allows 100 emails a day and 3,000 a month, so raise it only on a paid plan.
-3. **Database:** `npm run db:push` (adds `20261218000001` and `20261218000002`).
+3. **Database:** `npm run db:push` (adds `20261218000001` to `20261218000003`).
 4. **Supabase hook** (only needed for Supabase-sent emails: sign-up confirmation): Authentication → Hooks → Send Email → HTTPS,
    URL `https://<site>/api/auth/email-hook`. Copy the signing secret it shows into `SEND_EMAIL_HOOK_SECRET`. Also add
    `https://<site>/reset-password` and `https://<site>/onboarding` to Authentication → URL Configuration → Redirect URLs.
