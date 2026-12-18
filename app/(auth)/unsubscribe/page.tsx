@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { adminDb } from "@/lib/admin/auth";
 import { Button } from "@/components/ui/button";
 import { emailSecret } from "@/lib/email/resend";
@@ -18,7 +19,15 @@ async function unsubscribe(form: FormData) {
 }
 
 /** Opening the link changes nothing (mail scanners open links); the button does. */
-export default async function UnsubscribePage({ searchParams }: { searchParams: Params }) {
+export default function UnsubscribePage({ searchParams }: { searchParams: Params }) {
+  return (
+    <Suspense fallback={<p className="py-10 text-center text-muted-foreground">Loading…</p>}>
+      <UnsubscribeCard searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function UnsubscribeCard({ searchParams }: { searchParams: Params }) {
   const { u = "", t = "", done } = await searchParams;
   const valid = /^[0-9a-f-]{36}$/.test(u) && validUnsubscribe(u, t, emailSecret());
   return (
