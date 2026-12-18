@@ -2,6 +2,9 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import * as webpush from "web-push";
+import { isPhoneEmail } from "@/lib/auth/phone";
+import { sendEmail, siteUrl } from "@/lib/email/resend";
+import { premiumOn } from "@/lib/email/templates";
 import { HOME_HREF } from "@/lib/path/flag";
 import { adminDb, endAdminSession, isAdmin, startAdminSession, usingEnvPassword, verifyEnvPassword } from "@/lib/admin/auth";
 import { ADMIN_TAG } from "@/lib/admin/data";
@@ -105,6 +108,12 @@ export async function setRemindersEnabled(form: FormData) {
   revalidatePath("/admin/notifications");
 }
 
+export async function setEmailsEnabled(form: FormData) {
+  if (!(await isAdmin())) return;
+  await adminDb().from("app_settings").update({ emails_enabled: form.get("enabled") === "true" }).eq("id", 1);
+  revalidatePath("/admin/notifications");
+}
+
 interface Recipient {
   sub_id: string;
   user_id: string;
@@ -191,8 +200,28 @@ export async function grantPremium(id: string, naira: number): Promise<PanelResu
   if (!UUID.test(id) || !Number.isFinite(naira) || naira <= 0 || naira > 1_000_000) return { error: "Enter a valid amount." };
   const { error } = await adminDb().rpc("admin_grant_premium", { p_user: id, p_amount_kobo: Math.round(naira * 100) });
   if (error) return { error: "Couldn't save. Try again." };
+  await emailPremiumOn(id);
   updateTag(ADMIN_TAG);
   return userPanel(id);
+}
+
+/** Tells a student their payment was confirmed. Phone sign-ins have no inbox and get nothing; a failed send never undoes the upgrade. */
+async function emailPremiumOn(id: string) {
+  try {
+    const db = adminDb();
+    const [{ data: account }, { data: profile }] = await Promise.all([
+      db.auth.admin.getUserById(id),
+      db.from("profiles").select("display_name, premium_until").eq("id", id).maybeSingle(),
+    ]);
+    const email = account.user?.email;
+    if (!email || isPhoneEmail(email) || !profile?.premium_until) return;
+    const until = new Intl.DateTimeFormat("en-NG", { timeZone: "Africa/Lagos", dateStyle: "long" }).format(new Date(profile.premium_until));
+    const { headers } = await import("next/headers");
+    const h = await headers();
+    const host = h.get("x-forwarded-host") ?? h.get("host");
+    const base = siteUrl(`${h.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https")}://${host}`);
+    await sendEmail(email, premiumOn(profile.display_name?.split(" ")[0] ?? null, until, `${base}/practice`));
+  } catch {}
 }
 
 /** Ends Premium for a mistaken upgrade. The payment stays on record. */

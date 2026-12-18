@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { adminDb } from "@/lib/admin/auth";
 import { emailConfigured, sendEmail } from "@/lib/email/resend";
+import { resetPassword } from "@/lib/email/templates";
 import { normalisePhone, phoneToEmail } from "@/lib/auth/phone";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -55,15 +56,6 @@ export async function sendResetEmail(typed: string): Promise<"sent" | "fallback"
   const link = data?.properties?.action_link;
   if (error || !link) return "sent"; // no such account: say nothing
 
-  await sendEmail(
-    email,
-    "Reset your JAMB Prep password",
-    `<div style="font-family:system-ui,sans-serif;max-width:480px;margin:auto;padding:24px">
-<h2>Reset your password</h2>
-<p>Press the button to choose a new password. Your account and premium stay as they are.</p>
-<p><a href="${link}" style="display:inline-block;background:#16a34a;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:600">Choose a new password</a></p>
-<p style="color:#666;font-size:13px">The link works once and runs out soon. If you didn't ask for this, ignore this email.</p></div>`,
-    `Choose a new password for JAMB Prep: ${link}\n\nThe link works once and runs out soon. If you didn't ask for this, ignore this email.`,
-  );
+  await sendEmail(email, resetPassword(link));
   return "sent";
 }

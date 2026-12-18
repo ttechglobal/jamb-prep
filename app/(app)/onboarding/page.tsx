@@ -1,5 +1,6 @@
 "use client";
 
+import { requestWelcomeEmail } from "@/lib/email/client";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -66,6 +67,7 @@ export default function OnboardingPage() {
     try {
       await saveProfile({ displayName: name.trim(), subjectIds: subjects, subjectTargets: targetsFor(subjects, targets) });
       void track("onboarding_done");
+      if (firstTime) requestWelcomeEmail();
       if (PATH_ENABLED) {
         // A failed save only means the Home card asks again later, so it never blocks setup.
         await setPathPrefs(startMode, null).catch(() => {});

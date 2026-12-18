@@ -3,6 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { adminDb } from "@/lib/admin/auth";
+import { headers } from "next/headers";
+import { sendEmail, siteUrl } from "@/lib/email/resend";
+import { welcomeAmbassador } from "@/lib/email/templates";
 import { MIN_PAYOUT_NAIRA } from "@/lib/premium";
 import { currentAmbassador, endAmbassadorSession, startAmbassadorSession } from "@/lib/ambassador/auth";
 
@@ -23,6 +26,14 @@ export async function ambassadorSignup(_: AmbassadorFormState, form: FormData): 
     return { error: error?.message === "email_taken" ? "That email already has an ambassador account. Sign in instead." : "Couldn't create your account. Try again." };
   }
   await startAmbassadorSession(data);
+  // The welcome email is a courtesy: if it can't be sent, the ambassador still has their account and sees the link on screen.
+  const code = await adminDb().from("ambassadors").select("code").eq("id", data).maybeSingle();
+  if (code.data) {
+    const h = await headers();
+    const host = h.get("x-forwarded-host") ?? h.get("host");
+    const base = siteUrl(`${h.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https")}://${host}`);
+    await sendEmail(email, welcomeAmbassador(name.split(" ")[0], `${base}/r/${code.data.code}`, code.data.code, `${base}/ambassador`));
+  }
   redirect("/ambassador");
 }
 

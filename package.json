@@ -39,6 +39,8 @@
     "mq:test": "node --disable-warning=ExperimentalWarning --test tests/*.test.mjs",
     "db:import": "node --disable-warning=ExperimentalWarning --env-file=.env.local scripts/import-questions.mjs",
     "admin:password": "node scripts/set-admin-password.mjs",
+    "emails:setup": "node --env-file=.env.local scripts/setup-emails.mjs",
+    "email:test": "node --disable-warning=ExperimentalWarning --test tests/email.test.mjs",
     "reminders:setup": "node --env-file=.env.local scripts/setup-reminders.mjs",
     "study-reminders:setup": "node --env-file=.env.local scripts/setup-study-reminders.mjs"
   },

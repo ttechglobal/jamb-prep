@@ -1,5 +1,5 @@
-import { CalendarClock, Moon, Pause, Play, Sun } from "lucide-react";
-import { setRemindersEnabled } from "@/app/admin/actions";
+import { CalendarClock, Mail, Moon, Pause, Play, Sun } from "lucide-react";
+import { setEmailsEnabled, setRemindersEnabled } from "@/app/admin/actions";
 import { AdminPage } from "@/components/admin/gate";
 import { ExamDateForm, TemplateForm } from "@/components/admin/forms";
 import {
@@ -85,7 +85,7 @@ function nextRun(now: Date) {
 
 async function Notifications() {
   const db = adminDb();
-  const [templates, log, settings, audience] = await Promise.all([
+  const [templates, log, settings, audience, emailSettings] = await Promise.all([
     db
       .from("reminder_templates")
       .select("id, kind, title, body, active")
@@ -101,7 +101,10 @@ async function Notifications() {
       .eq("id", 1)
       .single(),
     db.rpc("reminder_audience"),
+    // Its own read, so this page still loads before the email database change is applied.
+    db.from("app_settings").select("emails_enabled").eq("id", 1).single(),
   ]);
+  const emailsOn = emailSettings.data?.emails_enabled !== false;
   const people = (audience.data ?? []) as {
     user_id: string;
     full_name: string;
@@ -177,6 +180,25 @@ async function Notifications() {
           <Button type="submit" variant="outline" size="lg">
             {enabled ? <Pause aria-hidden /> : <Play aria-hidden />}
             {enabled ? "Pause" : "Resume"}
+          </Button>
+        </form>
+      </section>
+
+      <section className="game-card flex flex-wrap items-center gap-4 p-4" aria-labelledby="email-t">
+        <span className={emailsOn ? "grid size-12 place-items-center rounded-2xl bg-success-soft text-success" : "grid size-12 place-items-center rounded-2xl bg-muted text-muted-foreground"}>
+          <Mail className="size-6" aria-hidden />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 id="email-t" className="text-lg font-semibold">Practice emails are {emailsOn ? "on" : "paused"}</h2>
+          <p className="text-sm text-muted-foreground">
+            One email at 5 pm to students with an email address who haven&apos;t practised that day, at most one every 3 days each. Phone sign-ins get none. Account emails (sign-up, password, payment) are not affected.
+          </p>
+        </div>
+        <form action={setEmailsEnabled}>
+          <input type="hidden" name="enabled" value={emailsOn ? "false" : "true"} />
+          <Button type="submit" variant="outline" size="lg">
+            {emailsOn ? <Pause aria-hidden /> : <Play aria-hidden />}
+            {emailsOn ? "Pause" : "Resume"}
           </Button>
         </form>
       </section>
