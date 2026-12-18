@@ -3,8 +3,8 @@
 import { revalidatePath, updateTag } from "next/cache";
 import * as webpush from "web-push";
 import { isPhoneEmail } from "@/lib/auth/phone";
-import { sendEmail, siteUrl } from "@/lib/email/resend";
-import { premiumOn } from "@/lib/email/templates";
+import { emailConfigured, sendEmail, siteUrl } from "@/lib/email/resend";
+import { premiumOn, samples } from "@/lib/email/templates";
 import { HOME_HREF } from "@/lib/path/flag";
 import { adminDb, endAdminSession, isAdmin, startAdminSession, usingEnvPassword, verifyEnvPassword } from "@/lib/admin/auth";
 import { ADMIN_TAG } from "@/lib/admin/data";
@@ -335,4 +335,20 @@ export async function finishResetRequest(form: FormData) {
     .update({ status: "done", handled_at: new Date().toISOString() })
     .eq("id", String(form.get("id") ?? ""));
   revalidatePath("/admin/password-resets");
+}
+
+/** Sends one of the sample emails to an address the owner types, to see it in a real inbox. Marked [Test] and never sent to students. */
+export async function sendTestEmail(name: string, to: string): Promise<{ error?: string; ok?: string }> {
+  if (!(await isAdmin())) return { error: "Sign in again." };
+  const address = to.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return { error: "Enter a valid email address." };
+  if (!emailConfigured()) return { error: "Email isn't set up yet: RESEND_API_KEY and RESEND_FROM are missing." };
+  const { headers } = await import("next/headers");
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const site = siteUrl(`${h.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https")}://${host}`);
+  const sample = samples(site).find((s) => s.name === name);
+  if (!sample) return { error: "Unknown email." };
+  const sent = await sendEmail(address, { ...sample.email, subject: `[Test] ${sample.email.subject}` });
+  return sent ? { ok: `Sent to ${address}. Check your inbox and spam.` } : { error: "Resend refused it. Check the key, and that RESEND_FROM is on a verified domain." };
 }
