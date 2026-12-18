@@ -1,53 +1,50 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpenCheck, ChevronRight, Clock, Trophy, Zap } from "lucide-react";
+import { BookOpenCheck, ChevronRight, Clock, Gamepad2, Trophy, Zap } from "lucide-react";
 import { useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { PartnerCard } from "@/components/partners/partner-card";
-import { InviteCard } from "@/components/practice/invite-card";
 import { MonthlyMockCard } from "@/components/practice/monthly-mock-card";
-import { PracticeTabs } from "@/components/practice/practice-tabs";
 import { QuickFiveSheet } from "@/components/practice/quick-five-sheet";
 import { FreeNotice } from "@/components/premium/free-notice";
 import { FreePlanLine } from "@/components/premium/free-line";
+import { InstallBanner } from "@/components/pwa/install-banner";
 import { Button } from "@/components/ui/button";
-import { usePremium } from "@/hooks/use-premium";
 import { useAppState } from "@/lib/app-state";
 import { SUBJECTS } from "@/lib/catalog";
 import { PARTNERS_VISIBLE } from "@/lib/path/flag";
 import { cn } from "@/lib/utils";
 
 /**
- * Practice, the home page: Quick Five first, then invites, then the other three ways to practise. The study plan has
+ * Practice, the home page: Quick Five first, then the other ways to practise (mock, subject, timed, games). The study plan has
  * its own tab. The level and desired score live on the profile. Weekly community quizzes are
  * reached by their link; only the monthly mock has a card here.
  */
 export default function PracticePage() {
   const { profile } = useAppState();
-  const premium = usePremium();
 
   if (!profile) return null;
 
   return (
     <div>
-      <PracticeTabs active="practice" />
       <h1 className="mb-4 text-3xl font-semibold leading-tight sm:text-4xl lg:mb-6">Practice</h1>
 
       <div className="flex flex-col gap-4">
         <FreeNotice />
         <FreePlanLine />
+        <InstallBanner />
         <QuickFiveBlock />
         <MonthlyMockCard />
-        <InviteCard />
 
-        <section aria-labelledby="more-title" className="flex flex-col gap-3 lg:grid lg:grid-cols-3">
-          <h2 id="more-title" className="-mb-1 mt-1 font-display text-lg font-semibold lg:col-span-3">
+        <section aria-labelledby="more-title" className="flex flex-col gap-3 lg:grid lg:grid-cols-4">
+          <h2 id="more-title" className="-mb-1 mt-1 font-display text-lg font-semibold lg:col-span-4">
             More ways to practise
           </h2>
-          <ModeCard href="/practice/mock" icon={Trophy} tint="bg-violet-soft text-violet" title="Mock Exam" description={premium ? "Full UTME CBT, 2 hours" : "One free each month"} />
+          <ModeCard href="/practice/mock" icon={Trophy} tint="bg-violet-soft text-violet" title="Mock Exam" description="Full UTME CBT, 2 hours" />
           <ModeCard href="/practice/subject" icon={BookOpenCheck} tint="bg-sky-soft text-sky" title="Subject Practice" description="Pick a subject and topic" />
           <ModeCard href="/practice/timed" icon={Clock} tint="bg-flame-soft text-flame" title="Timed Practice" description="Beat the clock" />
+          <ModeCard href="/games" icon={Gamepad2} tint="bg-gold-soft text-gold-edge" title="Games" description="Learn by playing" />
         </section>
 
         {PARTNERS_VISIBLE ? <PartnerCard /> : null}

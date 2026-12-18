@@ -20,7 +20,7 @@ export function MonthlyMockCard() {
   if (!mock) return null;
 
   const line = {
-    soon: `${day(mock.opens)} and ${day(mock.closes)}. Free for everyone.`,
+    soon: `${day(mock.opens)} and ${day(mock.closes)}.`,
     open: `Open now until ${day(mock.closes)}, 10pm. See where you rank.`,
     over: "See your score and answers.",
   }[mock.state];

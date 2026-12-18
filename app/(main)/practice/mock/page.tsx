@@ -39,10 +39,8 @@ export default function MockSetupPage() {
       startLabel={spent ? "Subscribe for more mocks" : "Start mock exam"}
       footerNote={
         spent
-          ? `You have used your free mock for this month. It comes back on 1 ${nextMonthName()}.`
-          : premium
-            ? "The timer starts as soon as you begin and keeps running if you leave."
-            : `Free accounts get ${FREE_MOCKS_PER_MONTH} mock exam a month. The timer starts as soon as you begin and keeps running if you leave.`
+          ? `You have used your mock for this month. It comes back on 1 ${nextMonthName()}.`
+          : "The timer starts as soon as you begin and keeps running if you leave."
       }
     >
       <div className="game-card overflow-hidden">

@@ -12,5 +12,5 @@ export function FreePlanLine({ children }: { children?: React.ReactNode }) {
   const { profile, isGuest } = useAppState();
   const premium = usePremium();
   if (!profile || isGuest || premium) return null;
-  return <PremiumLine>{children ?? "You are on the free plan, so questions are limited. Get Premium for many more."}</PremiumLine>;
+  return <PremiumLine>{children ?? "You are on the free plan. Get Premium for more questions."}</PremiumLine>;
 }
