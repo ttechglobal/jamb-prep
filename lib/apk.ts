@@ -1,13 +1,11 @@
 /**
  * The Android app (an APK file, installed by hand until it is on the Play Store).
  *
- * Nothing about it shows anywhere until the file is ready. To switch it on, put the file somewhere it can be
- * downloaded and set NEXT_PUBLIC_APK_URL to its address (for example "/jambprep.apk" for a file in /public, or a full
- * https address) and redeploy. Optionally set NEXT_PUBLIC_APK_SIZE (for example "42 MB") to show its size.
- * With no address set, the landing page, the in-app prompt and the Profile card all stay hidden.
+ * The file is public/jambprep.apk. For a new release, copy the signed APK over it and update the size below.
+ * NEXT_PUBLIC_APK_URL and NEXT_PUBLIC_APK_SIZE override both, for a file hosted somewhere else.
  */
-export const APK_URL = (process.env.NEXT_PUBLIC_APK_URL ?? "").trim();
-export const APK_SIZE = (process.env.NEXT_PUBLIC_APK_SIZE ?? "").trim();
+export const APK_URL = (process.env.NEXT_PUBLIC_APK_URL ?? "/jambprep.apk").trim();
+export const APK_SIZE = (process.env.NEXT_PUBLIC_APK_SIZE ?? "29 MB").trim();
 export const APK_READY = APK_URL.length > 0;
 
 /** Remembers that this device has been given the file, so the in-app prompt stops asking. */

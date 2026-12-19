@@ -16,7 +16,17 @@ const SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   async headers() {
-    return [{ source: "/:path((?!api/read/embed).*)", headers: SECURITY_HEADERS }];
+    return [
+      { source: "/:path((?!api/read/embed).*)", headers: SECURITY_HEADERS },
+      // The Android app: phones must receive it as an app file and save it, not try to show it.
+      {
+        source: "/jambprep.apk",
+        headers: [
+          { key: "Content-Type", value: "application/vnd.android.package-archive" },
+          { key: "Content-Disposition", value: 'attachment; filename="jamb-prep.apk"' },
+        ],
+      },
+    ];
   },
   // Posts that were merged: old links and search results land on the new one.
   async redirects() {

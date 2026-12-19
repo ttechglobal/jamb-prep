@@ -4,7 +4,7 @@ import { InstallPage } from "@/components/install/install-page";
 
 export const metadata: Metadata = {
   title: "Install JAMB Prep",
-  description: "Put JAMB Prep on your phone's home screen and practise in one tap. The mobile app is coming soon.",
+  description: "Download the JAMB Prep app for Android, or add it to your iPhone or computer.",
 };
 
 export default function Page() {

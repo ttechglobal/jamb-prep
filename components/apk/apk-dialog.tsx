@@ -5,10 +5,10 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { APK_SIZE, APK_URL, markApkDownloaded } from "@/lib/apk";
 import { cn } from "@/lib/utils";
 
-const STEPS = [
+export const APK_STEPS = [
   "Tap Download. The file lands in your phone's Downloads.",
   "Open it. If Android asks, allow installs from your browser, then go back and tap Install.",
-  "Open JAMB Prep and sign in with the same account.",
+  "Open JAMB Prep, then sign up or sign in.",
 ];
 
 /**
@@ -36,7 +36,7 @@ export function ApkDialog({ open, onClose, onDownload }: { open: boolean; onClos
         </DialogDescription>
 
         <ol className="mt-1 flex flex-col gap-2.5">
-          {STEPS.map((s, i) => (
+          {APK_STEPS.map((s, i) => (
             <li key={s} className="flex items-start gap-3">
               <span aria-hidden className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-sky-soft font-display text-sm font-semibold text-sky">
                 {i + 1}
