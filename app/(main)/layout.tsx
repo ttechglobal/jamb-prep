@@ -1,3 +1,4 @@
+import { PresenceKeeper } from "@/components/analytics/presence-keeper";
 import { SectionTracker } from "@/components/analytics/section-tracker";
 import { AppNudges } from "@/components/pwa/app-nudges";
 import { InviteRedeemer } from "@/components/partners/invite-redeemer";
@@ -13,6 +14,7 @@ export default function MainLayout({ children }: LayoutProps<"/">) {
         <AppHeader />
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-4 sm:pb-10 sm:pt-6">{children}</main>
         <SectionTracker />
+        <PresenceKeeper />
         <AppNudges />
         <InviteRedeemer />
         <BottomNav />

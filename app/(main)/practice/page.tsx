@@ -6,7 +6,7 @@ import { useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { PartnerCard } from "@/components/partners/partner-card";
 import { MonthlyMockCard } from "@/components/practice/monthly-mock-card";
-import { StudiedTodayCard } from "@/components/practice/studied-today";
+import { StudyingNowPill } from "@/components/practice/studying-now";
 import { QuickFiveSheet } from "@/components/practice/quick-five-sheet";
 import { FreeNotice } from "@/components/premium/free-notice";
 import { FreePlanLine } from "@/components/premium/free-line";
@@ -15,7 +15,6 @@ import { Button } from "@/components/ui/button";
 import { useAppState } from "@/lib/app-state";
 import { SUBJECTS } from "@/lib/catalog";
 import { PARTNERS_VISIBLE } from "@/lib/path/flag";
-import { SUBJECT_MIN, useStudiedToday } from "@/lib/study/studied-today";
 import { cn } from "@/lib/utils";
 
 /**
@@ -30,13 +29,15 @@ export default function PracticePage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-3xl font-semibold leading-tight sm:text-4xl lg:mb-6">Practice</h1>
+      <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">Practice</h1>
+      <div className="mb-4 mt-2 lg:mb-6">
+        <StudyingNowPill />
+      </div>
 
       <div className="flex flex-col gap-4">
         <FreeNotice />
         <FreePlanLine />
         <InstallBanner />
-        <StudiedTodayCard />
         <QuickFiveBlock />
         <MonthlyMockCard />
 
@@ -60,7 +61,6 @@ export default function PracticePage() {
 function QuickFiveBlock() {
   const { profile } = useAppState();
   const [chosen, setChosen] = useState<string | null>(null);
-  const studied = useStudiedToday();
   if (!profile) return null;
 
   return (
@@ -91,12 +91,7 @@ function QuickFiveBlock() {
                 className="h-14 w-full justify-start gap-2 px-2.5"
               >
                 <SubjectIcon id={id} className="size-8 rounded-lg" iconClassName="size-4" />
-                <span className="min-w-0 flex-1 text-left">
-                  <span className="block truncate text-[0.95rem] leading-tight">{subject?.shortName}</span>
-                  {(studied?.subjects[id] ?? 0) >= SUBJECT_MIN ? (
-                    <span className="block truncate text-xs font-normal leading-tight text-muted-foreground">{studied!.subjects[id]} today</span>
-                  ) : null}
-                </span>
+                <span className="min-w-0 flex-1 truncate text-left text-[0.95rem]">{subject?.shortName}</span>
               </Button>
             </li>
           );
