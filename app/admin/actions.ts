@@ -5,6 +5,7 @@ import * as webpush from "web-push";
 import { isPhoneEmail } from "@/lib/auth/phone";
 import { emailConfigured, sendEmail, siteUrl } from "@/lib/email/resend";
 import { premiumOn, samples } from "@/lib/email/templates";
+import { phonePushReady, sendToPhones } from "@/lib/push/fcm";
 import { HOME_HREF } from "@/lib/path/flag";
 import { adminDb, endAdminSession, isAdmin, startAdminSession, usingEnvPassword, verifyEnvPassword } from "@/lib/admin/auth";
 import { ADMIN_TAG } from "@/lib/admin/data";
@@ -124,6 +125,13 @@ interface Recipient {
   practised_today: boolean;
 }
 
+interface PhoneRecipient {
+  token: string;
+  user_id: string;
+  first_name: string;
+  practised_today: boolean;
+}
+
 /** Sends one notification right now to everyone, to those who haven't practised today, or to one student. */
 export async function sendNow(_: FormState, form: FormData): Promise<FormState> {
   if (!(await isAdmin())) return { error: "Sign in again." };
@@ -142,11 +150,15 @@ export async function sendNow(_: FormState, form: FormData): Promise<FormState> 
   webpush.setVapidDetails(subject, pub, priv);
 
   const db = adminDb();
-  const { data, error } = await db.rpc("reminder_audience");
+  const [{ data, error }, apps] = await Promise.all([db.rpc("reminder_audience"), db.rpc("app_audience")]);
   if (error) return { error: "Couldn't load the students." };
-  const all = (data ?? []) as Recipient[];
-  const targets = all.filter((r) => (audience === "one" ? r.user_id === student : audience === "not_practised" ? !r.practised_today : true));
-  if (!targets.length) return { error: "Nobody matches that choice right now." };
+  const wanted = (r: { user_id: string; practised_today: boolean }) =>
+    audience === "one" ? r.user_id === student : audience === "not_practised" ? !r.practised_today : true;
+  const targets = ((data ?? []) as Recipient[]).filter(wanted);
+  // Phones with the app. Empty until Firebase is set up on the server.
+  const phones = phonePushReady() ? ((apps.data ?? []) as PhoneRecipient[]).filter(wanted) : [];
+  const devices = targets.length + phones.length;
+  if (!devices) return { error: "Nobody matches that choice right now." };
 
   let sent = 0;
   let failed = 0;
@@ -170,9 +182,16 @@ export async function sendNow(_: FormState, form: FormData): Promise<FormState> 
     }),
   );
   if (gone.length) await db.from("push_subscriptions").delete().in("id", gone);
-  await db.from("reminder_log").insert({ slot: "manual", devices: targets.length, sent, skipped: 0, removed: gone.length, failed });
+  const app = await sendToPhones(
+    phones.map((r) => ({ token: r.token, title: title.replaceAll("{name}", r.first_name), body: body.replaceAll("{name}", r.first_name) })),
+  );
+  if (app.gone.length) await db.from("device_push_tokens").delete().in("token", app.gone);
+  sent += app.sent;
+  failed += app.failed;
+  const removed = gone.length + app.gone.length;
+  await db.from("reminder_log").insert({ slot: "manual", devices, sent, skipped: 0, removed, failed });
   revalidatePath("/admin/notifications");
-  return { ok: `Sent to ${sent} of ${targets.length} devices.${gone.length ? ` ${gone.length} had removed the app and were cleared.` : ""}${failed ? ` ${failed} failed.` : ""}` };
+  return { ok: `Sent to ${sent} of ${devices} devices.${removed ? ` ${removed} had removed the app and were cleared.` : ""}${failed ? ` ${failed} failed.` : ""}` };
 }
 
 const UUID = /^[0-9a-f-]{36}$/;

@@ -9,6 +9,7 @@ import {
 import { SendNowForm } from "@/components/admin/send-now-form";
 import { Button } from "@/components/ui/button";
 import { adminDb } from "@/lib/admin/auth";
+import { phonePushReady } from "@/lib/push/fcm";
 
 const SLOTS = [
   {
@@ -85,7 +86,7 @@ function nextRun(now: Date) {
 
 async function Notifications() {
   const db = adminDb();
-  const [templates, log, settings, audience, emailSettings] = await Promise.all([
+  const [templates, log, settings, audience, emailSettings, apps] = await Promise.all([
     db
       .from("reminder_templates")
       .select("id, kind, title, body, active")
@@ -103,6 +104,7 @@ async function Notifications() {
     db.rpc("reminder_audience"),
     // Its own read, so this page still loads before the email database change is applied.
     db.from("app_settings").select("emails_enabled").eq("id", 1).single(),
+    db.rpc("app_audience"),
   ]);
   const emailsOn = emailSettings.data?.emails_enabled !== false;
   const people = (audience.data ?? []) as {
@@ -110,9 +112,11 @@ async function Notifications() {
     full_name: string;
     practised_today: boolean;
   }[];
+  // Phones with the app can be sent to by hand, once Firebase is set up on the server.
+  const phones = phonePushReady() ? ((apps.data ?? []) as typeof people) : [];
   const students = [
     ...new Map(
-      people.map((p) => [
+      [...people, ...phones].map((p) => [
         p.user_id,
         {
           user_id: p.user_id,
@@ -123,6 +127,7 @@ async function Notifications() {
     ).values(),
   ];
   const devices = people.length;
+  const webStudents = new Set(people.map((p) => p.user_id)).size;
   const enabled = settings.data?.reminders_enabled !== false;
   const lastAuto = log.data?.find((r) => r.slot !== "manual");
   const next = nextRun(new Date());
@@ -165,9 +170,9 @@ async function Notifications() {
               : "Nothing has run yet. Automatic sending starts once the reminder function is deployed."}
           </p>
           <p className="text-sm text-muted-foreground">
-            {students.length}{" "}
-            {students.length === 1 ? "student has" : "students have"} reminders
-            on, across {devices} {devices === 1 ? "device" : "devices"}. It runs
+            {webStudents}{" "}
+            {webStudents === 1 ? "student has" : "students have"} reminders
+            on, across {devices} {devices === 1 ? "browser" : "browsers"}. It runs
             by itself at 2 pm and 6 pm. At 2 pm, a streak of 2+ days gets "10 hours left" instead of these.
           </p>
         </div>
@@ -210,7 +215,7 @@ async function Notifications() {
         <p className="mb-3 text-sm text-muted-foreground">
           An announcement, or a nudge to one student. Goes out straight away.
         </p>
-        <SendNowForm students={students} devices={devices} />
+        <SendNowForm students={students} devices={devices + phones.length} />
       </section>
 
       <section aria-labelledby="daily-t" className="game-card p-4">

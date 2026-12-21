@@ -41,7 +41,7 @@ export async function POST(request: Request) {
       body: promiseText(r.promise_kind, r.promise_amount),
       url: HOME_HREF,
       tag: "study-time",
-    });
+    }, { phones: false }); // the app sets its own study-time reminders
   }
   for (const a of dueAlerts) {
     pushes += await sendPush([a.uid], {
