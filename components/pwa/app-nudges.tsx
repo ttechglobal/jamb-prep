@@ -115,16 +115,9 @@ export function AppNudges() {
                 )}
               </p>
               <div className="mt-3 flex gap-2">
-                {pwa.canInstall ? (
-                  <Button size="lg" onClick={() => pwa.install().then(close)}>
-                    Install app
-                  </Button>
-                ) : null}
-                {pwa.canInstall ? null : (
-                  <Link href="/install" onClick={close} className={buttonVariants({ size: "lg" })}>
-                    Show me how
-                  </Link>
-                )}
+                <Link href="/install" onClick={close} className={buttonVariants({ size: "lg" })}>
+                  Install app
+                </Link>
                 <Button variant="ghost" size="lg" onClick={close}>
                   Not now
                 </Button>

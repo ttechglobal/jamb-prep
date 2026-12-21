@@ -27,7 +27,7 @@ interface AppState {
   isGuest: boolean;
   progress: PlayerProgress;
   setProgress(progress: PlayerProgress): void;
-  register(email: string, password: string, referralCode?: string | null): Promise<RegisterResult>;
+  register(email: string, password: string, referralCode?: string | null, phone?: string | null): Promise<RegisterResult>;
   login(email: string, password: string): Promise<void>;
   signOut(): Promise<void>;
   saveProfile(profile: Profile): Promise<void>;
@@ -105,7 +105,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       progress,
       setProgress,
 
-      async register(email, password, referralCode) {
+      async register(email, password, referralCode, phone) {
         const auth = supabase().auth;
         const session = await currentSession();
         // Someone joining an organisation comes back to its page, wherever the confirmation link is opened.
@@ -117,7 +117,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         // A referral code goes in the same way. The database reads it from the account and records who brought
         // this student in, so it holds on the mobile app and any other device too.
         const referral = cleanReferralCode(referralCode);
-        const inviteData = invite || referral ? { ...(invite ? { invite_code: invite } : {}), ...(referral ? { referral_code: referral } : {}) } : undefined;
+        // The phone number, when given, rides along the same way, so the team can reach the student.
+        const inviteData = invite || referral || phone ? { ...(invite ? { invite_code: invite } : {}), ...(referral ? { referral_code: referral } : {}), ...(phone ? { phone } : {}) } : undefined;
 
         // Upgrades the guest in place, so practice done before registering is kept.
         if (session?.user.is_anonymous) {

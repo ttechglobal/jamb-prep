@@ -14,7 +14,7 @@ export const nairaText = (amount: number) => `₦${amount.toLocaleString("en-NG"
 export const PREMIUM_LENGTH = "6 months";
 /** The smallest balance an ambassador can ask to be paid out. */
 export const MIN_PAYOUT_NAIRA = 1000;
-const WHATSAPP = "2348163037314";
+export const WHATSAPP = "2348163037314";
 
 export const isPremium = (until: string | null | undefined) => !!until && new Date(until).getTime() > Date.now();
 

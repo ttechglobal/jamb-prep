@@ -15,6 +15,7 @@ import { MINUTE, cached } from "@/lib/cache";
 import { SUBJECTS } from "@/lib/catalog";
 import { subjectPractice, quickFive } from "@/lib/engine/presets";
 import { liveStreak } from "@/lib/game/rules";
+import { dayKey, formatMinutes, readLog } from "@/lib/study/focus-log";
 import { getLastRead, type LastRead } from "@/lib/read/last";
 import { supabase } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -202,6 +203,18 @@ function WeekCard({ activity, streak, week }: { activity: Day[] | null; streak: 
     const today_ = (byDay.get(today) ?? 0) > 0;
     return { cells: cells.map((c) => (c.state === "today" && today_ ? { ...c, state: "done" as const } : c)), questions };
   }, [activity]);
+  // Time on the study timer, kept on this device, from Monday to today.
+  const [studied, setStudied] = useState(0);
+  useEffect(() => {
+    const log = readLog();
+    const d = new Date();
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    let total = 0;
+    for (let i = 0; i < 7 && d <= new Date(); i++, d.setDate(d.getDate() + 1)) total += log[dayKey(d)] ?? 0;
+    // The log lives on this device, so it is only readable in the browser.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setStudied(total);
+  }, []);
   if (!info) return null;
   const active = info.cells.filter((c) => c.state === "done").length;
   return (
@@ -243,6 +256,9 @@ function WeekCard({ activity, streak, week }: { activity: Day[] | null; streak: 
           </div>
         ))}
       </dl>
+      <p className="mt-3 border-t pt-3 text-center text-sm text-muted-foreground">
+        Time studied this week: <span className="font-semibold text-foreground">{studied > 0 ? formatMinutes(studied) : "none yet"}</span>
+      </p>
     </section>
   );
 }

@@ -31,3 +31,15 @@ export function accountLabel(email: string): string {
   const phone = email.split("@")[0];
   return phone.startsWith("234") ? `0${phone.slice(3)}` : phone;
 }
+
+/** A WhatsApp chat with the team, already typed, asking for a password reset link for this phone number. */
+export function resetLink(phone: string, whatsapp: string): string {
+  const text = [
+    "Hello JAMB Prep, I forgot my password.",
+    "",
+    `Phone number: ${accountLabel(phoneToEmail(phone))}`,
+    "",
+    "Please help me reset it and send me the link.",
+  ].join("\n");
+  return `https://wa.me/${whatsapp}?text=${encodeURIComponent(text)}`;
+}

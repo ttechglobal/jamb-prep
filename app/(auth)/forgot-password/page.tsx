@@ -15,6 +15,8 @@ type Step =
   | { name: "emailed" }
   // A phone number has no inbox, so the owner helps. `login` is what they typed on the first step.
   | { name: "help"; login: string }
+  // A phone number goes to WhatsApp first: a chat with the message already typed.
+  | { name: "whatsapp"; phone: string }
   | { name: "asked" };
 
 export default function ForgotPasswordPage() {
@@ -37,6 +39,29 @@ export default function ForgotPasswordPage() {
             className="mt-4 text-sm font-medium text-primary hover:underline"
           >
             Nothing arrived? Ask us for help
+          </button>
+        </div>
+      ) : step.name === "whatsapp" ? (
+        <div className="text-center" role="status">
+          <MessageCircle className="mx-auto size-10 text-primary" aria-hidden />
+          <h1 className="mt-3 text-2xl font-semibold">Message us on WhatsApp</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            A phone number can&apos;t get an email link, so we check it&apos;s you on WhatsApp and send you a reset link there. Tap the button, then send the message that opens.
+          </p>
+          <a
+            href={resetLink(step.phone, WHATSAPP)}
+            target="_blank"
+            rel="noopener"
+            className={buttonVariants({ size: "xl", className: "mt-5 w-full" })}
+          >
+            <MessageCircle aria-hidden /> Message us on WhatsApp
+          </a>
+          <button
+            type="button"
+            onClick={() => setStep({ name: "help", login: step.phone })}
+            className="mt-3 text-sm font-medium text-primary hover:underline"
+          >
+            Prefer a call or message from us? Send a request
           </button>
         </div>
       ) : step.name === "asked" ? (
@@ -103,7 +128,8 @@ export default function ForgotPasswordPage() {
               if (!typed) return setError("Enter your email or phone number.");
               setError(null);
               // A phone number has no inbox, so those go to the owner instead of an email.
-              if (normalisePhone(typed)) return setStep({ name: "help", login: typed });
+              const number = normalisePhone(typed);
+              if (number) return setStep({ name: "whatsapp", phone: number });
               setPending(true);
               // Always shows the same message, so this page can't reveal who has an account.
               if ((await sendResetEmail(typed)) === "fallback") {

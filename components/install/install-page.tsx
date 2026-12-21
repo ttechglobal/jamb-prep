@@ -7,7 +7,7 @@ import { APK_STEPS } from "@/components/apk/apk-dialog";
 import { usePwa } from "@/components/pwa/pwa-provider";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { trackDaily } from "@/lib/analytics";
-import { APK_READY, APK_SIZE, APK_URL, markApkDownloaded } from "@/lib/apk";
+import { APK_READY, APK_SCAN_IMAGE, APK_SIZE, APK_URL, markApkDownloaded } from "@/lib/apk";
 import { HOME_HREF } from "@/lib/path/flag";
 import { cn } from "@/lib/utils";
 
@@ -70,6 +70,13 @@ export function InstallPage() {
             <a href={APK_URL} download onClick={markApkDownloaded} className={cn(buttonVariants({ size: "xl" }), "w-full")}>
               <Download aria-hidden /> Download app{APK_SIZE ? ` · ${APK_SIZE}` : ""}
             </a>
+            {APK_SCAN_IMAGE ? (
+              <figure className="flex flex-col gap-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={APK_SCAN_IMAGE} alt="Virus scan result for the JAMB Prep app: no threats found" className="w-full rounded-xl border" />
+                <figcaption className="text-center text-sm text-muted-foreground">Scanned and safe to install.</figcaption>
+              </figure>
+            ) : null}
             <ol className="flex flex-col gap-3">
               {APK_STEPS.map((text, i) => (
                 <Step key={text} n={i + 1}>

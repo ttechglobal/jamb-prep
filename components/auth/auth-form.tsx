@@ -28,16 +28,12 @@ const COPY = {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-type Method = "phone" | "email";
-
 export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const { login, register } = useAppState();
   const [confirmEmail, setConfirmEmail] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  // Phone first: it is what most students have, and nothing is sent to it.
-  const [method, setMethod] = useState<Method>("phone");
-  const [errors, setErrors] = useState<{ email?: string; password?: string; referral?: string; form?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; phone?: string; password?: string; referral?: string; form?: string }>({});
   const copy = COPY[mode];
 
   const [inviter, setInviter] = useState<string | null>(null);
@@ -71,12 +67,16 @@ export function AuthForm({ mode }: { mode: Mode }) {
     const typed = String(form.get("email") ?? "").trim();
     const password = String(form.get("password") ?? "");
     const next: typeof errors = {};
-    // A phone number becomes a stand-in address, so the rest of sign-up works the same for both.
-    const phone = method === "phone" ? normalisePhone(typed) : null;
-    const email = method === "phone" ? (phone ? phoneToEmail(phone) : "") : typed;
-    if (method === "phone" ? !phone : !EMAIL_RE.test(email)) {
-      next.email = method === "phone" ? "Enter a Nigerian phone number, like 0801 234 5678." : "Enter a valid email address.";
+    // Sign-up is by email. Accounts made earlier with a phone number still sign in with it, so sign-in takes either.
+    const loginPhone = mode === "login" && !EMAIL_RE.test(typed) ? normalisePhone(typed) : null;
+    const email = loginPhone ? phoneToEmail(loginPhone) : typed;
+    if (!loginPhone && !EMAIL_RE.test(email)) {
+      next.email = mode === "login" ? "Enter your email address or phone number." : "Enter a valid email address.";
     }
+    // The phone number on sign-up is only for reaching the student. It is never required, but one typed must be real.
+    const typedPhone = mode === "register" ? String(form.get("phone") ?? "").trim() : "";
+    const phone = typedPhone ? normalisePhone(typedPhone) : null;
+    if (typedPhone && !phone) next.phone = "Enter a Nigerian phone number, like 0801 234 5678, or clear the box.";
     if (password.length < 8) next.password = "Password must be at least 8 characters.";
     // The referral code is optional, but one that matches no one is almost certainly a typing slip.
     const typedReferral = referral.trim();
@@ -98,7 +98,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         // The account gate sends students who haven't finished setup to onboarding.
         router.push(HOME_HREF);
       } else {
-        const result = await register(email, password, referralCode);
+        const result = await register(email, password, referralCode, phone);
         clearReferral();
         void track("register_submitted");
         if (result === "confirm_email") setConfirmEmail(typed);
@@ -144,27 +144,14 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
       <form onSubmit={onSubmit} noValidate className="mt-6 space-y-4">
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between">
-            <Label htmlFor="email">{method === "phone" ? "Phone number" : "Email"}</Label>
-            <button
-              type="button"
-              onClick={() => {
-                setMethod(method === "phone" ? "email" : "phone");
-                setErrors({});
-              }}
-              className="-my-2 inline-block py-2 text-sm font-medium text-primary hover:underline"
-            >
-              {method === "phone" ? "Use email instead" : "Use phone number instead"}
-            </button>
-          </div>
+          <Label htmlFor="email">{mode === "login" ? "Email or phone number" : "Email"}</Label>
           <Input
-            key={method}
             id="email"
             name="email"
-            type={method === "phone" ? "tel" : "email"}
-            autoComplete={method === "phone" ? "tel" : "email"}
-            inputMode={method === "phone" ? "tel" : "email"}
-            placeholder={method === "phone" ? "0801 234 5678" : undefined}
+            type={mode === "login" ? "text" : "email"}
+            autoComplete={mode === "login" ? "username" : "email"}
+            inputMode="email"
+            autoCapitalize="none"
             className="h-12 text-base"
             aria-invalid={!!errors.email}
             aria-describedby={errors.email ? "email-error" : undefined}
@@ -190,10 +177,24 @@ export function AuthForm({ mode }: { mode: Mode }) {
             aria-describedby={errors.password ? "password-error" : undefined}
           />
           {errors.password ? <p id="password-error" className="text-sm text-destructive">{errors.password}</p> : null}
-          {mode === "register" && method === "phone" && !errors.password ? (
-            <p className="text-xs text-muted-foreground">Choose one you will remember. A phone number can&apos;t get a reset link.</p>
-          ) : null}
         </div>
+        {mode === "register" ? (
+          <div className="space-y-1.5">
+            <Label htmlFor="phone">Phone number</Label>
+            <Input
+              id="phone"
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              inputMode="tel"
+              placeholder="0801 234 5678"
+              className="h-12 text-base"
+              aria-invalid={!!errors.phone}
+              aria-describedby={errors.phone ? "phone-error" : undefined}
+            />
+            {errors.phone ? <p id="phone-error" className="text-sm text-destructive">{errors.phone}</p> : null}
+          </div>
+        ) : null}
         {mode === "register" ? (
           <div className="space-y-1.5">
             <Label htmlFor="referral">Referral code <span className="font-normal text-muted-foreground">(optional)</span></Label>
