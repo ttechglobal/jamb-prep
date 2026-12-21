@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { Loader2, MailCheck, MessageCircle } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { normalisePhone } from "@/lib/auth/phone";
+import { normalisePhone, resetLink } from "@/lib/auth/phone";
+import { WHATSAPP } from "@/lib/premium";
 import { supabase } from "@/lib/supabase/client";
 import { requestPasswordHelp, sendResetEmail } from "./actions";
 
