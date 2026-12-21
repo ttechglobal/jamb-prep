@@ -45,3 +45,6 @@ next-env.d.ts
 /data/imports/
 
 .vercel
+
+# our downloaded copy of the JAMB brochure
+/data/brochure/

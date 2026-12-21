@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path((?!api/read/embed).*)", headers: SECURITY_HEADERS },
+      // Our copy of the JAMB brochure changes a few times a year.
+      { source: "/brochure/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
       // The Android app: phones must receive it as an app file and save it, not try to show it.
       {
         source: "/jambprep.apk",

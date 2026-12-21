@@ -38,6 +38,8 @@
     "mq:media": "node --disable-warning=ExperimentalWarning --env-file=.env.local scripts/myquest-media.mjs",
     "mq:test": "node --disable-warning=ExperimentalWarning --test tests/*.test.mjs",
     "db:import": "node --disable-warning=ExperimentalWarning --env-file=.env.local scripts/import-questions.mjs",
+    "brochure:fetch": "node --disable-warning=ExperimentalWarning scripts/brochure-copy.mjs",
+    "brochure:pack": "node --disable-warning=ExperimentalWarning scripts/brochure-copy.mjs pack",
     "admin:password": "node scripts/set-admin-password.mjs",
     "emails:setup": "node --env-file=.env.local scripts/setup-emails.mjs",
     "email:check": "node --env-file=.env.local scripts/email-check.mjs",
