@@ -84,6 +84,27 @@ export function InstallPage() {
                 </Step>
               ))}
             </ol>
+            <details className="rounded-xl border bg-card p-4 text-[0.95rem] leading-snug">
+              <summary className="cursor-pointer font-medium">Says &ldquo;App not installed&rdquo;?</summary>
+              <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-muted-foreground">
+                <li>
+                  The file may not have downloaded fully. Delete it from your Downloads, then download it again on <b>Wi-Fi</b> using <b>Chrome</b>. Do not
+                  use a copy forwarded on WhatsApp.
+                </li>
+                <li>
+                  Check that you have about <b>100 MB</b> of free space.
+                </li>
+                <li>
+                  If JAMB Prep is already on your phone, <b>uninstall it first</b>, then install again.
+                </li>
+                <li>
+                  If Google Play Protect warns you, tap <b>More details</b>, then <b>Install anyway</b>.
+                </li>
+                <li>
+                  The app needs <b>Android 7 or newer</b>. On an older phone, use the browser version instead.
+                </li>
+              </ul>
+            </details>
             {pwa.canInstall ? (
               <Button variant="ghost" size="lg" className="w-full" onClick={pwa.install}>
                 Install the browser version instead
