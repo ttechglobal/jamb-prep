@@ -5,6 +5,7 @@ import { BookOpen, ChevronRight, Lock, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { TrackView } from "@/components/analytics/track-view";
 import { SubjectIcon } from "@/components/game/game-ui";
+import { LiteratureCard } from "@/components/literature/literature-ui";
 import { NovelCard } from "@/components/novel/novel-ui";
 import { StudyTabs } from "@/components/study/study-tabs";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -80,6 +81,11 @@ export default function ReadPage() {
       {q ? null : (
         <div className="mt-4">
           <NovelCard chapters={novel} premium={premium} />
+          {mine.includes("literature") ? (
+            <div className="mt-3">
+              <LiteratureCard />
+            </div>
+          ) : null}
         </div>
       )}
 

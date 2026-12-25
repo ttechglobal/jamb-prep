@@ -1,39 +1,44 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { PremiumChapter } from "@/components/novel/novel-ui";
 import { Options } from "@/components/novel/options";
+import { PracticeDeck } from "@/components/reading/deck";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MOCK_MINUTES, type NovelBankQuestion } from "@/lib/novel";
 import { getNovelQuestions, markNovelSeen } from "@/lib/novel/client";
 import { cn } from "@/lib/utils";
 
-/** More questions: ten from a chapter ("/practice/3"), or the timed mock ("/practice/mock"). */
+/** "/practice/book-5" or "/practice/2-10": a round from the book or a chapter. "/practice/mock": the timed mock. */
 export default function NovelPracticePage() {
   const { set } = useParams<{ set: string }>();
   const [round, setRound] = useState(0);
-  return <Round key={`${set}-${round}`} set={set === "mock" ? "mock" : Number(set)} again={() => setRound((r) => r + 1)} />;
+  const match = /^(book|\d{1,2})(?:-(5|10))?$/.exec(set);
+  if (set !== "mock" && !match) notFound();
+  const from = !match ? "mock" : match[1] === "book" ? "book" : Number(match[1]);
+  return <Round key={`${set}-${round}`} from={from} count={Number(match?.[2] ?? 10)} again={() => setRound((r) => r + 1)} />;
 }
 
-function Round({ set, again }: { set: number | "mock"; again: () => void }) {
+function Round({ from, count, again }: { from: number | "book" | "mock"; count: number; again: () => void }) {
   const [questions, setQuestions] = useState<NovelBankQuestion[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let live = true;
-    getNovelQuestions(set)
-      .then((q) => live && setQuestions(q))
+    // The whole-book round is drawn the way the mock is, spread over the chapters.
+    getNovelQuestions(from === "book" ? "mock" : from)
+      .then((q) => live && setQuestions(from === "mock" ? q : q.slice(0, count)))
       .catch((e: Error) => live && setError(e.message));
     return () => {
       live = false;
     };
-  }, [set]);
+  }, [from, count]);
 
-  const title = set === "mock" ? "Novel mock" : `Chapter ${set} practice`;
+  const title = from === "mock" ? "Novel mock" : from === "book" ? "Novel practice" : `Chapter ${from} practice`;
 
   if (error?.includes("premium_required")) return <PremiumChapter title={title} />;
   if (error || questions?.length === 0) {
@@ -55,25 +60,33 @@ function Round({ set, again }: { set: number | "mock"; again: () => void }) {
       </div>
     );
   }
-  return <Questions title={title} mock={set === "mock"} questions={questions} again={again} />;
+  if (from === "mock") return <Questions title={title} questions={questions} again={again} />;
+  return <SeenRound eyebrow={title} questions={questions} again={again} />;
 }
 
-/** Practice marks each answer at once. The mock is timed and marks everything at the end. */
-function Questions({ title, mock, questions, again }: { title: string; mock: boolean; questions: NovelBankQuestion[]; again: () => void }) {
+function SeenRound({ eyebrow, questions, again }: { eyebrow: string; questions: NovelBankQuestion[]; again: () => void }) {
+  useEffect(() => {
+    markNovelSeen(questions.map((q) => q.id));
+  }, [questions]);
+  return <PracticeDeck closeHref="/read/novel" eyebrow={eyebrow} questions={questions} again={again} />;
+}
+
+/** The mock is timed and marks everything at the end. */
+function Questions({ title, questions, again }: { title: string; questions: NovelBankQuestion[]; again: () => void }) {
   const [at, setAt] = useState(0);
   const [picks, setPicks] = useState<Record<number, number>>({});
   const [done, setDone] = useState(false);
   const [seconds, setSeconds] = useState(MOCK_MINUTES * 60);
 
-  const over = done || (mock && seconds <= 0);
+  const over = done || seconds <= 0;
 
   useEffect(() => {
-    if (!mock || done) return;
+    if (done) return;
     // Counted from a fixed end time, so a phone that sleeps does not gain minutes.
     const end = Date.now() + MOCK_MINUTES * 60_000;
     const timer = setInterval(() => setSeconds(Math.max(0, Math.round((end - Date.now()) / 1000))), 1000);
     return () => clearInterval(timer);
-  }, [mock, done]);
+  }, [done]);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -107,7 +120,7 @@ function Questions({ title, mock, questions, again }: { title: string; mock: boo
         ) : null}
         <div className="mt-5 flex flex-col gap-3">
           <Button variant="gold" size="xl" className="w-full" onClick={again}>
-            {mock ? "Another mock" : "10 more questions"}
+            Another mock
           </Button>
           <Link href="/read/novel" className={cn(buttonVariants({ variant: "outline", size: "xl" }), "w-full")}>
             All chapters
@@ -119,7 +132,6 @@ function Questions({ title, mock, questions, again }: { title: string; mock: boo
 
   const current = questions[at];
   const picked = picks[at];
-  const reveal = !mock && picked !== undefined;
   const last = at === questions.length - 1;
   const unanswered = questions.length - Object.keys(picks).length;
 
@@ -134,41 +146,24 @@ function Questions({ title, mock, questions, again }: { title: string; mock: boo
           <span>
             Question {at + 1} of {questions.length}
           </span>
-          {mock ? (
-            <span role="timer" className={cn("tabular-nums", seconds <= 60 && "text-destructive")}>
-              {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
-            </span>
-          ) : null}
+          <span role="timer" className={cn("tabular-nums", seconds <= 60 && "text-destructive")}>
+            {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
+          </span>
         </p>
       </div>
 
       <h2 className="text-xl leading-snug font-semibold">{current.question}</h2>
-      <Options question={current} picked={picked} reveal={reveal} onPick={(i) => setPicks((p) => ({ ...p, [at]: i }))} />
+      <Options question={current} picked={picked} reveal={false} onPick={(i) => setPicks((p) => ({ ...p, [at]: i }))} />
 
-      {reveal ? (
-        <p role="status" className={cn("rounded-2xl p-3.5 font-semibold", picked === current.answer ? "bg-success-soft text-primary" : "bg-danger-soft text-destructive")}>
-          {picked === current.answer ? "Correct. " : "Not this one. "}
-          {current.why}
-        </p>
-      ) : null}
-
-      {mock ? (
-        <>
-          <div className="flex gap-2">
-            <Button variant="outline" size="xl" disabled={at === 0} onClick={() => setAt(at - 1)}>
-              Back
-            </Button>
-            <Button size="xl" className="flex-1" onClick={() => (last ? setDone(true) : setAt(at + 1))}>
-              {last ? "Finish mock" : "Next question"}
-            </Button>
-          </div>
-          {last && unanswered > 0 ? <p className="text-center text-sm text-muted-foreground">{unanswered} not answered yet</p> : null}
-        </>
-      ) : reveal ? (
-        <Button size="xl" className="w-full" onClick={() => (last ? setDone(true) : setAt(at + 1))}>
-          {last ? "Finish" : "Next question"}
+      <div className="flex gap-2">
+        <Button variant="outline" size="xl" disabled={at === 0} onClick={() => setAt(at - 1)}>
+          Back
         </Button>
-      ) : null}
+        <Button size="xl" className="flex-1" onClick={() => (last ? setDone(true) : setAt(at + 1))}>
+          {last ? "Finish mock" : "Next question"}
+        </Button>
+      </div>
+      {last && unanswered > 0 ? <p className="text-center text-sm text-muted-foreground">{unanswered} not answered yet</p> : null}
     </div>
   );
 }

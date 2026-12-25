@@ -4,9 +4,10 @@ import Link from "next/link";
 import { ArrowLeft, Check, ChevronRight, Lock, Timer } from "lucide-react";
 import { useEffect, useState } from "react";
 import { BookMark } from "@/components/novel/novel-ui";
+import { PracticeCard } from "@/components/reading/deck";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePremium } from "@/hooks/use-premium";
-import { isChapterOpen, MOCK_MINUTES, NOVEL_AUTHOR, NOVEL_TITLE, type NovelChapterRow } from "@/lib/novel";
+import { FREE_CHAPTERS, isChapterOpen, MOCK_MINUTES, NOVEL_AUTHOR, NOVEL_TITLE, type NovelChapterRow } from "@/lib/novel";
 import { getNovelList } from "@/lib/novel/client";
 import { cn } from "@/lib/utils";
 
@@ -62,6 +63,8 @@ export default function NovelPage() {
         </span>
         <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
       </Link>
+
+      <PracticeCard base={`/read/novel/practice/${premium ? "book" : FREE_CHAPTERS}`} from={premium ? "From the whole novel" : `Free: from chapter ${FREE_CHAPTERS}. Premium covers the whole book`} />
 
       {failed ? (
         <div className="game-card mt-4 p-5 text-center">
