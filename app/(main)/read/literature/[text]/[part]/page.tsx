@@ -64,17 +64,17 @@ function Part({ text, name, number }: { text: string; name: string; number: numb
 
 /** What happens, one card a scene, then the key points a card at a time. */
 function slidesOf(c: LiteratureContent): DeckSlide[] {
-  const slides: DeckSlide[] = c.story.map((s) => ({ heading: s.heading, body: <p className={prose}>{s.text}</p> }));
+  const slides: DeckSlide[] = c.story.map((s) => ({ heading: s.heading, body: <p className={cn(prose, "whitespace-pre-line")}>{s.text}</p> }));
   slides.push({ heading: "Remember these", body: <Points items={c.points} /> });
   slides.push({ heading: "Who is who", body: <Terms rows={c.who.map((w) => [w.name, w.what])} /> });
   if (c.sayings?.length) {
     slides.push({
-      heading: "Who said it",
+      heading: c.sayingsTitle ?? "Who said it",
       body: (
         <ul className="flex flex-col gap-5">
           {c.sayings.map((s) => (
             <li key={s.line}>
-              <p className="font-serif text-[1.08rem] leading-relaxed italic">“{s.line}”</p>
+              <p className="font-serif text-[1.08rem] leading-relaxed whitespace-pre-line italic">{s.line.startsWith("“") ? s.line : `“${s.line}”`}</p>
               <p className="mt-1 leading-snug">
                 <span className="font-bold">{s.who}.</span> <span className="text-muted-foreground">{s.meaning}</span>
               </p>

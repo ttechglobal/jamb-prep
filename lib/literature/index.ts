@@ -14,10 +14,10 @@ export const SET_TEXTS: SetText[] = [
   { slug: "not-my-business", title: "Not My Business", author: "Niyi Osundare", kind: "poem" },
   { slug: "hearty-garlands", title: "Hearty Garlands", author: "S. O. H. Afriyie-Vidza", kind: "poem" },
   { slug: "the-breast-of-the-sea", title: "The Breast of the Sea", author: "Syl Cheney-Coker", kind: "poem" },
-  { slug: "she-walks-in-beauty", title: "She Walks in Beauty", author: "Lord Byron", kind: "poem" },
-  { slug: "the-nuns-priests-tale", title: "The Nun’s Priest’s Tale", author: "Geoffrey Chaucer", kind: "poem" },
+  { slug: "she-walks-in-beauty", title: "She Walks in Beauty", author: "Lord Byron", kind: "poem", ready: true },
+  { slug: "the-nuns-priests-tale", title: "The Nun’s Priest’s Tale", author: "Geoffrey Chaucer", kind: "poem", ready: true },
   { slug: "the-telephone-call", title: "The Telephone Call", author: "Fleur Adcock", kind: "poem" },
-  { slug: "the-stone", title: "The Stone", author: "Wilfrid Wilson Gibson", kind: "poem" },
+  { slug: "the-stone", title: "The Stone", author: "Wilfrid Wilson Gibson", kind: "poem", ready: true },
 ];
 
 export const KIND_LABEL: Record<TextKind, string> = { drama: "Drama", novel: "Novels", poem: "Poems" };
@@ -42,6 +42,8 @@ export type LiteratureContent = {
   story: { heading: string; text: string }[];
   points: string[];
   who: { name: string; what: string }[];
+  /** Heading over the quoted lines. "Who said it" when not given. */
+  sayingsTitle?: string;
   sayings?: { who: string; line: string; meaning: string }[];
   words?: { word: string; meaning: string }[];
   themes?: { name: string; text: string }[];

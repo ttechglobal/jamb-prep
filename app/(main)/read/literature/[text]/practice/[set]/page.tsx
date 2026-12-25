@@ -28,7 +28,7 @@ function Round({ text, title, part, count, again }: RoundProps) {
   const [questions, setQuestions] = useState<LiteratureBankQuestion[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const back = `/read/literature/${text}`;
-  const name = part === null ? "Whole play" : part === 0 ? title : `Act ${part}`;
+  const name = part === null ? "Whole text" : findText(text)?.kind === "drama" && part > 0 ? `Act ${part}` : "This part";
 
   useEffect(() => {
     let live = true;

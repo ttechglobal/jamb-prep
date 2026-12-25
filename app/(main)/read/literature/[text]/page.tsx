@@ -31,6 +31,10 @@ export default function LiteratureTextPage() {
 
   if (!found) notFound();
 
+  const free = premium || isTextFree(text);
+  // Free practice comes from the last free part this text has: a short poem has only part 0.
+  const lastFree = Math.max(0, ...(parts ?? []).filter((p) => p.part <= LAST_FREE_PART).map((p) => p.part));
+
   return (
     <div className="mx-auto max-w-2xl">
       <Link href="/read/literature" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground">
@@ -78,7 +82,7 @@ export default function LiteratureTextPage() {
             })}
           </ol>
 
-          <PracticeCard base={`/read/literature/${text}/practice/${premium || isTextFree(text) ? "all" : LAST_FREE_PART}`} from={premium || isTextFree(text) ? `From the whole of ${found.title}` : "Free: from Act 1. Premium covers the whole play"} />
+          <PracticeCard base={`/read/literature/${text}/practice/${free ? "all" : lastFree}`} from={free ? `From ${found.title}` : `Free: from “${parts?.find((p) => p.part === lastFree)?.title ?? "the first part"}”. Premium covers the whole text`} />
         </>
       )}
     </div>
