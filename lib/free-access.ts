@@ -5,11 +5,12 @@
  * Always free: the leaderboard and the study timer.
  * Limited: practice uses a fixed, limited set of questions per subject (never tell students how many); the first
  * three topics of each subject for Subject and Timed Practice, All topics and Read; two weeks of the study plan;
- * one mock exam a month; and the first two games of each subject.
+ * one mock exam a month; and the first few games of each subject (see `freeGames`).
  */
 export const FREE_TOPIC_LIMIT = 3;
 export const FREE_MOCKS_PER_MONTH = 1;
-export const FREE_GAMES_PER_SUBJECT = 2;
+/** How many games are free in a subject: three where there are more than three, otherwise two. */
+export const freeGames = (inSubject: number) => (inSubject > 3 ? 3 : 2);
 
 /** A path topic is free when it is in the first three of the syllabus or the first three of "most asked". */
 export const isFreeUnit = (u: { syllabusRank: number; askedRank: number }, limit = FREE_TOPIC_LIMIT) =>

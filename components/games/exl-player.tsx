@@ -17,7 +17,7 @@ export function ExlPlayer({ id }: { id: string }) {
   return (
     <div className="fixed inset-0 z-40 flex flex-col bg-background">
       <div className="flex shrink-0 items-center gap-2 border-b-2 px-2 pt-[env(safe-area-inset-top)]">
-        <Link href="/games" aria-label="Back to Games" className="grid size-12 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground">
+        <Link href={item ? `/games/world/${item.subject}` : "/games"} aria-label="Back to the games" className="grid size-12 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground">
           <ArrowLeft className="size-5" aria-hidden />
         </Link>
         <p className="min-w-0 truncate font-display font-semibold">{item?.title}</p>

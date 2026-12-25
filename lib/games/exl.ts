@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife } from "next/cache";
-import { FREE_GAMES_PER_SUBJECT } from "@/lib/free-access";
+import { freeGames } from "@/lib/free-access";
 import type { ExlCatalogue, ExlGame } from "./types";
 
 /**
@@ -15,16 +15,20 @@ async function list<T>(path: string): Promise<T[]> {
   return ((await res.json()) as { data: T[] }).data;
 }
 
-type RawGame = { id: string; title: string; subject: string; summary: string; levels: number; playUrl: string };
+type RawGame = { id: string; title: string; subject: string; engine: string; summary: string; levels: number; playUrl: string };
 
 async function games(): Promise<ExlGame[]> {
   "use cache";
   cacheLife("minutes");
+  const all = await list<RawGame>("/api/v1/games");
+  const total = new Map<string, number>();
+  for (const g of all) total.set(g.subject, (total.get(g.subject) ?? 0) + 1);
   const seen = new Map<string, number>();
-  return (await list<RawGame>("/api/v1/games")).map((g) => {
+  return all.map((g) => {
     const place = seen.get(g.subject) ?? 0;
     seen.set(g.subject, place + 1);
-    return { id: g.id, title: g.title, subject: g.subject, summary: g.summary, levels: g.levels, url: `${BASE}${g.playUrl}`, free: place < FREE_GAMES_PER_SUBJECT };
+    const free = place < freeGames(total.get(g.subject)!);
+    return { id: g.id, title: g.title, subject: g.subject, engine: g.engine, summary: g.summary, levels: g.levels, url: `${BASE}${g.playUrl}`, free };
   });
 }
 

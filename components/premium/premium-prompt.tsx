@@ -10,15 +10,18 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { useAppState } from "@/lib/app-state";
 import { isFocusedPage } from "@/lib/games/session-route";
 import { isPremium } from "@/lib/premium";
+import { dayKey } from "@/lib/study/focus-log";
 import { supabase } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 /** How many finished rounds before a free student is told the questions are a limited set. */
 const ROUNDS_FIRST = 3;
-const SEEN = "jp:premium-prompt";
+const SEEN = "jp:premium-prompt-day";
+/** Long enough for the student to settle in before being asked anything. */
+const DELAY_MS = 8_000;
 
 /**
- * Once each visit, a signed-in free student who has practised for a while is told they are on a limited set of
+ * Once a day, a signed-in free student who has practised for a while is told they are on a limited set of
  * questions, with the price and one button. Never over a game or a lesson, and never a question count.
  */
 export function PremiumPrompt() {
@@ -31,7 +34,7 @@ export function PremiumPrompt() {
   useEffect(() => {
     if (!ask) return;
     try {
-      if (sessionStorage.getItem(SEEN)) return;
+      if (localStorage.getItem(SEEN) === dayKey()) return;
     } catch {
       return;
     }
@@ -50,9 +53,11 @@ export function PremiumPrompt() {
       if (!live || account.error || rounds.error) return;
       if (isPremium((account.data as { premium_until: string | null } | null)?.premium_until)) return;
       if ((rounds.count ?? 0) < ROUNDS_FIRST) return;
-      sessionStorage.setItem(SEEN, "1");
+      localStorage.setItem(SEEN, dayKey());
+      // One ask per visit: the install and reminder nudge waits for another time.
+      sessionStorage.setItem("jp:nudged", "1");
       setOpen(true);
-    }, 1500);
+    }, DELAY_MS);
     return () => {
       live = false;
       window.clearTimeout(id);
@@ -70,9 +75,9 @@ export function PremiumPrompt() {
         <span aria-hidden className="grid size-14 place-items-center rounded-full bg-gold text-gold-ink">
           <Crown className="size-7" strokeWidth={2.4} />
         </span>
-        <DialogTitle className="font-display text-2xl leading-tight font-semibold">You&apos;re practising with a limited set</DialogTitle>
+        <DialogTitle className="font-display text-2xl leading-tight font-semibold">You&apos;re practising with a limited set of questions</DialogTitle>
         <DialogDescription className="text-base">
-          You&apos;re on the free plan, so your questions repeat. Get Premium for thousands more, and go into JAMB better prepared.
+          Get Premium to access thousands more questions and go into JAMB better prepared.
         </DialogDescription>
         <div className="rounded-2xl border-2 border-gold bg-gold-soft px-3.5 py-3">
           <PriceLine />

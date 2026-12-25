@@ -20,7 +20,7 @@ const GAINS = [
   ["The whole JAMB novel", "Free opens chapters 1 and 2"],
   ["Literature texts", "Free: one in full, the start of the rest"],
   ["Unlimited mock exams", "Free gets one a month"],
-  ["Every game", "Free opens two games per subject"],
+  ["Every game", "Free opens a few in each subject"],
 ];
 
 /** The price, what Premium adds, and one button that opens WhatsApp. We switch the account on by hand. */

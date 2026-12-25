@@ -24,7 +24,6 @@ import { data, SessionClosedError } from "@/lib/data";
 import { MODE_LABEL } from "@/lib/engine/presets";
 import { XP } from "@/lib/game/rules";
 import { SUBJECTS } from "@/lib/catalog";
-import { StudyTimePrompt } from "@/components/study/study-time-prompt";
 import { stillRunningNote, useStudyTimer } from "@/lib/study/session";
 import { warmConnection } from "@/lib/supabase/client";
 import { HOME_HREF } from "@/lib/path/flag";
@@ -265,7 +264,6 @@ export function SessionRunner({ initial, host }: { initial: PracticeSession; hos
 
   return (
     <div className="flex min-h-dvh flex-col">
-      {!isMock && !session.deadlineAt ? <StudyTimePrompt /> : null}
       {instant ? (
         <header className="sticky top-0 z-30 bg-background">
           <div className="mx-auto flex h-15 max-w-2xl items-center gap-2 px-2 sm:px-4">

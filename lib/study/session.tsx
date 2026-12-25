@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { addFocus, readLog, type FocusLog } from "./focus-log";
+import { TICK_SECONDS, watchStudy } from "./auto";
 
 /**
  * The study timer. One session for the whole app, so it keeps running while the student reads, practises or plays.
@@ -187,6 +188,17 @@ export function StudyTimerProvider({ children }: { children: React.ReactNode }) 
     setLog(addFocus(delta));
     setS((c) => ({ ...c, credited: done, sessionSeconds: c.sessionSeconds + delta }));
   }, []);
+
+  // Time spent studying counts by itself. A running focus block is already counting, so it is left to do so.
+  useEffect(
+    () =>
+      watchStudy(() => {
+        const st = sRef.current;
+        if (st.phase === "focus" && st.endsAt !== null && !st.finished) return;
+        setLog(addFocus(TICK_SECONDS));
+      }),
+    [],
+  );
 
   // Log as time passes, so closing the app mid-block loses at most a few seconds.
   useEffect(() => {

@@ -110,10 +110,13 @@ const HEX = new RegExp(`(#|%23)(${Object.keys(COLOURS).join("|")})`, "gi");
 const inOurColours = (html: string) =>
   html.replace(/<style>[\s\S]*?<\/style>/g, (css) => css.replace(HEX, (_, mark: string, hex: string) => mark + COLOURS[hex.toLowerCase()]));
 
+/** Tells the app the student is still there, so their study time keeps counting while they read. */
+const REPORT_TAPS = `<script>["pointerdown","keydown","wheel","touchmove"].forEach(function(n){var t=0;addEventListener(n,function(){if(Date.now()-t>15000){t=Date.now();parent.postMessage({source:"jp-activity"},"*")}},{capture:true,passive:true})})</script>`;
+
 export async function readEmbedHtml(id: string): Promise<string | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   try {
-    return inOurColours(await fetchEmbedHtml(id));
+    return inOurColours(await fetchEmbedHtml(id)).replace("</body>", `${REPORT_TAPS}</body>`);
   } catch {
     return null;
   }

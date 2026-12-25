@@ -5,7 +5,6 @@ import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Loader2, Lock, X, Zap } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LessonBlocks } from "@/components/read/lesson-blocks";
-import { StudyTimePrompt } from "@/components/study/study-time-prompt";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -304,7 +303,6 @@ function ReaderShell({
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-background">
-      <StudyTimePrompt className="z-[60]" />
       <AlertDialog open={confirmLeave} onOpenChange={setConfirmLeave}>
         <AlertDialogContent>
           <AlertDialogHeader>
