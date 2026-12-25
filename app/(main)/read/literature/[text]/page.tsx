@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { PracticeCard } from "@/components/reading/deck";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePremium } from "@/hooks/use-premium";
-import { findText, isPartOpen, LAST_FREE_PART, type LiteraturePartRow } from "@/lib/literature";
+import { findText, isPartOpen, isTextFree, LAST_FREE_PART, type LiteraturePartRow } from "@/lib/literature";
 import { getLiteratureList } from "@/lib/literature/client";
 import { cn } from "@/lib/utils";
 
@@ -52,7 +52,7 @@ export default function LiteratureTextPage() {
         <>
           <ol className="game-card mt-4 divide-y-2 overflow-hidden">
             {parts.map((p) => {
-              const open = isPartOpen(p.part, premium);
+              const open = isPartOpen(text, p.part, premium);
               const done = p.best !== null;
               return (
                 <li key={p.part}>
@@ -78,7 +78,7 @@ export default function LiteratureTextPage() {
             })}
           </ol>
 
-          <PracticeCard base={`/read/literature/${text}/practice/${premium ? "all" : LAST_FREE_PART}`} from={premium ? `From the whole of ${found.title}` : "Free: from Act 1. Premium covers the whole play"} />
+          <PracticeCard base={`/read/literature/${text}/practice/${premium || isTextFree(text) ? "all" : LAST_FREE_PART}`} from={premium || isTextFree(text) ? `From the whole of ${found.title}` : "Free: from Act 1. Premium covers the whole play"} />
         </>
       )}
     </div>

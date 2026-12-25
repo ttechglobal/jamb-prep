@@ -24,7 +24,7 @@ export default function LiteraturePartPage() {
 
 function Part({ text, name, number }: { text: string; name: string; number: number }) {
   const premium = usePremium();
-  const open = isPartOpen(number, premium);
+  const open = isPartOpen(text, number, premium);
   const [parts, setParts] = useState<LiteraturePartRow[] | null>(null);
   const [part, setPart] = useState<LiteraturePart | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -141,7 +141,7 @@ function Reader({ text, name, part, next }: { text: string; name: string; part: 
           <PracticeButtons slug={text} set={part.part} />
           {next ? (
             <Link href={`${back}/${next.part}`} className={cn(buttonVariants({ variant: "gold", size: "xl" }), "w-full")}>
-              {isPartOpen(next.part, premium) ? `Next: ${next.title}` : `${next.title} (Premium)`}
+              {isPartOpen(text, next.part, premium) ? `Next: ${next.title}` : `${next.title} (Premium)`}
             </Link>
           ) : null}
           <Link href={back} className={cn(buttonVariants({ variant: "outline", size: "xl" }), "w-full")}>

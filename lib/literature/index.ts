@@ -22,9 +22,14 @@ export const SET_TEXTS: SetText[] = [
 
 export const KIND_LABEL: Record<TextKind, string> = { drama: "Drama", novel: "Novels", poem: "Poems" };
 
-/** The database enforces the same number (20261225000002_literature_texts.sql): part 0 is "Start here". */
+/**
+ * The database enforces the same rule (private.literature_open): Antony and Cleopatra is free in full; every other
+ * text gives part 0 ("Start here") and part 1.
+ */
+const FULLY_FREE = ["antony-and-cleopatra"];
 export const LAST_FREE_PART = 1;
-export const isPartOpen = (part: number, premium: boolean) => premium || part <= LAST_FREE_PART;
+export const isTextFree = (slug: string) => FULLY_FREE.includes(slug);
+export const isPartOpen = (slug: string, part: number, premium: boolean) => premium || isTextFree(slug) || part <= LAST_FREE_PART;
 
 export const findText = (slug: string) => SET_TEXTS.find((t) => t.slug === slug && t.ready);
 

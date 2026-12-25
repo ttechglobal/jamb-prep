@@ -24,10 +24,10 @@ export function PremiumText({ title, back }: { title: string; back: string }) {
   return (
     <div className="mx-auto max-w-md text-center">
       <h1 className="mt-6 text-3xl font-semibold">{title}</h1>
-      <p className="mt-2 text-muted-foreground">Start here and Act 1 are free. Premium opens the other acts and practice on the whole play.</p>
+      <p className="mt-2 text-muted-foreground">The first parts are free. Premium opens the rest and practice on the whole text.</p>
       <section className="game-card mt-5 border-gold/60 bg-gold-soft p-4 text-gold-ink">
         <Lock className="mx-auto size-6" aria-hidden />
-        <p className="mt-1 font-display text-xl font-semibold">Finish the whole play</p>
+        <p className="mt-1 font-display text-xl font-semibold">Finish the whole text</p>
         <p className="mt-2 font-display text-lg font-semibold">
           <PriceText />
         </p>

@@ -18,7 +18,7 @@ const GAINS = [
   ["Thousands of questions", "Free practice repeats a limited set"],
   ["Every Read and Learn topic", "Free opens three per subject"],
   ["The whole JAMB novel", "Free opens chapters 1 and 2"],
-  ["Literature texts", "Free opens the first part of each"],
+  ["Literature texts", "Free: one in full, the start of the rest"],
   ["Unlimited mock exams", "Free gets one a month"],
   ["Every game", "Free opens two games per subject"],
 ];
