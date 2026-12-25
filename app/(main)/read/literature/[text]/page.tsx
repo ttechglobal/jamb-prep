@@ -34,7 +34,7 @@ export default function LiteratureTextPage() {
   return (
     <div className="mx-auto max-w-2xl">
       <Link href="/read/literature" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" aria-hidden /> Set texts
+        <ArrowLeft className="size-4" aria-hidden /> Literature texts
       </Link>
       <h1 className="text-3xl leading-tight font-semibold">{found.title}</h1>
       <p className="text-muted-foreground">{found.author}</p>

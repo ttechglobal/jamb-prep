@@ -13,7 +13,7 @@ export function SetTextsCard() {
         <Drama className="size-5" />
       </span>
       <span className="min-w-0">
-        <span className="block font-display text-base leading-tight font-semibold">Literature set texts</span>
+        <span className="block font-display text-base leading-tight font-semibold">Literature texts</span>
         <span className="block text-xs text-muted-foreground">{SET_TEXTS.length} texts</span>
       </span>
     </Link>
