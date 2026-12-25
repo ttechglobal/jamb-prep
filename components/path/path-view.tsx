@@ -86,7 +86,7 @@ export function PathView() {
 
   return (
     <div className="mx-auto max-w-xl lg:max-w-3xl">
-      <StudyTabs active="topics" className="mb-3" />
+      <StudyTabs className="mb-3" />
       <SubjectPath
         key={subjectId}
         subjectId={subjectId}

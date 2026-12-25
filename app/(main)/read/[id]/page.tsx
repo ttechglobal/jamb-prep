@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Loader2, Lock, X, Zap } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { KeypointsReader } from "@/components/read/keypoints-reader";
 import { LessonBlocks } from "@/components/read/lesson-blocks";
 import { StudyTimePrompt } from "@/components/study/study-time-prompt";
 import {
@@ -29,8 +28,7 @@ import { stillRunningNote, useStudyTimer } from "@/lib/study/session";
 import { data } from "@/lib/data";
 import { subjectPractice } from "@/lib/engine/presets";
 import { useAppState } from "@/lib/app-state";
-import { awardRead, getReadContent, getReadLesson, prefetchLesson } from "@/lib/read/client";
-import type { KPLesson } from "@/lib/read/keypoints";
+import { awardRead, getReadLesson, prefetchLesson } from "@/lib/read/client";
 import { READ_XP } from "@/lib/read/xp";
 import { cn } from "@/lib/utils";
 import { matchTopic } from "@/lib/read/match";
@@ -85,7 +83,7 @@ export default function ReaderPage() {
         </span>
         <h1 className="mt-4 text-2xl font-semibold">This lesson is on Premium</h1>
         <Link href="/upgrade" className="mt-5 flex h-13 items-center justify-center rounded-2xl border-b-4 border-gold-edge bg-gold font-display text-lg font-semibold text-gold-ink">
-          Subscribe
+          Get Premium
         </Link>
         <Link href="/read" className="mt-2 inline-flex min-h-11 items-center font-semibold text-primary hover:underline">
           Back to Read
@@ -224,48 +222,23 @@ function useFinish(lessonId: string) {
   return { done, award, finish };
 }
 
-/**
- * A Read & Learn lesson. The content comes as plain data and is shown in this app's own look; if a lesson has no
- * data we can show (a newer format), EXL's own page is used in a frame instead.
- */
+/** A Read & Learn lesson, shown by EXL's own page: a board that fills a step at a time, with its guide. */
 function LessonScreen({ lesson, topicId }: { lesson: ReadLesson; topicId: string | null }) {
-  const [content, setContent] = useState<KPLesson | null | undefined>(undefined);
   const [frac, setFrac] = useState(0);
   const { done, award, finish } = useFinish(lesson.id);
   const reach = useLessonStop(lesson);
   useEffect(() => reach(done ? 1 : frac), [reach, done, frac]);
 
-  useEffect(() => {
-    let live = true;
-    getReadContent(lesson.id)
-      .then((c) => live && setContent(c))
-      .catch(() => live && setContent(null));
-    return () => {
-      live = false;
-    };
-  }, [lesson.id]);
-
-  const onProgress = useCallback((f: number) => setFrac(f), []);
   const onFrame = useCallback((f: number) => setFrac((cur) => Math.max(cur, f)), []);
 
   return (
     <ReaderShell lesson={lesson} topicId={topicId} frac={done ? 1 : frac} done={done} award={award}>
-      {content === undefined ? (
-        <div className="min-w-0 flex-1 space-y-3 px-4 pt-3" aria-busy="true" aria-label="Loading the lesson">
-          <Skeleton className="h-7 w-2/3" />
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-40 w-full" />
-        </div>
-      ) : content ? (
-        <KeypointsReader key={lesson.id} lesson={content} finished={done} onProgress={onProgress} onFinish={finish} />
-      ) : (
-        <EmbedFrame lesson={lesson} onProgress={onFrame} onFinish={finish} />
-      )}
+      <EmbedFrame lesson={lesson} onProgress={onFrame} onFinish={finish} />
     </ReaderShell>
   );
 }
 
-/** EXL's own lesson page in a sandboxed frame. It tells us where the student is and when they reach the end. */
+/** The lesson page in a sandboxed frame. It tells us where the student is and when they reach the end. */
 function EmbedFrame({ lesson, onProgress, onFinish }: { lesson: ReadLesson; onProgress: (f: number) => void; onFinish: () => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
 

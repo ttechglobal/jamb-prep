@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PlanView } from "@/components/plan/plan-view";
+import { StudyTabs } from "@/components/study/study-tabs";
 
 export const metadata: Metadata = { title: "Study plan" };
 
 export default function PlanPage() {
   return (
-    <Suspense>
-      <PlanView />
-    </Suspense>
+    <>
+      <StudyTabs active="plan" className="mx-auto" />
+      <Suspense>
+        <PlanView />
+      </Suspense>
+    </>
   );
 }

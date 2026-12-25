@@ -28,7 +28,7 @@ export default function StudyPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <StudyTabs active="timer" />
+      <StudyTabs />
       <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">Study timer</h1>
       <p className="mt-0.5 text-muted-foreground">Focus in blocks, with breaks. Read, practise and play while the timer runs.</p>
 

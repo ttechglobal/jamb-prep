@@ -78,7 +78,7 @@ export const TABS = [
 /** The other pages that keep each tab lit. */
 const ALSO: Record<string, string[]> = {
   "/practice": ["/community"],
-  "/read": ["/games", "/path", "/study"],
+  "/read": ["/games", "/plan", "/path", "/study"],
   "/settings": ["/levels", "/upgrade", "/invite", "/partners"],
 };
 

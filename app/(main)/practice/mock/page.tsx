@@ -18,7 +18,7 @@ export default function MockSetupPage() {
   const router = useRouter();
   const premium = usePremium();
   const used = useMocksThisMonth();
-  // Free accounts get one mock a month. Once it is used, the button leads to Subscribe instead of starting another.
+  // Free accounts get one mock a month. Once it is used, the button leads to Premium instead of starting another.
   const spent = !premium && used !== null && used >= FREE_MOCKS_PER_MONTH;
 
   const config = profile ? mockExam(profile.subjectIds) : null;
@@ -36,7 +36,7 @@ export default function MockSetupPage() {
       canStart={!!config && (premium || used !== null)}
       starting={starting}
       onStart={() => (spent ? router.push("/upgrade") : config && start(config))}
-      startLabel={spent ? "Subscribe for more mocks" : "Start mock exam"}
+      startLabel={spent ? "Get Premium for more mocks" : "Start mock exam"}
       footerNote={
         spent
           ? `You have used your mock for this month. It comes back on 1 ${nextMonthName()}.`

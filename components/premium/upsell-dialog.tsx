@@ -27,7 +27,7 @@ export function UpsellDialog({ open, onClose, what = "This topic" }: { open: boo
           <PriceText />
         </DialogDescription>
         <Link href="/upgrade" className="mt-1 flex h-13 items-center justify-center rounded-2xl border-b-4 border-gold-edge bg-gold font-display text-lg font-semibold text-gold-ink">
-          Subscribe
+          Get Premium
         </Link>
         <Button variant="ghost" size="lg" onClick={onClose}>
           Not now

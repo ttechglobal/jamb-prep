@@ -2,13 +2,14 @@
  * What a free account gets. Premium lifts all of it. The same numbers are enforced in the database
  * (supabase/migrations/20261207000004_study_plan.sql); change both together.
  *
- * Always free: games, the leaderboard and the study timer.
+ * Always free: the leaderboard and the study timer.
  * Limited: practice uses a fixed, limited set of questions per subject (never tell students how many); the first
  * three topics of each subject for Subject and Timed Practice, All topics and Read; two weeks of the study plan;
- * and one mock exam a month.
+ * one mock exam a month; and the first two games of each subject.
  */
 export const FREE_TOPIC_LIMIT = 3;
 export const FREE_MOCKS_PER_MONTH = 1;
+export const FREE_GAMES_PER_SUBJECT = 2;
 
 /** A path topic is free when it is in the first three of the syllabus or the first three of "most asked". */
 export const isFreeUnit = (u: { syllabusRank: number; askedRank: number }, limit = FREE_TOPIC_LIMIT) =>

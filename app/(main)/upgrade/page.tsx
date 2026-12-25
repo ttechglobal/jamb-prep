@@ -19,6 +19,7 @@ const GAINS = [
   ["Every Read and Learn topic", "Free opens three per subject"],
   ["The whole JAMB novel", "Free opens chapters 1 and 2"],
   ["Unlimited mock exams", "Free gets one a month"],
+  ["Every game", "Free opens two games per subject"],
 ];
 
 /** The price, what Premium adds, and one button that opens WhatsApp. We switch the account on by hand. */
@@ -82,9 +83,9 @@ export default function UpgradePage() {
         onClick={() => void track("subscribe_tap")}
         className="mt-2 flex h-14 items-center justify-center gap-2 rounded-2xl border-b-[5px] border-primary-edge bg-primary px-4 font-display text-lg font-semibold text-primary-foreground"
       >
-        <MessageCircle className="size-5" aria-hidden /> {active ? "Add 6 more months" : "Subscribe on WhatsApp"}
+        <MessageCircle className="size-5" aria-hidden /> {active ? "Add 6 more months" : "Get Premium"}
       </a>
-      <p className="text-center text-xs text-muted-foreground">We switch your account on once we confirm your payment.</p>
+      <p className="text-center text-xs text-muted-foreground">This opens WhatsApp. We switch your account on once we confirm your payment.</p>
     </div>
   );
 }

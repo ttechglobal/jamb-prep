@@ -8,6 +8,7 @@ import { trackSection } from "@/lib/analytics";
 const SECTIONS: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^\/games\/play\/([^/]+)\/[^/]+/, (m) => `game:${m[1]}`],
   [/^\/games\/(concord|maths)\/.+/, (m) => `game:${m[1]}`],
+  [/^\/games\/exl\/([^/]+)/, (m) => `game:${m[1]}`],
   [/^\/games/, () => "games"],
   [/^\/read\/novel/, () => "novel"],
   [/^\/read/, () => "read"],

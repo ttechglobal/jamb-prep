@@ -1,16 +1,14 @@
 import Link from "next/link";
-import { PATH_ENABLED } from "@/lib/path/flag";
 import { cn } from "@/lib/utils";
 
 const VIEWS = [
   { id: "read", label: "Read", href: "/read" },
   { id: "games", label: "Games", href: "/games" },
-  ...(PATH_ENABLED ? [{ id: "topics", label: "Topics", href: "/path" }] : []),
-  { id: "timer", label: "Timer", href: "/study" },
+  { id: "plan", label: "Study plan", href: "/plan" },
 ];
 
 /** The switch across the top of the Study tab: the ways to learn that are not a practice round. */
-export function StudyTabs({ active, className }: { active: "read" | "games" | "topics" | "timer"; className?: string }) {
+export function StudyTabs({ active, className }: { active?: "read" | "games" | "plan"; className?: string }) {
   return (
     <nav aria-label="Study" className={cn("mb-4 grid max-w-xl auto-cols-fr grid-flow-col rounded-xl bg-muted p-0.5", className)}>
       {VIEWS.map((v) => (

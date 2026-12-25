@@ -331,7 +331,7 @@ function Extras({ week, isCurrent }: { week: PlanWeek; isCurrent: boolean }) {
         title="Community quiz"
         sub={today < saturday ? "Opens Saturday" : "Open now"}
       />
-      {week.english ? <LinkRow href="/games/english" icon={<BookOpen />} tint="bg-sky-soft text-sky" title={`English: ${week.english}`} sub="A quick game" /> : null}
+      {week.english ? <LinkRow href="/games" icon={<BookOpen />} tint="bg-sky-soft text-sky" title={`English: ${week.english}`} sub="A quick game" /> : null}
       {week.mock ? <LinkRow href="/community" icon={<Trophy />} tint="bg-violet-soft text-violet" title={week.mock} sub="This weekend" /> : null}
     </>
   );
