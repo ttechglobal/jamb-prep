@@ -2,9 +2,11 @@
 
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { useRef } from "react";
 import { PremiumCard } from "@/components/premium/premium-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useGameResults } from "@/hooks/use-game-results";
 import { useGames } from "@/hooks/use-games";
 import { usePremium } from "@/hooks/use-premium";
 
@@ -13,6 +15,8 @@ export function ExlPlayer({ id }: { id: string }) {
   const { data, failed, retry } = useGames();
   const premium = usePremium();
   const item = data?.games.find((x) => x.id === id);
+  const frame = useRef<HTMLIFrameElement>(null);
+  useGameResults(frame, item?.url);
 
   return (
     <div className="fixed inset-0 z-40 flex flex-col bg-background">
@@ -43,7 +47,7 @@ export function ExlPlayer({ id }: { id: string }) {
           </PremiumCard>
         </div>
       ) : (
-        <iframe title={item.title} src={item.url} allow="autoplay" className="min-h-0 w-full flex-1 border-0" />
+        <iframe ref={frame} title={item.title} src={item.url} allow="autoplay" className="min-h-0 w-full flex-1 border-0" />
       )}
     </div>
   );

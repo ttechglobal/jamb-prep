@@ -11,6 +11,7 @@ import { PremiumLine } from "@/components/premium/premium-card";
 import { UpsellDialog } from "@/components/premium/upsell-dialog";
 import { useGames } from "@/hooks/use-games";
 import { usePremium } from "@/hooks/use-premium";
+import { getGameStars } from "@/lib/games/stars";
 import type { ExlGame } from "@/lib/games/types";
 import { engineFor, worldFor } from "@/lib/games/worlds";
 
@@ -20,6 +21,15 @@ export default function WorldPage() {
   const { data, failed, retry } = useGames();
   const premium = usePremium();
   const [locked, setLocked] = useState(false);
+  const [stars, setStars] = useState<Record<string, number>>({});
+  useEffect(() => {
+    let live = true;
+    // Without them the cards still work; only the star count is missing.
+    getGameStars().then((s) => live && setStars(s), () => {});
+    return () => {
+      live = false;
+    };
+  }, []);
   const world = worldFor(subject);
   const games = data?.games.filter((g) => g.subject === subject) ?? [];
   const free = games.filter((g) => g.free);
@@ -44,6 +54,12 @@ export default function WorldPage() {
           <span className="mt-0.5 line-clamp-2 text-sm leading-snug text-muted-foreground">{game.summary}</span>
           <span className="mt-1 block text-xs font-semibold text-muted-foreground">
             {engine.name} · {game.levels} {game.levels === 1 ? "level" : "levels"}
+            {stars[game.id] ? (
+              <span className="ml-2 rounded-full bg-gold-soft px-2 py-0.5 text-gold-ink">
+                <span aria-hidden>★</span> {Math.min(stars[game.id], game.levels * 3)} of {game.levels * 3}
+                <span className="sr-only"> stars</span>
+              </span>
+            ) : null}
           </span>
         </span>
         <span aria-hidden className={`grid size-10 shrink-0 place-items-center rounded-full ${open ? "bg-primary text-primary-foreground" : "bg-gold-soft text-gold-edge"}`}>

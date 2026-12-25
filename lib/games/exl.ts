@@ -35,3 +35,12 @@ async function games(): Promise<ExlGame[]> {
 export async function readGames(): Promise<ExlCatalogue> {
   return { games: await games() };
 }
+
+/** The ids of one game's levels. `id` must be one that `readGames` listed. */
+export async function gameLevels(id: string): Promise<string[]> {
+  "use cache";
+  cacheLife("minutes");
+  const res = await fetch(`${BASE}/api/v1/games/${encodeURIComponent(id)}`, { headers: { accept: "application/json" } });
+  if (!res.ok) throw new Error(`EXL ${res.status}`);
+  return ((await res.json()) as { data: { levels: { id: string }[] } }).data.levels.map((l) => l.id);
+}
