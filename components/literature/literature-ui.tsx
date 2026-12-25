@@ -1,26 +1,21 @@
 import Link from "next/link";
-import { ChevronRight, Drama, Lock } from "lucide-react";
+import { Drama, Lock } from "lucide-react";
 import { PriceText } from "@/components/premium/price";
 import { buttonVariants } from "@/components/ui/button";
 import { SET_TEXTS } from "@/lib/literature";
 import { cn } from "@/lib/utils";
 
-/** The card on the Read page, shown to students who take Literature in English. */
-export function LiteratureCard() {
+/** Sits among "Your subjects" on the Read page, for students who take Literature in English. */
+export function SetTextsCard() {
   return (
-    <Link
-      href="/read/literature"
-      className="flex items-center gap-3.5 rounded-3xl border-b-[6px] border-[#4C1D95] bg-[#6D28D9] p-3.5 text-white transition focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-0.5 lg:max-w-2xl"
-    >
-      <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/20">
-        <Drama className="size-7" strokeWidth={2.2} />
+    <Link href="/read/literature" className="game-card game-tap flex h-full flex-col gap-3 p-3.5 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+      <span aria-hidden className="grid size-10 place-items-center rounded-xl bg-[#EDE9FE] text-[#6D28D9]">
+        <Drama className="size-5" />
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-xs font-bold tracking-wide text-[#EDE9FE]">LITERATURE IN ENGLISH</span>
-        <span className="mt-0.5 block font-display text-xl leading-tight font-semibold">Set texts</span>
-        <span className="block text-xs font-bold">The {SET_TEXTS.length} plays, novels and poems for 2027</span>
+      <span className="min-w-0">
+        <span className="block font-display text-base leading-tight font-semibold">Literature set texts</span>
+        <span className="block text-xs text-muted-foreground">{SET_TEXTS.length} texts</span>
       </span>
-      <ChevronRight className="size-5 shrink-0" aria-hidden />
     </Link>
   );
 }
