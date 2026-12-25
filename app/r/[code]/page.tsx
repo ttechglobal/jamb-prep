@@ -7,7 +7,7 @@ import { cleanReferralCode } from "@/lib/referral/client";
 
 export const metadata: Metadata = {
   title: "Join me on JAMB Prep",
-  description: "Real past questions, mock exams, your progress, a study plan, topics explained step by step and a leaderboard. Free to start.",
+  description: "Real past questions, mock exams, your progress, topics explained step by step and a leaderboard. Free to start.",
 };
 
 /** Where an ambassador's link lands: the main landing page, plus who invited the visitor. */

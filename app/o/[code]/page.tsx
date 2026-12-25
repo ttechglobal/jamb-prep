@@ -89,7 +89,7 @@ function Join() {
         title={page.places_free ? "Claim your sponsored place" : `Join ${page.name}`}
         text={
           page.places_free
-            ? `A sponsored place from ${page.name} switches Premium on at once, for 6 months: every past question, all topics, mock exams and a study plan.`
+            ? `A sponsored place from ${page.name} switches Premium on at once, for 6 months: every past question, all topics and mock exams.`
             : `Join through this page and practise for your exam. ${page.name} can follow how you are getting on.`
         }
       >
@@ -130,7 +130,7 @@ function Join() {
           <Card
             page={page}
             title="Claim your sponsored place"
-            text={`A sponsored place from ${page.name} switches Premium on at once, for 6 months: every past question, all topics, mock exams and a study plan.`}
+            text={`A sponsored place from ${page.name} switches Premium on at once, for 6 months: every past question, all topics and mock exams.`}
           >
             <ConsentForm code={code} organisation={page.name} knownName={profile?.displayName ?? ""} onJoined={onJoined} />
           </Card>

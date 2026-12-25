@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, Check, ChartColumn, CalendarDays, Eye, EyeOff, FileText, Lock, Trophy, Zap, type LucideIcon } from "lucide-react";
+import { BookOpen, Check, ChartColumn, Gamepad2, Eye, EyeOff, FileText, Lock, Trophy, Zap, type LucideIcon } from "lucide-react";
 import { Logo, LogoMark } from "@/components/brand/logo";
 import { BrandBadge } from "@/components/organisations/brand-badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 const FEATURES: { icon: LucideIcon; title: string; text: string; tint: string }[] = [
   { icon: FileText, title: "Every past question", text: "Real JAMB questions, each one explained.", tint: "bg-sky-soft text-sky" },
   { icon: Trophy, title: "Mock exams", text: "Four subjects, two hours, the way JAMB sets it.", tint: "bg-violet-soft text-violet" },
-  { icon: CalendarDays, title: "A study plan", text: "What to study each week, up to your exam.", tint: "bg-flame-soft text-flame" },
+  { icon: Gamepad2, title: "Games", text: "English and Maths, learnt by playing.", tint: "bg-flame-soft text-flame" },
   { icon: BookOpen, title: "Every topic", text: "Clear lessons, and the JAMB novel chapter by chapter.", tint: "bg-violet-soft text-violet" },
   { icon: Zap, title: "Quick Five", text: "Five questions when you only have two minutes.", tint: "bg-gold-soft text-gold-ink" },
   { icon: ChartColumn, title: "Your progress", text: "See which subjects are strong and which need work.", tint: "bg-sky-soft text-sky" },
@@ -87,7 +87,7 @@ export function BrandLanding({ page, panel }: { page: OrganisationPage; panel?: 
             </h1>
             <p className="mt-4 max-w-xl text-lg leading-snug text-white/85 text-pretty sm:text-xl">
               {paid
-                ? "Join through this page and your Premium is paid for: every past question, mock exams and a study plan, for 6 months."
+                ? "Join through this page and your Premium is paid for: every past question, topic and mock exam, for 6 months."
                 : `Join through this page and practise for your exam. ${page.name} can follow how you are getting on.`}
             </p>
 
@@ -293,7 +293,7 @@ function PremiumPass({ page }: { page: OrganisationPage }) {
         <p className="font-display text-2xl font-semibold leading-tight">Premium is on</p>
         <p className="text-sm text-muted-foreground">6 months, starting the moment you join</p>
         <ul className="mt-4 space-y-2 text-sm font-medium">
-          {["All past questions", "Mock exams", "Study plan", "All topics"].map((item) => (
+          {["All past questions", "Mock exams", "Explanations", "All topics"].map((item) => (
             <li key={item} className="flex items-center gap-2.5 rounded-xl border-2 border-success bg-success-soft p-2.5">
               <span className="grid size-6 place-items-center rounded-lg bg-success text-white">
                 <Check className="size-4" strokeWidth={3} />

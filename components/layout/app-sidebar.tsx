@@ -5,21 +5,15 @@ import { usePathname } from "next/navigation";
 import { Settings } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { LevelBar } from "@/components/game/game-ui";
-import { GAMES_TAB, StudyArt, TABS, isTabActive } from "@/components/layout/bottom-nav";
+import { TABS, isTabActive } from "@/components/layout/bottom-nav";
 import { useAppState } from "@/lib/app-state";
 import { isFocusedPage } from "@/lib/games/session-route";
 import { clock, useStudyTimer } from "@/lib/study/session";
 import { cn } from "@/lib/utils";
 import { HOME_HREF } from "@/lib/path/flag";
 
-/** The sidebar order: the study timer sits with the other ways to learn. */
-const ITEMS = [
-  ...TABS.filter((t) => t.href !== "/progress" && t.href !== "/leaderboard"),
-  { href: "/study", label: "Study", Art: StudyArt },
-  GAMES_TAB,
-  ...TABS.filter((t) => t.href === "/progress"),
-  ...TABS.filter((t) => t.href === "/leaderboard").map((t) => ({ ...t, label: "Leaderboard" })),
-];
+/** The same tabs as the phone. Profile sits at the foot of the sidebar instead. */
+const ITEMS = TABS.filter((t) => t.href !== "/settings").map((t) => (t.href === "/leaderboard" ? { ...t, label: "Leaderboard" } : t));
 
 /** Desktop navigation: a left sidebar with the student's level at the bottom. Phones and tablets keep the top and bottom bars. */
 export function AppSidebar() {
@@ -37,7 +31,7 @@ export function AppSidebar() {
       <nav aria-label="Main" className="flex-1 overflow-y-auto px-3">
         <ul className="flex flex-col gap-1">
           {ITEMS.map(({ href, label, Art }) => {
-            const active = isTabActive(href, pathname, true);
+            const active = isTabActive(href, pathname);
             return (
               <li key={href}>
                 <Link
@@ -53,7 +47,7 @@ export function AppSidebar() {
                     <Art />
                   </span>
                   <span className="min-w-0 flex-1">{label}</span>
-                  {href === "/study" && timer.ready && timer.phase !== "idle" ? (
+                  {href === "/read" && timer.ready && timer.phase !== "idle" ? (
                     <span className="rounded-full bg-card px-2 py-0.5 text-xs font-semibold tabular-nums text-foreground">
                       {timer.finished ? "Done" : clock(timer.left)}
                     </span>

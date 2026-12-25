@@ -4,6 +4,5 @@ export const OPENS = [
   { href: "/read/novel", label: "The JAMB novel" },
   { href: "/read", label: "Read" },
   { href: "/games", label: "Games" },
-  { href: "/plan", label: "Study plan" },
   { href: "/leaderboard", label: "Ranks" },
 ] as const;

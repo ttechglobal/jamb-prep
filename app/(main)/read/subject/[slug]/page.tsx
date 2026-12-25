@@ -199,7 +199,7 @@ export default function ReadSubjectPage() {
 
       {!premium && subject.topics.length > FREE_TOPIC_LIMIT ? (
         <Link href="/upgrade" className="mt-3 block rounded-2xl bg-gold-soft px-3.5 py-3 text-[0.8rem] leading-snug font-semibold text-gold-ink">
-          Three topics are free. Premium opens every lesson and your full study plan.
+          Three topics are free. Premium opens every lesson and every topic.
         </Link>
       ) : null}
 

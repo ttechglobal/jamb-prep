@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { TrackView } from "@/components/analytics/track-view";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { NovelCard } from "@/components/novel/novel-ui";
+import { StudyTabs } from "@/components/study/study-tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePremium } from "@/hooks/use-premium";
 import { finishedCount, lessonCount, useReadData } from "@/hooks/use-read-data";
@@ -70,6 +71,7 @@ export default function ReadPage() {
   return (
     <div>
       <TrackView name="read_view" />
+      <StudyTabs active="read" />
       <header>
         <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">Read</h1>
         <p className="mt-0.5 text-muted-foreground">Read on a topic, then practise it.</p>
@@ -235,7 +237,6 @@ export default function ReadPage() {
 
 const WHY: Record<SuggestionWhy, { label: string; tint: string }> = {
   weak: { label: "Needs work", tint: "bg-flame-soft text-flame" },
-  plan: { label: "On your plan", tint: "bg-sky-soft text-sky" },
   asked: { label: "Often asked", tint: "bg-gold-soft text-gold-ink" },
 };
 

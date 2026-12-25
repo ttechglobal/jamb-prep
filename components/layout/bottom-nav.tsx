@@ -24,21 +24,6 @@ function PracticeArt() {
   );
 }
 
-function GamesArt() {
-  return (
-    <svg viewBox="0 0 48 48" className="size-full" aria-hidden>
-      <path
-        d="M14 15h20c5 0 8 3.5 9 9l1.5 8c.7 4-1.6 7-5 7-2.6 0-4-1.5-5.5-3.6L31 32H17l-3 3.4C12.5 37.5 11.100 39 8.500 39c-3.400 0-5.700-3-5-7l1.500-8c1-5.500 4-9 9-9z"
-        fill="#8B5CF6"
-        {...stroke}
-      />
-      <path d="M15 21v8M11 25h8" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" />
-      <circle cx="32" cy="22.500" r="2.600" fill="#FACC15" {...stroke} strokeWidth={1.8} />
-      <circle cx="37" cy="27.500" r="2.600" fill="#F87171" {...stroke} strokeWidth={1.8} />
-    </svg>
-  );
-}
-
 function RanksArt() {
   return (
     <svg viewBox="0 0 48 48" className="size-full" aria-hidden>
@@ -47,17 +32,6 @@ function RanksArt() {
       <path d="M24 10.500l2.200 4.600 5 .6-3.700 3.400 1 5-4.500-2.500-4.500 2.500 1-5-3.700-3.400 5-.6z" fill="#fff" stroke={INK} strokeWidth="1.600" strokeLinejoin="round" />
       <path d="M24 29.500V36" {...stroke} />
       <rect x="15" y="36" width="18" height="7" rx="2.500" fill="#F59E0B" {...stroke} />
-    </svg>
-  );
-}
-
-function PathArt() {
-  return (
-    <svg viewBox="0 0 48 48" className="size-full" aria-hidden>
-      <path d="M17 36h12a7 7 0 0 0 0-14H19a7 7 0 0 1 0-14h12" fill="none" {...stroke} strokeDasharray="1 5" />
-      <circle cx="12" cy="36" r="7" fill="#8B5CF6" {...stroke} />
-      <path d="M10 32.500l6 3.500-6 3.500z" fill="#fff" stroke="#fff" strokeWidth="1.400" strokeLinejoin="round" />
-      <circle cx="36" cy="8" r="6" fill="#FACC15" {...stroke} />
     </svg>
   );
 }
@@ -83,38 +57,33 @@ function ReadArt() {
   );
 }
 
-export function StudyArt() {
+function ProfileArt() {
   return (
     <svg viewBox="0 0 48 48" className="size-full" aria-hidden>
-      <rect x="20" y="4" width="8" height="5" rx="1.500" fill="#8B5CF6" {...stroke} />
-      <path d="M36 12l3-3" {...stroke} />
-      <circle cx="24" cy="27" r="16" fill="#FACC15" {...stroke} />
-      <circle cx="24" cy="27" r="10.500" fill="#FFF7D6" {...stroke} strokeWidth={1.8} />
-      <path d="M24 27V19M24 27l5 3" fill="none" {...stroke} />
+      <circle cx="24" cy="24" r="19" fill="#38BDF8" {...stroke} />
+      <path d="M11.500 38c1.500-7 6.500-10 12.500-10s11 3 12.500 10c-3.500 3.200-7.800 5-12.500 5s-9-1.800-12.500-5z" fill="#22C55E" {...stroke} />
+      <circle cx="24" cy="18.500" r="7.500" fill="#FDE7C0" {...stroke} />
     </svg>
   );
 }
 
 export const TABS = [
   { href: "/practice", label: "Practice", Art: PracticeArt },
-  { href: "/plan", label: "Plan", Art: PathArt },
-  { href: "/read", label: "Read", Art: ReadArt },
+  { href: "/read", label: "Study", Art: ReadArt },
   { href: "/progress", label: "Progress", Art: ProgressArt },
   { href: "/leaderboard", label: "Ranks", Art: RanksArt },
+  { href: "/settings", label: "Profile", Art: ProfileArt },
 ];
 
-/** Games has no slot in the phone's bottom bar: it is a tab inside Practice. Desktop navigation still lists it. */
-export const GAMES_TAB = { href: "/games", label: "Games", Art: GamesArt };
-
-/** While someone is playing a game level the bar steps aside, like it does in a practice round. */
-
-/** All topics sits under Plan, so that tab stays lit there. */
-export const isTabActive = (href: string, pathname: string, desktop = false) => {
-  const under = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
-  // On a phone Games lives inside Practice, so Practice stays lit there.
-  if (href === "/practice" && !desktop && under("/games")) return true;
-  return under(href) || (href === "/plan" && (under("/path") || under("/community")));
+/** The other pages that keep each tab lit. */
+const ALSO: Record<string, string[]> = {
+  "/practice": ["/community"],
+  "/read": ["/games", "/path", "/study"],
+  "/settings": ["/levels", "/upgrade", "/invite", "/partners"],
 };
+
+export const isTabActive = (href: string, pathname: string) =>
+  [href, ...(ALSO[href] ?? [])].some((base) => pathname === base || pathname.startsWith(`${base}/`));
 
 export function BottomNav() {
   const pathname = usePathname();
@@ -125,7 +94,7 @@ export function BottomNav() {
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-30 border-t-2 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
     >
-      <ul className={cn("mx-auto grid max-w-md gap-1 px-2 pt-1.5 pb-1.5", TABS.length > 4 ? "grid-cols-5" : TABS.length === 4 ? "grid-cols-4" : "grid-cols-3")}>
+      <ul className="mx-auto grid max-w-md grid-cols-5 gap-1 px-2 pt-1.5 pb-1.5">
         {TABS.map(({ href, label, Art }) => {
           const active = isTabActive(href, pathname);
           return (

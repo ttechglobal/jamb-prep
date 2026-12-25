@@ -4,7 +4,7 @@ import { BookOpenCheck, Check, ChevronDown, ChevronRight, Clock, Play, Settings,
 import { useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { LevelBar, StreakPill, SubjectIcon, XpPill } from "@/components/game/game-ui";
-import { StudyArt, TABS } from "@/components/layout/bottom-nav";
+import { TABS } from "@/components/layout/bottom-nav";
 import { StarPips } from "@/components/path/path-node";
 import { defaultMinutes, isExamPace, paceText, timerOptions } from "@/lib/path/timer";
 import { Button } from "@/components/ui/button";
@@ -431,7 +431,6 @@ function PracticeTab() {
 const SIDE_ITEMS = [
   ...TAB_LIST.filter((t) => t.label === "Path" || t.label === "Practice"),
   ...TAB_LIST.filter((t) => t.label === "Read"),
-  { label: "Study", Art: StudyArt },
   ...TAB_LIST.filter((t) => t.label === "Games"),
   ...TAB_LIST.filter((t) => t.label === "Ranks").map((t) => ({ ...t, label: "Leaderboard" })),
 ];

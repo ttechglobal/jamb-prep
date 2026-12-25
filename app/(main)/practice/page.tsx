@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpenCheck, ChevronRight, Clock, Gamepad2, Trophy, Zap } from "lucide-react";
+import { BookOpenCheck, ChevronRight, Clock, Trophy, Zap } from "lucide-react";
 import { useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { PartnerCard } from "@/components/partners/partner-card";
@@ -18,8 +18,7 @@ import { PARTNERS_VISIBLE } from "@/lib/path/flag";
 import { cn } from "@/lib/utils";
 
 /**
- * Practice, the home page: Quick Five first, then the other ways to practise (mock, subject, timed, games). The study plan has
- * its own tab. The level and desired score live on the profile. Weekly community quizzes are
+ * Practice, the home page: Quick Five first, then the other ways to practise (mock, subject, timed). The level and desired score live on the profile. Weekly community quizzes are
  * reached by their link; only the monthly mock has a card here.
  */
 export default function PracticePage() {
@@ -41,14 +40,13 @@ export default function PracticePage() {
         <QuickFiveBlock />
         <MonthlyMockCard />
 
-        <section aria-labelledby="more-title" className="flex flex-col gap-3 lg:grid lg:grid-cols-4">
-          <h2 id="more-title" className="-mb-1 mt-1 font-display text-lg font-semibold lg:col-span-4">
+        <section aria-labelledby="more-title" className="flex flex-col gap-3 lg:grid lg:grid-cols-3">
+          <h2 id="more-title" className="-mb-1 mt-1 font-display text-lg font-semibold lg:col-span-3">
             More ways to practise
           </h2>
           <ModeCard href="/practice/mock" icon={Trophy} tint="bg-violet-soft text-violet" title="Mock Exam" description="Full UTME CBT, 2 hours" />
           <ModeCard href="/practice/subject" icon={BookOpenCheck} tint="bg-sky-soft text-sky" title="Subject Practice" description="Pick a subject and topic" />
           <ModeCard href="/practice/timed" icon={Clock} tint="bg-flame-soft text-flame" title="Timed Practice" description="Beat the clock" />
-          <ModeCard href="/games" icon={Gamepad2} tint="bg-gold-soft text-gold-edge" title="Games" description="Learn by playing" />
         </section>
 
         {PARTNERS_VISIBLE ? <PartnerCard /> : null}

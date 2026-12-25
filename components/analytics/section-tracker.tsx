@@ -16,6 +16,7 @@ const SECTIONS: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^\/path/, () => "topics"],
   [/^\/leaderboard/, () => "ranks"],
   [/^\/study/, () => "study"],
+  [/^\/settings/, () => "profile"],
 ];
 
 /** Records which part of the app a student is in. Renders nothing. */

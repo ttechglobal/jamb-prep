@@ -31,7 +31,7 @@ export function SetSeenCard({ subjectId }: { subjectId: string }) {
   return (
     <div className="mt-3 space-y-2">
       <p className="text-[0.95rem] text-muted-foreground">You have seen all the free {name} questions. From here they repeat.</p>
-      <PremiumCard title="See questions you have not met">Premium opens thousands of questions, plus your full study plan.</PremiumCard>
+      <PremiumCard title="See questions you have not met">Premium opens thousands of questions, plus every topic and lesson.</PremiumCard>
     </div>
   );
 }

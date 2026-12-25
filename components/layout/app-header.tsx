@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Timer } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { isFocusedPage } from "@/lib/games/session-route";
 import { Logo } from "@/components/brand/logo";
@@ -15,10 +14,7 @@ import { cn } from "@/lib/utils";
 /** Desktop navigation. Phones use the bottom bar instead. */
 const NAV = [
   { href: "/practice", label: "Practice" },
-  { href: "/plan", label: "Plan" },
-  { href: "/read", label: "Read" },
-  { href: "/study", label: "Study" },
-  { href: "/games", label: "Games" },
+  { href: "/read", label: "Study" },
   { href: "/progress", label: "Progress" },
   { href: "/leaderboard", label: "Leaderboard" },
 ];
@@ -38,7 +34,7 @@ export function AppHeader() {
             <Link
               key={item.href}
               href={item.href}
-              aria-current={isTabActive(item.href, pathname, true) ? "page" : undefined}
+              aria-current={isTabActive(item.href, pathname) ? "page" : undefined}
               className={cn(
                 "rounded-xl px-3 py-2 font-display font-semibold text-muted-foreground transition-colors hover:text-foreground",
                 "aria-[current=page]:bg-secondary aria-[current=page]:text-secondary-foreground",
@@ -49,19 +45,12 @@ export function AppHeader() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1.5">
-          <Link
-            href="/study"
-            aria-label="Study timer"
-            className="grid size-10 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground sm:hidden"
-          >
-            <Timer className="size-5" aria-hidden />
-          </Link>
           <StreakPill days={liveStreak(progress)} />
           <XpPill xp={progress.xp} />
           <Link
             href="/settings"
             aria-label="Your profile"
-            className="ml-1 grid size-10 place-items-center rounded-full border-2 border-b-4 border-primary bg-secondary font-display font-semibold text-secondary-foreground transition hover:brightness-95"
+            className="ml-1 hidden size-10 sm:grid place-items-center rounded-full border-2 border-b-4 border-primary bg-secondary font-display font-semibold text-secondary-foreground transition hover:brightness-95"
           >
             {initial}
           </Link>

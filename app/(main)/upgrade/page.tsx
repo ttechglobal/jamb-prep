@@ -14,7 +14,6 @@ import { supabase } from "@/lib/supabase/client";
 const date = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" });
 
 const GAINS = [
-  ["Your full study plan", "Every week up to your exam, not just two"],
   ["Community quizzes and mocks", "Free joins them in two weeks only"],
   ["Thousands of questions", "Free practice repeats a limited set"],
   ["Every Read and Learn topic", "Free opens three per subject"],

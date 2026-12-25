@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Community quiz" };
 export default function CommunityPage() {
   return (
     <div className="mx-auto max-w-xl space-y-3">
-      <Link href="/plan" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-muted-foreground hover:text-foreground">
+      <Link href="/practice" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" aria-hidden /> My plan
       </Link>
       <header className="rounded-3xl bg-brand-deep p-5 text-white">

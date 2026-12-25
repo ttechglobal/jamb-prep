@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, ChevronRight, Coffee, Flame, Gamepad2, Pause, Play, Route, Target, Timer } from "lucide-react";
+import { BookOpen, ChevronRight, Coffee, Flame, Gamepad2, Pause, Play, Target, Timer } from "lucide-react";
 import { toast } from "sonner";
 import { TimerRing } from "@/components/study/timer-ring";
+import { StudyTabs } from "@/components/study/study-tabs";
 import { Button } from "@/components/ui/button";
 import { focusStreak, formatMinutes, lastDays } from "@/lib/study/focus-log";
 import { BREAK_CHOICES, FOCUS_CHOICES, useStudyTimer } from "@/lib/study/session";
 import { cn } from "@/lib/utils";
 
-/** The study hub. Start a session here, then go and read, practise or follow the path while the timer runs. */
+/** The study hub. Start a session here, then go and read, practise or play while the timer runs. */
 export default function StudyPage() {
   const t = useStudyTimer();
   if (!t.ready) return null;
@@ -27,7 +28,8 @@ export default function StudyPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">Study</h1>
+      <StudyTabs active="timer" />
+      <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">Study timer</h1>
       <p className="mt-0.5 text-muted-foreground">Focus in blocks, with breaks. Read, practise and play while the timer runs.</p>
 
       {t.phase === "idle" ? <Setup /> : null}
@@ -229,7 +231,6 @@ function Running({ onFinish }: { onFinish: () => void }) {
 /** Where to go while the timer runs. The timer follows the student around the app. */
 function Launchers() {
   const items = [
-    { href: "/plan", icon: Route, title: "Study plan", text: "This week's topics", tint: "bg-violet-soft text-violet" },
     { href: "/read", icon: BookOpen, title: "Read", text: "Notes by topic", tint: "bg-sky-soft text-sky" },
     { href: "/practice/subject", icon: Target, title: "Practise", text: "Pick a subject", tint: "bg-secondary text-primary" },
     { href: "/games", icon: Gamepad2, title: "Games", text: "Learn by playing", tint: "bg-flame-soft text-flame" },

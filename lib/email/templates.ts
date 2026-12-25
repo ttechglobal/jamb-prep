@@ -157,7 +157,7 @@ export function welcomeStudent(name: string | null, site: string): Email {
         p("Your account is ready. The best way to begin is one short round: five questions, with the answer and a clear explanation after each.") +
         button("Practise now", practise) +
         callout("gold", "Little and often wins. A streak of short rounds beats one long night before the exam.") +
-        small("Pick your subjects, set a target score and follow your study plan from the app any time."),
+        small("Pick your subjects, set a target score and see your progress in the app any time."),
       why: "You got this because you created a JAMB Prep account.",
     }),
     text: `${name ? `Welcome, ${name}` : "Welcome to JAMB Prep"}.\n\nYour account is ready. Start with one short round of five questions:\n${practise}\n\nLittle and often wins: a streak of short rounds beats one long night before the exam.\n\nJAMB Prep: ${site}`,

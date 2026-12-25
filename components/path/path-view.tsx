@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { CheckNode, PathNode } from "@/components/path/path-node";
 import { UnitSheet, type SheetTarget } from "@/components/path/unit-sheet";
-import { PlanToggle } from "@/components/plan/ui";
+import { StudyTabs } from "@/components/study/study-tabs";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useStartSession } from "@/hooks/use-start-session";
@@ -86,7 +86,7 @@ export function PathView() {
 
   return (
     <div className="mx-auto max-w-xl lg:max-w-3xl">
-      <PlanToggle active="all" className="mb-3" />
+      <StudyTabs active="topics" className="mb-3" />
       <SubjectPath
         key={subjectId}
         subjectId={subjectId}

@@ -37,7 +37,7 @@ export function QuizGate({ code, info, access, base }: { code: string; info: Qui
           Create free account
         </Link>
       )}
-      <Link href="/plan" className={buttonVariants({ variant: "outline", size: "xl", className: "w-full" })}>
+      <Link href="/practice" className={buttonVariants({ variant: "outline", size: "xl", className: "w-full" })}>
         Not now
       </Link>
     </div>

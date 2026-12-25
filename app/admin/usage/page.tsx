@@ -17,6 +17,7 @@ const LABEL: Record<string, string> = {
   timed: "Timed practice",
   mock: "Mock exam",
   plan: "Study plan",
+  profile: "Profile",
   lessons: "Lessons (Read)",
   games: "Games",
   novel: "JAMB novel",

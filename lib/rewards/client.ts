@@ -48,7 +48,6 @@ export const inviteMessage = (origin: string, code: string) =>
     "• Practise real past questions, with explanations",
     "• Take mock exams like the real CBT",
     "• See your progress, topic by topic",
-    "• Follow a study plan",
     "• Read topics step by step, in simple words",
     "• Climb the leaderboard",
     "",
