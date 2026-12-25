@@ -1,9 +1,11 @@
 import { AdminCard, Headline } from "@/components/admin/card";
 import { AdminPage } from "@/components/admin/gate";
-import { PeriodNav, periodFrom, Th } from "@/components/admin/period-nav";
+import { Th } from "@/components/admin/period-nav";
+import { WindowNav } from "@/components/admin/window-nav";
 import { RefreshButton } from "@/components/admin/refresh-button";
 import { adminRpc } from "@/lib/admin/data";
 import type { Feature, Home, Install } from "@/lib/admin/home";
+import { inWindow, readWindow, windowArgs, type WindowParams } from "@/lib/admin/window";
 
 /** Below this many students, a part is only listed by name and a percentage is not worth reading. */
 const ENOUGH = 10;
@@ -28,7 +30,7 @@ const LABEL: Record<string, string> = {
 const name = (f: string) => LABEL[f] ?? f;
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
 
-type Params = Promise<{ days?: string }>;
+type Params = WindowParams;
 
 export default function AdminUsagePage({ searchParams }: { searchParams: Params }) {
   return (
@@ -39,8 +41,8 @@ export default function AdminUsagePage({ searchParams }: { searchParams: Params 
 }
 
 async function UsageData({ searchParams }: { searchParams: Params }) {
-  const days = periodFrom((await searchParams).days ?? "7");
-  const result = await adminRpc<Home>("admin_home", { p_days: days });
+  const w = readWindow(await searchParams, "7d");
+  const result = await adminRpc<Home>("admin_home_window", windowArgs(w));
   const header = (
     <div className="flex flex-wrap items-center gap-3">
       <div>
@@ -48,31 +50,34 @@ async function UsageData({ searchParams }: { searchParams: Params }) {
         <p className="text-muted-foreground">What do students use, and where do they drop?</p>
       </div>
       <RefreshButton at={result?.at} />
-      <PeriodNav href="/admin/usage" days={days} />
+      <WindowNav path="/admin/usage" window={w} />
     </div>
   );
-  if (!result?.data.insights) {
+  if (!result) {
     return (
       <div className="space-y-5">
         {header}
-        <p role="alert">Couldn&apos;t load the numbers. Press Refresh to try again.</p>
+        <p role="alert">Couldn&apos;t load the numbers. Press Refresh to try again. If this is new, the database change may not be applied yet.</p>
       </div>
     );
   }
-  const { insights, funnel } = result.data;
+  const { funnel, install } = result.data;
+  // The study plan is hidden from students, so its old rounds would only mislead here.
+  const features = result.data.features.filter((f) => f.feature !== "plan");
+  const when = inWindow(w);
 
   return (
     <div className="space-y-5">
       {header}
-      <TopLine features={insights.features} />
-      <Parts features={insights.features} days={days} />
-      <SignUp steps={funnel} days={days} />
-      <InstallAndReminders data={insights.install} />
+      <TopLine features={features} when={when} />
+      <Parts features={features} when={when} />
+      <SignUp steps={funnel} when={when} />
+      <InstallAndReminders data={install} />
     </div>
   );
 }
 
-function TopLine({ features }: { features: Feature[] }) {
+function TopLine({ features, when }: { features: Feature[]; when: string }) {
   const top = [...features].sort((a, b) => b.people - a.people)[0];
   if (!top || top.people < ENOUGH) return null;
   const quick = features.find((f) => f.feature === "quick_five");
@@ -83,19 +88,19 @@ function TopLine({ features }: { features: Feature[] }) {
       text={
         left >= 0.15
           ? `1 in ${Math.round(1 / left)} Quick Fives is left before the first answer. Fixing that start matters more than any new feature.`
-          : `${top.people} people used it in this period.`
+          : `${top.people} people used it ${when}.`
       }
     />
   );
 }
 
-function Parts({ features, days }: { features: Feature[]; days: number }) {
+function Parts({ features, when }: { features: Feature[]; when: string }) {
   const rows = features.filter((f) => f.people >= ENOUGH).sort((a, b) => b.people - a.people);
   const few = features.filter((f) => f.people < ENOUGH).sort((a, b) => b.people - a.people);
   const most = Math.max(1, ...rows.map((r) => r.people));
 
   return (
-    <AdminCard title="Parts of the app" sub={`Last ${days} days, guests included.`}>
+    <AdminCard title="Parts of the app" sub={`Used ${when}, guests included.`}>
       {rows.length ? (
         <table className="mt-2 w-full min-w-[34rem] text-sm">
           <thead className="border-b text-left text-muted-foreground">
@@ -138,14 +143,14 @@ function Parts({ features, days }: { features: Feature[]; days: number }) {
   );
 }
 
-function SignUp({ steps, days }: { steps: Home["funnel"]; days: number }) {
+function SignUp({ steps, when }: { steps: Home["funnel"]; when: string }) {
   const carry = steps.map((s, i) => (i && steps[i - 1].visitors ? pct(s.visitors, steps[i - 1].visitors) : null));
   const worst = carry.reduce<number>((w, c, i) => (c !== null && (w < 0 || c < carry[w]!) ? i : w), -1);
 
   return (
     <AdminCard
       title="Where sign-up loses people"
-      sub={`Last ${days} days.${worst > 0 ? ` The biggest drop is before "${steps[worst].step}".` : ""}`}
+      sub={`Visitors ${when}.${worst > 0 ? ` The biggest drop is before "${steps[worst].step}".` : ""}`}
     >
       <table className="mt-2 w-full text-left text-sm">
         <thead className="border-b text-muted-foreground">

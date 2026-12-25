@@ -1,4 +1,4 @@
-/** What admin_home returns that the Overview and Usage pages read. */
+/** What admin_home_window returns that the Overview and Usage pages read. */
 
 export interface Feature {
   feature: string;
@@ -21,24 +21,26 @@ export interface Install {
 }
 
 export interface Home {
+  season: number;
   funnel: { step: string; visitors: number }[];
-  users: { joined: number; payers: number; revenue_kobo: number };
-  joined_before: number;
-  insights?: {
-    active: number;
-    active_before: number;
-    features: Feature[];
-    reminders: { on: number; on_back: number; off: number; off_back: number };
-    install?: Install;
-  };
-  /** Missing until the database change is applied. */
-  today?: {
-    /** Missing until the database change of 12 Dec is applied. */
-    members?: number;
+  members: number;
+  joined: number;
+  /** Null when there is no period before inside the year. */
+  joined_before: number | null;
+  active: number;
+  active_before: number | null;
+  /** Practised in the range and on an earlier day too. */
+  returning: number;
+  payers: number;
+  revenue_kobo: number;
+  features: Feature[];
+  people: { day: string; people: number }[];
+  unit: "day" | "week";
+  install: Install;
+  today: {
     quiet_once: number;
     reports: number;
     reminder_members: number;
     reminder_last_sent: string | null;
-    people: { day: string; people: number }[];
   };
 }

@@ -33,4 +33,4 @@ export async function adminCached<T>(key: string, load: (db: ReturnType<typeof a
   return read().catch(() => null);
 }
 
-export const adminRpc = <T>(fn: string, args: Record<string, number> = {}) => adminCached<T>(`${fn}:${JSON.stringify(args)}`, (db) => db.rpc(fn, args));
+export const adminRpc = <T>(fn: string, args: Record<string, number | string> = {}) => adminCached<T>(`${fn}:${JSON.stringify(args)}`, (db) => db.rpc(fn, args));

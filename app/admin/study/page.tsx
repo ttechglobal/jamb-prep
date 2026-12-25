@@ -5,7 +5,9 @@ import { formatDate, Th } from "@/components/admin/period-nav";
 import { QuestionCard, type AdminQuestion } from "@/components/admin/question-card";
 import { RefreshButton } from "@/components/admin/refresh-button";
 import { Button } from "@/components/ui/button";
+import { WindowNav } from "@/components/admin/window-nav";
 import { adminRpc } from "@/lib/admin/data";
+import { inWindow, readWindow, windowArgs, type WindowParams } from "@/lib/admin/window";
 import { readCatalogue } from "@/lib/read/exl";
 import { matchTopic } from "@/lib/read/match";
 import type { ReadCatalogue } from "@/lib/read/types";
@@ -35,10 +37,10 @@ interface Subjects {
   topics: Topic[];
 }
 
-export default function AdminSubjectsPage() {
+export default function AdminSubjectsPage({ searchParams }: { searchParams: WindowParams }) {
   return (
     <AdminPage>
-      <SubjectsData />
+      <SubjectsData searchParams={searchParams} />
     </AdminPage>
   );
 }
@@ -59,9 +61,10 @@ function lessonCounts(catalogue: ReadCatalogue, topics: Topic[]) {
   return counts;
 }
 
-async function SubjectsData() {
+async function SubjectsData({ searchParams }: { searchParams: WindowParams }) {
+  const w = readWindow(await searchParams, "all");
   const [result, catalogue, reading] = await Promise.all([
-    adminRpc<Subjects>("admin_subjects"),
+    adminRpc<Subjects>("admin_subjects_window", windowArgs(w)),
     // Without EXL the numbers still show; only the lesson column is empty.
     readCatalogue().catch(() => null),
     // Until the reading migration is applied this is null and the card says so.
@@ -71,9 +74,10 @@ async function SubjectsData() {
     <div className="flex flex-wrap items-center gap-3">
       <div>
         <h1 className="text-3xl font-semibold">Subjects</h1>
-        <p className="text-muted-foreground">What should I write or fix next? All time.</p>
+        <p className="text-muted-foreground">What should I write or fix next? Topics and subjects {inWindow(w)}; reports and reading are all time.</p>
       </div>
       <RefreshButton at={result?.at} />
+      <WindowNav path="/admin/study" window={w} />
     </div>
   );
   if (!result) {

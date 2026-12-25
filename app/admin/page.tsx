@@ -8,14 +8,16 @@ import { buttonVariants } from "@/components/ui/button";
 import { adminRpc } from "@/lib/admin/data";
 import { naira } from "@/lib/admin/premium";
 import type { Home } from "@/lib/admin/home";
+import { inWindow, readWindow, windowArgs, type WindowParams } from "@/lib/admin/window";
+import { WindowNav } from "@/components/admin/window-nav";
 import { cn } from "@/lib/utils";
 
-const DAYS = 7;
+type Params = WindowParams;
 
-export default function AdminOverviewPage() {
+export default function AdminOverviewPage({ searchParams }: { searchParams: Params }) {
   return (
     <AdminPage>
-      <OverviewData />
+      <OverviewData searchParams={searchParams} />
     </AdminPage>
   );
 }
@@ -23,58 +25,49 @@ export default function AdminOverviewPage() {
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
 const students = (n: number) => `${n} ${n === 1 ? "student" : "students"}`;
 
-async function OverviewData() {
-  // The whole page is one call, and Usage reads the same one.
-  const result = await adminRpc<Home>("admin_home", { p_days: DAYS });
+async function OverviewData({ searchParams }: { searchParams: Params }) {
+  const w = readWindow(await searchParams, "7d");
+  const result = await adminRpc<Home>("admin_home_window", windowArgs(w));
   const header = (
     <div className="flex flex-wrap items-center gap-3">
       <div>
         <h1 className="text-3xl font-semibold">Overview</h1>
-        <p className="text-muted-foreground">Are we OK this week, and what should I do today?</p>
+        <p className="text-muted-foreground">Are we OK, and what should I do today?</p>
       </div>
-      <div className="ml-auto">
-        <RefreshButton at={result?.at} />
-      </div>
+      <RefreshButton at={result?.at} />
+      <WindowNav path="/admin" window={w} />
     </div>
   );
   if (!result) {
     return (
       <div className="space-y-5">
         {header}
-        <p role="alert">Couldn&apos;t load the numbers. Press Refresh to try again.</p>
+        <p role="alert">Couldn&apos;t load the numbers. Press Refresh to try again. If this is new, the database change may not be applied yet.</p>
       </div>
     );
   }
   const o = result.data;
-  const i = o.insights;
-  const back = i ? i.reminders.on_back + i.reminders.off_back : 0;
-  const could = i ? i.reminders.on + i.reminders.off : 0;
+  const when = inWindow(w);
 
   return (
     <div className="space-y-5">
       {header}
-      <section aria-label={`The last ${DAYS} days`} className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
-        <Card label="Total members" value={o.today?.members ?? "–"} note="everyone who has signed up" />
-        <Card label="New members" value={o.users.joined} note={`joined in the last ${DAYS} days`} before={o.joined_before} now={o.users.joined} />
-        <Card label="Practised" value={i?.active ?? "–"} note="answered a question" before={i?.active_before} now={i?.active} />
-        <Card label="Came back" value={could ? `${pct(back, could)}%` : "–"} note={`${back} of ${could} members practised again on a later day`} />
-        <RevenueCard value={naira(o.users.revenue_kobo)} note={`${o.users.payers} ${o.users.payers === 1 ? "member has" : "members have"} paid`} />
+      <section aria-label={`Numbers ${when}`} className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+        <Card label="Members" value={o.members} note={`signed up, in ${w.season}`} />
+        <Card label="New members" value={o.joined} note={`joined ${when}`} before={o.joined_before} />
+        <Card label="Practised" value={o.active} note={`members who answered a question ${when}`} before={o.active_before} />
+        <Card label="Came back" value={o.active ? `${pct(o.returning, o.active)}%` : "–"} note={`${o.returning} of ${o.active} have practised on 2 days or more`} />
+        <RevenueCard value={naira(o.revenue_kobo)} note={`${o.payers} ${o.payers === 1 ? "member" : "members"} paid ${when}`} />
       </section>
 
-      {o.today ? (
-        <>
-          <DoToday today={o.today} now={new Date(result.at).getTime()} />
-          <People days={o.today.people} />
-        </>
-      ) : (
-        <p role="status" className="game-card p-4 text-sm">What to do today appears once the latest database change is applied.</p>
-      )}
+      {w.current ? <DoToday today={o.today} now={new Date(result.at).getTime()} /> : null}
+      <People days={o.people} unit={o.unit} />
     </div>
   );
 }
 
-function Card({ label, value, note, now, before }: { label: string; value: number | string; note: string; now?: number; before?: number }) {
-  const diff = now !== undefined && before !== undefined ? now - before : null;
+function Card({ label, value, note, before }: { label: string; value: number | string; note: string; before?: number | null }) {
+  const diff = typeof value === "number" && typeof before === "number" ? value - before : null;
   const Arrow = diff === null || diff === 0 ? Minus : diff > 0 ? ArrowUpRight : ArrowDownRight;
   return (
     <div className="game-card p-3">
@@ -84,7 +77,7 @@ function Card({ label, value, note, now, before }: { label: string; value: numbe
       {diff !== null ? (
         <p className={cn("mt-1 flex items-center gap-1 text-xs font-semibold", diff > 0 ? "text-success" : diff < 0 ? "text-destructive" : "text-muted-foreground")}>
           <Arrow className="size-3.5" aria-hidden />
-          {before} in the {DAYS} days before
+          {before} in the period before
         </p>
       ) : null}
     </div>
@@ -92,7 +85,7 @@ function Card({ label, value, note, now, before }: { label: string; value: numbe
 }
 
 /** Only what is true today is listed, most urgent first. */
-function DoToday({ today, now }: { today: NonNullable<Home["today"]>; now: number }) {
+function DoToday({ today, now }: { today: Home["today"]; now: number }) {
   const sent = today.reminder_last_sent ? new Date(today.reminder_last_sent).getTime() : 0;
   const things = [
     today.reminder_members > 0 && now - sent > 36 * 3_600_000
@@ -147,20 +140,21 @@ function DoToday({ today, now }: { today: NonNullable<Home["today"]>; now: numbe
 
 const date = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", timeZone: "UTC" });
 
-function People({ days }: { days: { day: string; people: number }[] }) {
+function People({ days, unit }: { days: Home["people"]; unit: Home["unit"] }) {
   const peak = Math.max(1, ...days.map((d) => d.people));
+  const weekly = unit === "week";
   return (
-    <AdminCard title="Students practising each day" sub="The last 14 days. Today is still running.">
-      <ol className="mt-3 flex h-48 items-end gap-1.5">
+    <AdminCard title={`Members practising each ${unit}`} sub={weekly ? "Each bar is a week, starting on its Monday. The last is still running." : "Today is still running."}>
+      <ol className="mt-3 flex h-48 items-end gap-1">
         {days.map((d, n) => (
-          <li key={d.day} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1" title={`${date.format(new Date(d.day))}: ${students(d.people)}`}>
-            <span className="text-xs font-semibold">{d.people}</span>
+          <li key={d.day} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1" title={`${weekly ? "Week of " : ""}${date.format(new Date(d.day))}: ${students(d.people)}`}>
+            <span className={cn("text-xs font-semibold", days.length > 20 && "hidden sm:block")}>{d.people}</span>
             <span
               aria-hidden
               className={cn("w-full rounded-t-md", n === days.length - 1 ? "bg-primary/35" : "bg-primary")}
               style={{ height: `${Math.max(2, (d.people / peak) * 70)}%` }}
             />
-            <span className="whitespace-nowrap text-[0.7rem] text-muted-foreground">
+            <span className={cn("whitespace-nowrap text-[0.7rem] text-muted-foreground", days.length > 20 && n % 5 !== 0 && "invisible")}>
               <span aria-hidden>{new Date(d.day).getUTCDate()}</span>
               <span className="sr-only">{date.format(new Date(d.day))}</span>
             </span>

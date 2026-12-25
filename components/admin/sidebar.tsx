@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, BookOpen, CalendarDays, ChartColumn, Building2, Gift, Handshake, KeyRound, Mail, LayoutDashboard, LibraryBig, Menu, MessageCircle, School, Settings, Smartphone, Users, X } from "lucide-react";
+import { Bell, BookOpen, CalendarDays, ChartColumn, Gift, Handshake, KeyRound, Mail, LayoutDashboard, LibraryBig, Menu, Settings, Smartphone, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -10,14 +10,12 @@ import { cn } from "@/lib/utils";
 const ITEMS = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/usage", label: "Usage", icon: ChartColumn },
-  { href: "/admin/app", label: "Mobile app", icon: Smartphone },
+  { href: "/admin/app", label: "Phone app", icon: Smartphone },
   { href: "/admin/study", label: "Subjects", icon: BookOpen },
-  { href: "/admin/ask", label: "Ask questions", icon: MessageCircle },
   { href: "/admin/users", label: "Students", icon: Users },
   { href: "/admin/password-resets", label: "Password help", icon: KeyRound },
   { href: "/admin/ambassadors", label: "Ambassadors", icon: Handshake },
   { href: "/admin/rewards", label: "Rewards", icon: Gift },
-  { href: "/admin/organisations", label: "Organisations", icon: Building2 },
 ];
 
 /** Looked after now and then, so they sit apart from the numbers. */
@@ -26,7 +24,6 @@ const SETUP = [
   { href: "/admin/emails", label: "Emails", icon: Mail },
   { href: "/admin/community", label: "Community plan", icon: CalendarDays },
   { href: "/admin/questions", label: "Questions", icon: LibraryBig },
-  { href: "/admin/schools", label: "Schools", icon: School },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 

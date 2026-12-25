@@ -25,7 +25,7 @@ const SORTS = { recent: "Last active", rounds: "Most rounds", newest: "Newest" }
  * The whole list arrives in one call and is searched, sorted and filtered here in the browser, so none of
  * that costs the database anything. Opening a student loads just that one person.
  */
-export function UsersView({ rows, days }: { rows: UserRow[]; days: number }) {
+export function UsersView({ rows, rounds }: { rows: UserRow[]; rounds: string }) {
   const [list, setList] = useState(rows);
   // A refresh hands down new rows. Search, sort and anything open stay as they were.
   const [from, setFrom] = useState(rows);
@@ -92,7 +92,7 @@ export function UsersView({ rows, days }: { rows: UserRow[]; days: number }) {
                 <Th>Plan</Th>
                 <Th>Joined</Th>
                 <Th>Last active</Th>
-                <Th right>Rounds ({days}d)</Th>
+                <Th right>Rounds ({rounds})</Th>
               </tr>
             </thead>
             <tbody className="divide-y">
