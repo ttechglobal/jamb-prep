@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Lock, Play, Users } from "lucide-react";
 import { Hero } from "@/components/plan/ui";
+import { MockInvite } from "@/components/quiz/mock-invite";
 import { PremiumCard } from "@/components/premium/premium-card";
 import { buttonVariants } from "@/components/ui/button";
 import type { QuizAccess, QuizInfo } from "@/lib/quiz/client";
@@ -8,6 +9,26 @@ import { cn } from "@/lib/utils";
 
 /** Why a quiz is not open to this student yet, and the one thing that opens it. */
 export function QuizGate({ code, info, access, base }: { code: string; info: QuizInfo; access: Exclude<QuizAccess, "ok">; base: "/quiz" | "/community" }) {
+  if (access === "mock_used") {
+    return (
+      <div className={cn("mx-auto flex w-full max-w-xl flex-col gap-3", base === "/quiz" && "px-4 pb-8 pt-6")}>
+        <div className="space-y-3 text-center">
+          <Hero icon={<Lock />} className="border-[#C4B5FD] bg-violet-soft text-violet" />
+          <p className="font-display text-sm font-semibold text-muted-foreground">{info.title}</p>
+          <h1 className="text-[1.75rem] leading-tight font-semibold">You have used your free mock</h1>
+          <p className="text-[0.95rem] text-muted-foreground">Get Premium to take every monthly mock, or invite your friends.</p>
+        </div>
+        <PremiumCard title="Take every mock">Every monthly mock, the full study plan and thousands of questions.</PremiumCard>
+        <MockInvite code={code} friends={info.meter?.friends ?? 0} />
+        <Link href="/login" className="min-h-11 py-2 text-center font-display font-semibold text-primary">
+          I already have an account
+        </Link>
+        <Link href={base === "/community" ? "/community/mock" : "/mock"} className={buttonVariants({ variant: "outline", size: "xl", className: "w-full" })}>
+          See the top scorers
+        </Link>
+      </div>
+    );
+  }
   const locked = access === "premium_required";
   const what = info.kind === "mock" ? "mock" : "quiz";
   return (

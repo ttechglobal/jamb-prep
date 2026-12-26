@@ -14,10 +14,10 @@ export function MonthlyMockCard() {
   if (!dates) return null;
 
   const mock = dates.current;
-  const locked = !mock.free && !premium;
+  const first = mock.oneFree && !premium;
   const line = {
-    soon: `${mock.title}: ${dayName(mock.opens)}${locked ? " · Premium" : ""}`,
-    open: `Live now until ${dayName(mock.closes)}, 10pm${locked ? " · Premium" : ""}`,
+    soon: `${mock.title}: ${dayName(mock.opens)}${first ? " · your first is free" : ""}`,
+    open: `Live now until ${dayName(mock.closes)}, 10pm${first ? " · your first is free" : ""}`,
     over: "See your scores and the ranking.",
   }[mock.state];
 

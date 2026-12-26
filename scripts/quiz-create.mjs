@@ -25,10 +25,10 @@ const base = file.replace(/\.json$/, "");
 const picksFile = `${base}.picked.json`;
 const previewFile = `${base}.preview.md`;
 const publish = flag === "--publish";
-// Only the December mock is free (supabase/migrations/20261218000004). A monthly mock must say, in its file, whether it
-// is Premium, so a forgotten flag can never give a Premium mock away.
-if (spec.kind === "mock" && spec.openToAll && spec.premiumOnly === undefined) {
-  console.error('A monthly mock must say "premiumOnly": true (January onwards) or false (December) in its file.');
+// From January a student without Premium gets one monthly mock free (supabase/migrations/20261227000001). A monthly
+// mock must say in its file whether it counts, so a forgotten line can never give every mock away.
+if (spec.kind === "mock" && spec.openToAll && spec.oneFree === undefined) {
+  console.error('A monthly mock must say "oneFree": true (January onwards) or false (December) in its file.');
   process.exit(1);
 }
 
@@ -80,7 +80,7 @@ try {
           ${spec.secondsPerQuestion ?? 60}, ${spec.maxSubjects ?? 4}, ${spec.reveal ?? "after_close"})
         returning id`;
       // A monthly mock: anyone may sit it, and it is scored out of 400.
-      if (spec.openToAll) await tx`update public.quizzes set open_to_all = true, premium_only = ${spec.premiumOnly === true} where id = ${id}`;
+      if (spec.openToAll) await tx`update public.quizzes set open_to_all = true, one_free = ${spec.oneFree === true} where id = ${id}`;
       for (const [i, x] of items.entries()) {
         await tx`
           insert into public.quiz_questions (quiz_id, position, subject_id, question, correct_option, solution, source_question_id)
