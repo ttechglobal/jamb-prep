@@ -22,15 +22,15 @@ export function LandingMock() {
               ? "Open to everyone this weekend. Four subjects, 2 hours, scored out of 400. No account needed."
               : mock.state === "soon"
                 ? "Four subjects, 2 hours, scored out of 400."
-                : "It has closed. Here are this month's champions."}
+                : "It has closed. Here are this month's top scorers."}
           </p>
           <Link href="/mock" className={buttonVariants({ size: "xl", className: "mt-4 w-full sm:w-auto" })}>
-            {mock.state === "open" ? "Take the mock" : mock.state === "soon" ? "See the dates" : "See the full ranking"}
+            {mock.state === "open" ? "Take the mock" : mock.state === "soon" ? "See the dates" : "See all top scorers"}
           </Link>
         </div>
         {mock.state !== "soon" ? (
           <div>
-            <h3 className="font-display text-lg font-semibold">{mock.state === "open" ? "Leading so far" : "Champions"}</h3>
+            <h3 className="font-display text-lg font-semibold">{mock.state === "open" ? "Top scorers so far" : "Top scorers"}</h3>
             {top.length ? <MockBoard rows={top} /> : <p className="mt-1 text-sm text-muted-foreground">{rows ? "No scores yet. Be the first." : "Loading"}</p>}
           </div>
         ) : null}

@@ -4,8 +4,8 @@ import { Logo } from "@/components/brand/logo";
 import { MockHome } from "@/components/quiz/mock-home";
 
 export const metadata: Metadata = {
-  title: "Monthly JAMB mock and ranking",
-  description: "Take the monthly JAMB mock on JAMB Prep, scored out of 400, and see where you rank.",
+  title: "JAMB mock top scorers (JAMB Prep monthly mock)",
+  description: "Top scorers in the JAMB Prep monthly mock, starting December 2026. Take the mock, scored out of 400, with no account.",
   alternates: { canonical: "/mock" },
 };
 

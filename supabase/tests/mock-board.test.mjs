@@ -23,10 +23,12 @@ try {
     await tx.unsafe("set local idle_in_transaction_session_timeout = '10s'");
     const [{ applied }] = await tx`select exists (select 1 from information_schema.columns where table_name = 'quiz_attempts' and column_name = 'course') as applied`;
     if (!applied) await tx.unsafe(readFileSync(new URL("../migrations/20261226000001_mock_board.sql", import.meta.url), "utf8"));
+    const [{ counted }] = await tx`select exists (select 1 from information_schema.columns where table_name = 'quiz_attempts' and column_name = 'left_count') as counted`;
+    if (!counted) await tx.unsafe(readFileSync(new URL("../migrations/20261226000002_mock_course_flags_numbers.sql", import.meta.url), "utf8"));
 
-    await tx`insert into auth.users (id, aud, role, email, is_anonymous) values
-      (${GUEST}, 'authenticated', 'authenticated', 'mock-guest@example.test', true),
-      (${MEMBER}, 'authenticated', 'authenticated', 'mock-member@example.test', false)`;
+    await tx`insert into auth.users (id, aud, role, email, is_anonymous, created_at) values
+      (${GUEST}, 'authenticated', 'authenticated', 'mock-guest@example.test', true, now()),
+      (${MEMBER}, 'authenticated', 'authenticated', 'mock-member@example.test', false, now() - interval '30 days')`;
     const [{ id }] = await tx`insert into public.quizzes (code, kind, title, opens_at, closes_at, max_subjects, open_to_all)
       values ('ZZMOCK', 'mock', 'Test mock', now() - interval '1 hour', now() + interval '1 hour', 2, true) returning id`;
     let position = 0;
@@ -45,6 +47,9 @@ try {
     const sit = async (name, course, answers) => {
       await tx`select public.quiz_start('ZZMOCK', ${name}, ${["english", "physics"]})`;
       await tx`select public.quiz_set_course('ZZMOCK', ${course})`;
+      await tx`select public.quiz_leave('ZZMOCK', 0)`;
+      await tx`select public.quiz_leave('ZZMOCK', 1)`;
+      await tx`select public.quiz_leave('ZZMOCK', 5)`;
       await tx`select public.quiz_save('ZZMOCK', ${tx.json(answers)}, true)`;
     };
 
@@ -68,6 +73,32 @@ try {
     } catch (e) {
       check("a visitor cannot set a course", e.message.includes("permission denied"), e.message);
     }
+    await as(GUEST, true);
+    const [{ n }] = await tx`select public.quiz_leave('ZZMOCK', 1) as n`;
+    check("leaving is counted one at a time, and not after submitting", n === 2, n);
+
+    await tx.unsafe("reset role");
+    const [profile] = await tx`select desired_course from public.profiles where id = ${MEMBER}`;
+    check("an empty course leaves the profile alone", !profile || profile.desired_course === null, profile);
+    await as(MEMBER);
+    await tx`select public.set_desired_course('  Law ')`;
+    const [mine] = await tx`select desired_course from public.profiles where id = ${MEMBER}`;
+    check("the profile keeps the course", !mine || mine.desired_course === "Law", mine);
+    check("the member has a profile row", Boolean(mine));
+    try {
+      await tx.savepoint((sp) => sp`select public.admin_mock_numbers()`);
+      check("a student cannot read the admin numbers", false, "was allowed");
+    } catch (e) {
+      check("a student cannot read the admin numbers", e.message.includes("permission denied"), e.message);
+    }
+
+    await tx.unsafe("reset role");
+    await tx.unsafe("set local role service_role");
+    const [{ numbers }] = await tx`select public.admin_mock_numbers() as numbers`;
+    const mock = numbers.mocks.find((m) => m.code === "ZZMOCK");
+    check("admin counts new and existing", mock?.started === 2 && mock?.newStarted === 1 && mock?.newFinished === 1, mock);
+    check("a guest has no account yet", mock?.newAccounts === 0 && mock?.newCameBack === 0, mock);
+    check("admin lists the leave count", mock?.entries?.[0]?.left === 2, mock?.entries);
     throw new Rollback();
   });
 } catch (e) {

@@ -2,7 +2,7 @@
 
 import { ChevronRight, ClipboardCheck, Clock, Loader2, Lock, Target, Trophy } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Confetti, Meter, Stars, SubjectIcon } from "@/components/game/game-ui";
 import { CommunityInvite, ShareQuiz } from "@/components/quiz/invite";
 import { MockBoard } from "@/components/quiz/mock-board";
@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { useAppState } from "@/lib/app-state";
 import { normalisePhone, phoneToEmail } from "@/lib/auth/phone";
 import { subjectStyle } from "@/lib/game/subject-style";
-import type { LeaderRow, QuizInfo, QuizResult } from "@/lib/quiz/client";
+import { type LeaderRow, type QuizInfo, type QuizResult, quizLeave } from "@/lib/quiz/client";
 import { toSessionResult } from "@/lib/quiz/session";
 import { cn } from "@/lib/utils";
 
@@ -83,6 +83,10 @@ interface ResultProps {
 
 export function QuizResultView({ info, result, board, inApp, onAnother, onRefresh }: ResultProps) {
   const [reviewing, setReviewing] = useState(false);
+  const [left, setLeft] = useState<number | null>(null);
+  useEffect(() => {
+    if (info.openToAll) quizLeave(info.code, 0).then(setLeft, () => {});
+  }, [info.code, info.openToAll]);
   const percent = Math.round((result.correct / result.total) * 100);
   const stars = percent >= 80 ? 3 : percent >= 60 ? 2 : percent >= 40 ? 1 : 0;
   const closes = new Date(result.closesAt).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" });
@@ -116,6 +120,12 @@ export function QuizResultView({ info, result, board, inApp, onAnother, onRefres
         <Stat icon={<Trophy className="size-5 text-gold-edge" aria-hidden />} value={`#${result.rank}`} label={`of ${result.finishers} so far`} className="bg-gold-soft" />
         <Stat icon={<Clock className="size-5 text-sky" aria-hidden />} value={formatDuration(result.durationSec)} label="Time" className="bg-sky-soft" />
       </section>
+
+      {left !== null ? (
+        <p className={cn("rounded-2xl p-3 text-sm font-semibold", left ? "bg-danger-soft text-destructive" : "bg-secondary")}>
+          {left ? `You left the mock ${left} ${left === 1 ? "time" : "times"} while taking it.` : "You stayed on the mock from start to finish."}
+        </p>
+      ) : null}
 
       <ul className="game-card space-y-3 p-4" aria-label="Score by subject">
         {result.bySubject.map((s) => (

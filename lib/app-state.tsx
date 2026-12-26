@@ -156,7 +156,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         await data.saveProfile(next);
         // Premium can be on before setup is finished (a sponsored place), so the first save reads it back.
         const saved = profile ? null : await data.getProfile().catch(() => null);
-        setProfile({ ...next, premiumUntil: next.premiumUntil ?? profile?.premiumUntil ?? saved?.premiumUntil ?? null });
+        setProfile({ ...next, premiumUntil: next.premiumUntil ?? profile?.premiumUntil ?? saved?.premiumUntil ?? null, desiredCourse: next.desiredCourse ?? profile?.desiredCourse ?? saved?.desiredCourse ?? null });
       },
     }),
     [hydrated, account, profile, progress, load],

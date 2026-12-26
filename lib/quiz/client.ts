@@ -104,6 +104,9 @@ export const setQuizCourse = async (code: string, course: string) => {
   await supabase().rpc("quiz_set_course", { p_code: code, p_course: course });
 };
 
+/** Counts a time the student left the paper (1), or reads the count (0). Null when it was never counted. */
+export const quizLeave = (code: string, add: 0 | 1) => rpc<number | null>("quiz_leave", { p_code: code, p_add: add });
+
 // `subjectId` names the sitting of a weekly quiz. A mock has one sitting and passes none.
 export const saveQuiz = (code: string, answers: Record<string, OptionKey>, submit: boolean, subjectId: string | null) =>
   rpc<{ submitted: boolean }>("quiz_save", { p_code: code, p_answers: answers, p_submit: submit, p_subject: subjectId });

@@ -9,6 +9,7 @@ import { Logo } from "@/components/brand/logo";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { CommunityInvite, ShareQuiz } from "@/components/quiz/invite";
 import { JoinQuizForm } from "@/components/quiz/join-form";
+import { MockRules } from "@/components/quiz/mock-rules";
 import { QuizGate } from "@/components/quiz/quiz-gate";
 import { QuizResultView } from "@/components/quiz/quiz-result";
 import { QuizRunner } from "@/components/quiz/quiz-runner";
@@ -126,12 +127,22 @@ export function QuizPage({ inApp = false }: { inApp?: boolean }) {
             info={screen.info}
             base={base}
             defaultName={profile?.displayName ?? ""}
+            defaultCourse={profile?.desiredCourse ?? ""}
             mine={mine}
             onStart={(attempt) => setScreen({ at: "running", info: screen.info, attempt })}
             onResult={(subjectId) => void load(subjectId)}
           />
         ) : null}
       </div>
+    </div>
+  );
+}
+
+function Detail({ term, value }: { term: string; value: string }) {
+  return (
+    <div className="flex gap-2">
+      <dt className="w-20 shrink-0 text-muted-foreground">{term}</dt>
+      <dd className="min-w-0 flex-1 font-semibold">{value}</dd>
     </div>
   );
 }
@@ -148,12 +159,13 @@ interface JoinProps {
   info: QuizInfo;
   base: Base;
   defaultName: string;
+  defaultCourse: string;
   mine: string[];
   onStart: (a: QuizAttempt) => void;
   onResult: (subjectId: string) => void;
 }
 
-function Join({ info, base, defaultName, mine, onStart, onResult }: JoinProps) {
+function Join({ info, base, defaultName, defaultCourse, mine, onStart, onResult }: JoinProps) {
   const weekly = info.kind === "weekly";
   const open = !!info.openToAll;
   // A monthly mock is Use of English and a fixed number of others, so that scores compare.
@@ -161,7 +173,10 @@ function Join({ info, base, defaultName, mine, onStart, onResult }: JoinProps) {
   const englishFirst = [...info.subjects].sort((a, b) => Number(b.id === "english") - Number(a.id === "english"));
   const subjects = weekly ? offered(info, mine) : open ? englishFirst : info.subjects;
   const [name, setName] = useState(defaultName);
-  const [course, setCourse] = useState("");
+  const [course, setCourse] = useState(defaultCourse);
+  // A monthly mock shows its rules before the clock starts.
+  const [rules, setRules] = useState(false);
+  const [editing, setEditing] = useState(false);
   // A weekly quiz starts on the first subject still to take. A mock starts with English and the student's own.
   const [picked, setPicked] = useState(() => {
     const own = subjects
@@ -173,6 +188,8 @@ function Join({ info, base, defaultName, mine, onStart, onResult }: JoinProps) {
   const [busy, setBusy] = useState(false);
   const questions = subjects.filter((s) => picked.includes(s.id)).reduce((n, s) => n + s.questions, 0);
   const done = subjects.filter((s) => info.taken?.[s.id] === "done");
+  // A signed-in student's details are already known, so they only have to start.
+  const ready = open && !editing && defaultName.trim().length >= 2 && mine.length > 0 && picked.length === need;
   const when = (iso: string) => new Date(iso).toLocaleString("en-NG", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
   async function start() {
@@ -192,6 +209,10 @@ function Join({ info, base, defaultName, mine, onStart, onResult }: JoinProps) {
     if (open && id === "english") return;
     setPicked(picked.includes(id) ? picked.filter((p) => p !== id) : [...picked, id]);
   };
+
+  if (rules && info.state === "open") {
+    return <MockRules title={info.title} minutes={Math.ceil((questions * info.secondsPerQuestion) / 60)} questions={questions} busy={busy} onStart={start} onBack={() => setRules(false)} />;
+  }
 
   return (
     <>
@@ -214,7 +235,18 @@ function Join({ info, base, defaultName, mine, onStart, onResult }: JoinProps) {
 
       {info.state === "open" ? (
         <div className="game-card space-y-4 p-4">
-          <div>
+          {ready ? (
+            <dl className="space-y-1 rounded-2xl bg-secondary p-3 text-sm">
+              <Detail term="Name" value={name} />
+              <Detail term="Subjects" value={subjects.filter((s) => picked.includes(s.id)).map((s) => s.name).join(", ")} />
+              <div className="pt-1">
+                <button type="button" className="min-h-9 font-semibold text-primary underline" onClick={() => setEditing(true)}>
+                  Change
+                </button>
+              </div>
+            </dl>
+          ) : null}
+          <div className={cn(ready && "hidden")}>
             <label htmlFor="quiz-name" className="mb-1.5 block text-sm font-semibold">Your name</label>
             <Input id="quiz-name" placeholder="As friends will see it" maxLength={30} className="h-12 text-base" value={name} onChange={(e) => setName(e.target.value)} />
           </div>
@@ -225,7 +257,7 @@ function Join({ info, base, defaultName, mine, onStart, onResult }: JoinProps) {
               <p className="mt-1.5 text-sm text-muted-foreground">Your name, course and score appear on the public mock ranking.</p>
             </div>
           ) : null}
-          <fieldset>
+          <fieldset className={cn(ready && "hidden")}>
             <legend className="mb-2 text-sm font-semibold">
               {weekly ? "Choose one subject" : info.subjects.length === 1 ? "Subject" : open ? `Use of English and ${need - 1} more` : `Choose up to ${info.maxSubjects} subjects`}
             </legend>
@@ -274,7 +306,7 @@ function Join({ info, base, defaultName, mine, onStart, onResult }: JoinProps) {
                   {weekly ? "One attempt for each subject" : "You get one attempt"}, and the timer does not pause.
                 </span>
               </p>
-              <Button size="xl" className="w-full" disabled={busy || (open ? picked.length !== need : !picked.length) || name.trim().length < 2} onClick={start}>
+              <Button size="xl" className="w-full" disabled={busy || (open ? picked.length !== need : !picked.length) || name.trim().length < 2} onClick={open ? () => setRules(true) : start}>
                 {busy ? <Loader2 className="animate-spin" aria-label="Starting" /> : open ? "Start mock" : "Start quiz"}
               </Button>
             </>

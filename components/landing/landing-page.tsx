@@ -45,7 +45,10 @@ export function LandingPage({ from = null }: { from?: string | null }) {
       <div className="bg-brand-deep text-white">
         <header className="mx-auto flex h-14 w-full max-w-5xl items-center px-4 lg:h-16">
           <Logo tone="light" />
-          <Link href="/blog" className="ml-auto inline-flex h-11 items-center rounded-xl px-3 font-display font-semibold text-white hover:bg-white/10">
+          <Link href="/mock" className="ml-auto inline-flex h-11 items-center rounded-xl px-3 font-display font-semibold text-white hover:bg-white/10">
+            Mock
+          </Link>
+          <Link href="/blog" className="inline-flex h-11 items-center rounded-xl px-3 font-display font-semibold text-white hover:bg-white/10">
             Blog
           </Link>
           <Link

@@ -20,11 +20,14 @@ export function MockHome({ base }: { base: "/quiz" | "/community" }) {
     over: "This mock has closed",
   }[mock.state];
 
+  // "December 2026"
+  const month = new Date(`${mock.opens}T12:00:00+01:00`).toLocaleDateString("en-NG", { month: "long", year: "numeric" });
+
   return (
     <div className="space-y-3">
       <header className="rounded-3xl bg-brand-deep p-5 text-white">
         <p className="font-display text-sm font-semibold text-white/75">JAMB Prep monthly mock</p>
-        <h1 className="mt-0.5 text-2xl font-semibold text-balance">{mock.title}</h1>
+        <h1 className="mt-0.5 text-2xl font-semibold text-balance">Top scorers: {month} mock</h1>
         <p className="mt-1 text-sm text-white/85">
           Use of English and three subjects, 2 hours, scored out of 400. {when}.
         </p>
@@ -42,7 +45,7 @@ export function MockHome({ base }: { base: "/quiz" | "/community" }) {
       {mock.state !== "soon" ? (
         <section aria-labelledby="board-title" className="game-card p-4">
           <h2 id="board-title" className="text-lg font-semibold">
-            {mock.state === "open" ? "Mock ranking so far" : "Final mock ranking"}
+            {mock.state === "open" ? "Top scorers so far" : "Top scorers"}
           </h2>
           {rows?.length ? <MockBoard rows={rows} /> : null}
           {rows && !rows.length ? (

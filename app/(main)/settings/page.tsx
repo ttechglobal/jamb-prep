@@ -47,6 +47,7 @@ function ProfileForm({ email, profile, startWith, editStudy }: { email: string; 
   const router = useRouter();
   const { saveProfile, signOut, progress } = useAppState();
   const [name, setName] = useState(profile.displayName);
+  const [course, setCourse] = useState(profile.desiredCourse ?? "");
   const [subjects, setSubjects] = useState(profile.subjectIds);
   const [targets, setTargets] = useState(profile.subjectTargets);
   const [open, setOpen] = useState<Record<Section, boolean>>({ name: false, subjects: false, targets: startWith === "targets" });
@@ -63,6 +64,7 @@ function ProfileForm({ email, profile, startWith, editStudy }: { email: string; 
   const draftTargets = targetsFor(subjectsValid ? subjects : profile.subjectIds, targets);
   const dirty =
     name.trim() !== profile.displayName ||
+    course.trim() !== (profile.desiredCourse ?? "") ||
     subjects.join() !== profile.subjectIds.join() ||
     JSON.stringify(Object.entries(draftTargets).sort()) !== JSON.stringify(Object.entries(savedTargets).sort());
 
@@ -80,7 +82,7 @@ function ProfileForm({ email, profile, startWith, editStudy }: { email: string; 
     if (!valid || saving) return;
     setSaving(true);
     try {
-      await saveProfile({ displayName: name.trim(), subjectIds: subjects, subjectTargets: targetsFor(subjects, targets) });
+      await saveProfile({ displayName: name.trim(), subjectIds: subjects, subjectTargets: targetsFor(subjects, targets), desiredCourse: course.trim() });
       setOpen({ name: false, subjects: false, targets: false });
       toast.success("Profile saved");
     } catch (err) {
@@ -166,6 +168,14 @@ function ProfileForm({ email, profile, startWith, editStudy }: { email: string; 
             {open.subjects ? "Cancel subjects" : "Change subjects"}
           </Button>
         </div>
+      </section>
+
+      <section className="game-card p-4">
+        <Label htmlFor="course" className="text-lg font-semibold">
+          Course you want to study
+        </Label>
+        <Input id="course" value={course} onChange={(e) => setCourse(e.target.value)} maxLength={60} placeholder="e.g. Medicine" className="mt-2 h-12 text-base" />
+        <p className="mt-1.5 text-sm text-muted-foreground">Shown with your name on the monthly mock ranking.</p>
       </section>
 
       <StudyTimes startEditing={editStudy} />

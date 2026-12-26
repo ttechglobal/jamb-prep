@@ -108,7 +108,7 @@ export const supabaseSource: DataSource = {
     const session = await currentSession();
     if (!session) return null;
     const [profile, subjects] = await Promise.all([
-      supabase().from("profiles").select("display_name, onboarded_at, premium_until").eq("id", session.user.id).maybeSingle(),
+      supabase().from("profiles").select("display_name, onboarded_at, premium_until, desired_course").eq("id", session.user.id).maybeSingle(),
       supabase().from("student_subjects").select("subject_id, target_score").eq("user_id", session.user.id),
     ]);
     if (profile.error || subjects.error) throw new Error("Couldn't load your profile.");
@@ -118,11 +118,14 @@ export const supabaseSource: DataSource = {
       subjectIds: subjects.data.map((s) => s.subject_id),
       subjectTargets: Object.fromEntries(subjects.data.map((s) => [s.subject_id, s.target_score])),
       premiumUntil: profile.data.premium_until ?? null,
+      desiredCourse: profile.data.desired_course ?? null,
     } satisfies Profile;
   },
 
   async saveProfile(profile) {
     await rpc("complete_onboarding", { p_display_name: profile.displayName, p_subject_targets: profile.subjectTargets });
+    // Only sent by screens that show it, so finishing setup never clears a course typed earlier.
+    if (typeof profile.desiredCourse === "string") await rpc("set_desired_course", { p_course: profile.desiredCourse });
   },
 
   async reportQuestion(questionId) {

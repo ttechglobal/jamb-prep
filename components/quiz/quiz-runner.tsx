@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useExamWatch } from "@/components/quiz/use-exam-watch";
 import { type SessionHost, SessionRunner } from "@/components/session/session-runner";
 import type { OptionKey } from "@/lib/content/types";
 import { SessionClosedError } from "@/lib/data";
@@ -26,9 +27,12 @@ export function QuizRunner({ info, attempt, leaveHref, onDone }: { info: QuizInf
   // Every save carries the whole paper, so one that fails is made good by the next.
   const answers = useRef<Record<string, OptionKey>>({ ...attempt.answers });
 
+  // A monthly mock counts the times it is left and has copying off. A community quiz does not.
+  const left = useExamWatch(info.code, !!info.openToAll);
+
   const host: SessionHost = {
     title: info.openToAll ? "JAMB Prep mock" : info.kind === "mock" ? "Community mock" : "Community quiz",
-    subtitle: info.title,
+    subtitle: left ? `Left ${left} ${left === 1 ? "time" : "times"}` : info.title,
     leaveHref,
     async save(questionId, option) {
       answers.current[questionId] = option;
