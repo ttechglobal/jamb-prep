@@ -1,9 +1,11 @@
 "use client";
 
-import { ImageDown, Loader2 } from "lucide-react";
-import { useState } from "react";
+import { Copy, Download, ImageDown, MessageCircle } from "lucide-react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { whatsappShare } from "@/lib/community/links";
 
 export interface ScoreCardData {
   title: string;
@@ -13,74 +15,250 @@ export interface ScoreCardData {
   rank: number;
 }
 
+const GREEN = "#14532D";
+const GOLD = "#FBBF24";
+
+const loadImage = (src: string) =>
+  new Promise<HTMLImageElement | null>((done) => {
+    const image = new Image();
+    image.onload = () => done(image);
+    image.onerror = () => done(null);
+    image.src = src;
+  });
+
 /** A tall picture of the score, sized for a WhatsApp status. */
-function draw({ title, name, course, score, rank }: ScoreCardData) {
+async function draw({ title, name, course, score, rank }: ScoreCardData) {
+  const styles = getComputedStyle(document.body);
+  const display = styles.getPropertyValue("--font-display").trim() || styles.fontFamily;
+  const sans = styles.fontFamily;
+  await Promise.all([document.fonts.load(`700 80px ${display}`), document.fonts.load(`500 40px ${sans}`)]).catch(() => {});
+  const logo = await loadImage("/icons/v2/icon-512.png");
+
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
   canvas.height = 1920;
   const c = canvas.getContext("2d")!;
-  const font = getComputedStyle(document.body).fontFamily;
-  const text = (value: string, y: number, size: number, color: string, weight = 700) => {
-    c.fillStyle = color;
+
+  const box = (x: number, y: number, w: number, h: number, radius: number | number[], fill: string | CanvasGradient) => {
+    c.fillStyle = fill;
+    c.beginPath();
+    c.roundRect(x, y, w, h, radius);
+    c.fill();
+  };
+  /** Shrinks the words until they fit. */
+  const text = (value: string, x: number, y: number, size: number, color: string, { font = display, weight = 700, max = 940 } = {}) => {
     let px = size;
     c.font = `${weight} ${px}px ${font}`;
-    while (c.measureText(value).width > 940 && px > 24) {
+    while (c.measureText(value).width > max && px > 24) {
       px -= 4;
       c.font = `${weight} ${px}px ${font}`;
     }
-    c.fillText(value, 540, y);
+    c.fillStyle = color;
+    c.fillText(value, x, y);
   };
 
-  c.fillStyle = "#14532D";
+  // The stage.
+  const stage = c.createRadialGradient(540, 760, 80, 540, 760, 1100);
+  stage.addColorStop(0, "#1F7A43");
+  stage.addColorStop(1, "#0F3F22");
+  c.fillStyle = stage;
   c.fillRect(0, 0, 1080, 1920);
   c.textAlign = "center";
-  text("JAMB Prep", 220, 72, "#FFFFFF");
-  text(title, 310, 52, "#FACC15");
+
+  // Brand: the logo beside the name.
+  c.font = `700 68px ${display}`;
+  const jamb = c.measureText("JAMB ").width;
+  const prep = c.measureText("Prep").width;
+  const left = 540 - (124 + 28 + jamb + prep) / 2;
+  if (logo) {
+    c.save();
+    c.beginPath();
+    c.roundRect(left, 80, 124, 124, 28);
+    c.clip();
+    c.drawImage(logo, left, 80, 124, 124);
+    c.restore();
+  }
+  c.textAlign = "left";
+  text("JAMB ", left + 152, 166, 68, "#FFFFFF");
+  text("Prep", left + 152 + jamb, 166, 68, GOLD);
+  c.textAlign = "center";
+
+  c.font = `700 40px ${display}`;
+  const pill = Math.min(c.measureText(title.toUpperCase()).width + 80, 900);
+  box(540 - pill / 2, 262, pill, 80, 40, "rgba(255,255,255,0.12)");
+  text(title.toUpperCase(), 540, 316, 40, "#FFFFFF", { max: pill - 60 });
+
+  // The score in a ring that fills out of 400.
+  const cy = 730;
+  c.lineCap = "round";
+  c.lineWidth = 36;
+  c.strokeStyle = "rgba(255,255,255,0.14)";
+  c.beginPath();
+  c.arc(540, cy, 310, 0, Math.PI * 2);
+  c.stroke();
+  c.strokeStyle = GOLD;
+  c.beginPath();
+  c.arc(540, cy, 310, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * Math.min(Math.max(score, 1), 400)) / 400);
+  c.stroke();
   c.fillStyle = "#FFFFFF";
   c.beginPath();
-  c.roundRect(90, 450, 900, 900, 48);
+  c.arc(540, cy, 262, 0, Math.PI * 2);
   c.fill();
-  text("I scored", 600, 60, "#4B5563", 500);
-  text(String(score), 920, 340, "#14532D");
-  text("out of 400", 1020, 56, "#4B5563", 500);
-  text(`Position ${rank}`, 1180, 72, "#15803D");
-  text(name, 1500, 76, "#FFFFFF");
-  if (course) text(course, 1580, 48, "#CDE5D6", 500);
-  text("Can you beat me?", 1720, 60, "#FACC15");
-  text(`${window.location.host}/mock`, 1810, 44, "#FFFFFF", 500);
+  text("I SCORED", 540, cy - 120, 40, "#55655C");
+  text(String(score), 540, cy + 80, 230, GREEN, { max: 440 });
+  text("out of 400", 540, cy + 158, 46, "#55655C", { font: sans, weight: 600 });
+
+  // Place, sitting on the ring. A crown for the top three.
+  const place = rank <= 3 ? `${["1st", "2nd", "3rd"][rank - 1]} place` : `#${rank} on the leaderboard`;
+  c.font = `700 52px ${display}`;
+  const ribbon = c.measureText(place).width + 110;
+  box(540 - ribbon / 2, 1006, ribbon, 108, 54, GOLD);
+  text(place, 540, 1079, 52, "#713F12");
+  if (rank <= 3) {
+    c.fillStyle = GOLD;
+    c.beginPath();
+    [[452, 446], [438, 372], [494, 408], [540, 352], [586, 408], [642, 372], [628, 446]].forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    c.closePath();
+    c.fill();
+  }
+
+  text(name, 540, 1228, 88, "#FFFFFF");
+  if (course) text(course, 540, 1294, 44, "#CDE5D6", { font: sans, weight: 500 });
+
+  // A podium standing on the white foot, as on the leaderboard.
+  const floor = 1560;
+  const steps: [number, number, string, string][] = [
+    [240, 110, "#E9EFEB", "2"],
+    [450, 180, GOLD, "1"],
+    [660, 80, "#FDBA74", "3"],
+  ];
+  for (const [x, h, colour, label] of steps) {
+    box(x, floor - h, 180, h, [24, 24, 0, 0], colour);
+    text(label, x + 90, floor - h / 2 + 22, 60, GREEN);
+  }
+  box(0, floor, 1080, 1920 - floor, 0, "#FFFFFF");
+  text("Think you can beat me?", 540, 1672, 68, GREEN);
+  box(140, 1718, 800, 110, 55, GREEN);
+  text(`${window.location.host}/mock`, 540, 1788, 42, "#FFFFFF", { max: 720 });
   return canvas;
 }
 
-export function ShareScoreCard({ data }: { data: ScoreCardData }) {
-  const [busy, setBusy] = useState(false);
+const toBlob = (canvas: HTMLCanvasElement) => new Promise<Blob | null>((done) => canvas.toBlob(done, "image/png"));
 
-  async function share() {
-    setBusy(true);
+interface ShareProps {
+  /** The student's own score, when they have one. Without it only the link is shared. */
+  card?: ScoreCardData | null;
+  /** The words and address to send. */
+  message?: string;
+  path?: string;
+}
+
+function ShareBody({ card, message, path = "/mock" }: ShareProps) {
+  const [picture, setPicture] = useState<{ url: string; file: File } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const url = `${window.location.origin}${path}`;
+  const words = message ?? (card ? `I scored ${card.score} out of 400 in the JAMB Prep mock. Can you beat me?` : "JAMB Prep mock leaderboard:");
+
+  useEffect(() => {
+    if (!card) return;
+    let gone = false;
+    draw(card)
+      .then(async (canvas) => {
+        const blob = await toBlob(canvas);
+        if (!blob) throw new Error("no picture");
+        if (!gone) setPicture({ url: canvas.toDataURL("image/png"), file: new File([blob], "my-jamb-prep-scorecard.png", { type: "image/png" }) });
+      })
+      .catch(() => !gone && setFailed(true));
+    return () => {
+      gone = true;
+    };
+    // The card's figures, not the object, say when to draw again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [card?.title, card?.name, card?.course, card?.score, card?.rank]);
+
+  async function whatsapp() {
+    // Phones can hand the picture itself to WhatsApp; elsewhere only the words and link go.
+    if (picture && navigator.canShare?.({ files: [picture.file] })) {
+      await navigator.share({ files: [picture.file], text: `${words} ${url}` }).catch(() => {});
+    } else {
+      window.open(whatsappShare(`${words} ${url}`), "_blank", "noopener,noreferrer");
+    }
+  }
+
+  function download() {
+    if (!picture) return;
+    Object.assign(document.createElement("a"), { href: picture.url, download: picture.file.name }).click();
+    toast.success("Scorecard saved.");
+  }
+
+  async function copy() {
     try {
-      const blob = await new Promise<Blob | null>((done) => draw(data).toBlob(done, "image/png"));
-      if (!blob) throw new Error("no picture");
-      const file = new File([blob], "my-jamb-prep-mock-score.png", { type: "image/png" });
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file] });
-      } else {
-        const url = URL.createObjectURL(blob);
-        const a = Object.assign(document.createElement("a"), { href: url, download: file.name });
-        a.click();
-        URL.revokeObjectURL(url);
-        toast.success("Picture saved. Post it on your status.");
-      }
-    } catch (err) {
-      // Closing the share sheet is not a failure.
-      if (!(err instanceof Error && err.name === "AbortError")) toast.error("Couldn't make the picture. Try again.");
-    } finally {
-      setBusy(false);
+      await navigator.clipboard.writeText(url);
+      toast.success("Link copied.");
+    } catch {
+      toast.error("Couldn't copy the link.");
     }
   }
 
   return (
-    <Button type="button" size="xl" variant="outline" className="w-full" disabled={busy} onClick={share}>
-      {busy ? <Loader2 className="animate-spin" aria-hidden /> : <ImageDown aria-hidden />}
-      Share my score card
-    </Button>
+    <>
+      <DialogTitle className="pr-8 font-display text-lg font-semibold">{card ? "My scorecard" : "Share the leaderboard"}</DialogTitle>
+      {card ? (
+        <div className="mx-auto grid aspect-[9/16] h-[46dvh] max-h-[26rem] place-items-center overflow-hidden rounded-2xl bg-brand-deep">
+          {picture ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={picture.url} alt={`Scorecard: ${card.score} out of 400`} className="size-full" />
+          ) : (
+            <p className="px-4 text-center text-white/80">{failed ? "Couldn't make the picture." : "Making your card"}</p>
+          )}
+        </div>
+      ) : null}
+      <div className="space-y-2">
+        <Button type="button" size="xl" className="w-full" disabled={!!card && !picture && !failed} onClick={whatsapp}>
+          <MessageCircle aria-hidden /> Share to WhatsApp
+        </Button>
+        <div className="flex gap-2">
+          {card ? (
+            <Button type="button" variant="outline" size="lg" className="min-w-0 flex-1" disabled={!picture} onClick={download}>
+              <Download aria-hidden /> Download
+            </Button>
+          ) : null}
+          <Button type="button" variant="outline" size="lg" className="min-w-0 flex-1" onClick={copy}>
+            <Copy aria-hidden /> Copy link
+          </Button>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** One share button for the mock: WhatsApp, download the scorecard, or copy the link. */
+export function ShareSheet({ trigger, ...props }: ShareProps & { trigger: (open: () => void) => React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      {trigger(() => setOpen(true))}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-h-[92dvh] overflow-y-auto rounded-3xl text-foreground">
+          <ShareBody {...props} />
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+/** `compact` is the short gold button for a bar. */
+export function ShareScoreCard({ data, compact, path }: { data: ScoreCardData; compact?: boolean; path?: string }) {
+  return (
+    <ShareSheet
+      card={data}
+      path={path}
+      trigger={(open) => (
+        <Button type="button" size="xl" variant={compact ? "gold" : "outline"} className={compact ? "shrink-0 px-4" : "w-full"} onClick={open}>
+          <ImageDown aria-hidden />
+          My scorecard
+        </Button>
+      )}
+    />
   );
 }

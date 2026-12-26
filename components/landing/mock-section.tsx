@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { MockBoard, useMockMonth } from "@/components/quiz/mock-board";
+import { Podium, useMockMonth } from "@/components/quiz/mock-board";
 import { useMockDates } from "@/components/quiz/mock-home";
 import { buttonVariants } from "@/components/ui/button";
 import { dayName } from "@/lib/quiz/monthly";
+import { cn } from "@/lib/utils";
 
 /** The latest month's top performers, under the hero. */
 export function LandingMock() {
@@ -19,32 +20,32 @@ export function LandingMock() {
 
   return (
     <section aria-labelledby="mock-title" className="pt-10 lg:pt-16">
-      <div className="game-card grid gap-5 p-5 lg:grid-cols-2 lg:items-center lg:gap-10 lg:p-8">
-        <div>
-          <h2 id="mock-title" className="text-3xl font-semibold leading-tight lg:text-4xl">
+      <div className="grid overflow-hidden rounded-3xl bg-brand-deep text-white lg:grid-cols-2 lg:items-center lg:gap-6">
+        <div className="p-5 text-center lg:p-8 lg:text-left">
+          <h2 id="mock-title" className="text-3xl font-semibold leading-tight text-balance lg:text-4xl">
             {label ? `Top performers in our ${label} mock` : "Monthly JAMB mock"}
           </h2>
-          <p className="mt-2 text-muted-foreground">
+          <p className="mt-2 text-white/80">
             {open
               ? "The mock is on. Four subjects, 2 hours, scored out of 400."
               : next
                 ? `Four subjects, 2 hours, scored out of 400. Next mock: ${dayName(next.opens)}.`
                 : "Four subjects, 2 hours, scored out of 400."}
           </p>
-          <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+          <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:justify-center lg:justify-start">
             {open ? (
-              <Link href={`/quiz/${current.code}`} className={buttonVariants({ size: "xl", className: "w-full sm:w-auto" })}>
+              <Link href={`/quiz/${current.code}`} className={buttonVariants({ variant: "gold", size: "xl", className: "w-full sm:w-auto" })}>
                 Take the mock
               </Link>
             ) : null}
-            <Link href={month ? `/mock/${month}` : "/mock"} className={buttonVariants({ variant: open ? "outline" : "default", size: "xl", className: "w-full sm:w-auto" })}>
+            <Link href={month ? `/mock/${month}` : "/mock"} className={buttonVariants({ variant: open ? "outline" : "gold", size: "xl", className: cn("w-full sm:w-auto", open && "text-foreground") })}>
               {month ? "See all" : "See the dates"}
             </Link>
           </div>
         </div>
         {month ? (
-          <div>
-            {data?.rows.length ? <MockBoard rows={data.rows.slice(0, 3)} /> : <p className="text-sm text-muted-foreground">{data ? "No scores yet. Be the first." : "Loading"}</p>}
+          <div className="self-end px-6 pt-2 lg:pt-8">
+            <Podium rows={data?.rows ?? []} />
           </div>
         ) : null}
       </div>

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Logo } from "@/components/brand/logo";
 import { MockHome } from "@/components/quiz/mock-home";
 import { MOCK_MONTHS, monthName } from "@/lib/quiz/monthly";
 
@@ -20,12 +19,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const { month } = await params;
   if (!MOCK_MONTHS.includes(month)) notFound();
-  return (
-    <div className="mx-auto min-h-dvh w-full max-w-xl px-4 pb-10 pt-6">
-      <Logo />
-      <main className="mt-6">
-        <MockHome month={month} />
-      </main>
-    </div>
-  );
+  return <MockHome month={month} />;
 }

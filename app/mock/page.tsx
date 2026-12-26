@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Logo } from "@/components/brand/logo";
 import { MockHome } from "@/components/quiz/mock-home";
 
 export const metadata: Metadata = {
@@ -9,12 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return (
-    <div className="mx-auto min-h-dvh w-full max-w-xl px-4 pb-10 pt-6">
-      <Logo />
-      <main className="mt-6">
-        <MockHome />
-      </main>
-    </div>
-  );
+  return <MockHome />;
 }

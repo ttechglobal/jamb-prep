@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, Loader2, Play } from "lucide-react";
+import { ChevronRight, Loader2, Play, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
-import { MockBoard, useMockMonth } from "@/components/quiz/mock-board";
-import { useMockDates } from "@/components/quiz/mock-home";
+import { ComeBack, MonthSwitch, Places, SeasonDates } from "@/components/quiz/leaderboard";
+import { Podium, useMockMonth } from "@/components/quiz/mock-board";
+import { timeLeft, useMockDates } from "@/components/quiz/mock-home";
 import { ShareScoreCard } from "@/components/quiz/score-card";
 import { buttonVariants } from "@/components/ui/button";
 import { SUBJECTS } from "@/lib/catalog";
 import { type MyMock, myMocks } from "@/lib/quiz/month";
-import { dayName, monthName } from "@/lib/quiz/monthly";
+import { dayName } from "@/lib/quiz/monthly";
 import { currentSession } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -104,16 +105,19 @@ function Mine({ mocks }: { mocks: MyMock[] }) {
         </section>
       ) : null}
 
-      <ShareScoreCard data={{ title: latest.title, name: latest.name, course: latest.course, score: latest.score, rank: latest.rank }} />
+      <ShareScoreCard path={`/mock/${latest.opensAt ? latest.opensAt.slice(0, 7) : ""}`} data={{ title: latest.title, name: latest.name, course: latest.course, score: latest.score, rank: latest.rank }} />
     </>
   );
 }
 
-/** Monthly mock inside the app: what is on, how you are doing, and the month's ranking. */
+/** Monthly mock inside the app: what is on, then the leaderboard or your own scores. */
 export function MockHub() {
   const dates = useMockDates();
-  const month = dates ? (dates.months[0] ?? dates.current.opens.slice(0, 7)) : null;
-  const { data, failed } = useMockMonth(month);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [tab, setTab] = useState<"board" | "mine">("board");
+  const month = dates ? (picked ?? dates.months[0] ?? dates.current.opens.slice(0, 7)) : null;
+  const locked = !!month && !!dates && !dates.months.includes(month);
+  const { data, failed } = useMockMonth(locked ? null : month);
   const [mocks, setMocks] = useState<MyMock[] | null>(null);
   const [mocksFailed, setMocksFailed] = useState(false);
 
@@ -125,43 +129,78 @@ export function MockHub() {
 
   if (!dates || !month) return <Loader2 className="mx-auto size-6 animate-spin text-muted-foreground" aria-label="Loading" />;
 
-  const { current, next } = dates;
+  const { current, next, months, hoursLeft, states } = dates;
   const taken = mocks?.some((m) => m.code === current.code);
+  const open = current.state === "open";
 
   return (
     <div className="space-y-3">
-      <header className="rounded-3xl bg-brand-deep p-5 text-white">
-        <p className="font-display text-sm font-semibold text-gold">Monthly mock</p>
-        <h1 className="mt-0.5 text-2xl font-semibold text-balance">
-          {current.state === "open" ? `${current.title} is live` : current.state === "soon" ? `Next: ${current.title}` : `${current.title} has closed`}
-        </h1>
-        <p className="mt-1 text-sm text-white/85">
-          {current.state === "open"
-            ? `Open until ${dayName(current.closes)}, 10pm.`
-            : current.state === "soon"
-              ? `${dayName(current.opens)}, from 6am.`
-              : next
-                ? `Next mock: ${dayName(next.opens)}.`
-                : "See your answers and how you did."}
-        </p>
-        <Link href={`/community/${current.code}`} className={buttonVariants({ variant: "gold", size: "xl", className: "mt-4 w-full" })}>
-          {current.state === "open" && !taken ? <Play className="fill-current" aria-hidden /> : null}
-          {taken ? "See my result" : current.state === "open" ? "Take the mock" : "See details"}
+      <header className="flex max-w-xl items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-2xl font-semibold leading-tight">Monthly mock</h1>
+          <p className="text-sm text-muted-foreground">
+            {open ? `${current.title} is live · ${timeLeft(hoursLeft)}` : next ? `Next: ${dayName(next.opens)}` : `${current.title} has closed`}
+          </p>
+        </div>
+        <Link href={`/community/${current.code}`} className={buttonVariants({ variant: "gold", size: "lg", className: "shrink-0" })}>
+          {open && !taken ? <Play className="fill-current" aria-hidden /> : null}
+          {taken ? "My result" : open ? "Take it" : "Details"}
         </Link>
       </header>
 
-      {mocks?.length ? <Mine mocks={mocks} /> : null}
-      {mocks && !mocks.length ? <p className="game-card p-4 text-sm">Your scores, speed and topics to work on appear here after your first mock.</p> : null}
-      {mocksFailed ? <p className="game-card p-4 text-sm">Couldn&apos;t load your mocks. Refresh to try again.</p> : null}
+      <div role="tablist" aria-label="Monthly mock" className="grid max-w-xl grid-cols-2 gap-1 rounded-2xl bg-muted p-1">
+        {(
+          [
+            ["board", "Leaderboard"],
+            ["mine", "My scores"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={cn("h-11 rounded-xl font-display font-semibold", tab === id ? "bg-card text-foreground shadow-sm" : "text-muted-foreground")}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
-      <section aria-labelledby="rank-title" className="game-card p-4">
-        <h2 id="rank-title" className="text-lg font-semibold">{monthName(month)} top scorers</h2>
-        {data?.rows.length ? <MockBoard rows={data.rows.slice(0, 10)} /> : null}
-        {!data?.rows.length ? <p className="mt-1 text-sm text-muted-foreground">{data ? "No scores yet." : failed ? "Couldn't load the ranking." : "Loading"}</p> : null}
-        <Link href={`/mock/${month}`} className={buttonVariants({ variant: "outline", size: "lg", className: "mt-3 w-full" })}>
-          See the full ranking and share it
-        </Link>
-      </section>
+      {tab === "board" ? (
+        <section aria-label="Leaderboard" className="lg:grid lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] lg:items-start lg:gap-5">
+          <div className="lg:sticky lg:top-6">
+            <div className="rounded-t-3xl bg-brand-deep px-3 pt-3">
+              <MonthSwitch month={month} opened={months} onPick={setPicked} />
+              <div className="pt-5">
+                <Podium rows={data?.rows ?? []} />
+              </div>
+            </div>
+            <div className="relative -mt-6 hidden rounded-3xl border bg-card p-3 lg:block">
+              <Link href={`/mock/${month}`} className={buttonVariants({ variant: "outline", size: "lg", className: "w-full" })}>
+                <Share2 aria-hidden /> Open the page to share
+              </Link>
+            </div>
+          </div>
+          <div className="relative -mt-6 space-y-3 lg:mt-0">
+            <div className="rounded-3xl border border-border bg-card p-3">
+              {locked ? <ComeBack month={month} /> : <Places key={month} data={data} failed={failed} />}
+            </div>
+            <SeasonDates states={states} />
+          </div>
+          <Link href={`/mock/${month}`} className={buttonVariants({ variant: "outline", size: "lg", className: "mt-3 w-full lg:hidden" })}>
+            <Share2 aria-hidden /> Open the page to share
+          </Link>
+        </section>
+      ) : (
+        <div className="max-w-xl space-y-3">
+          {mocks?.length ? <Mine mocks={mocks} /> : null}
+          {mocks && !mocks.length ? <p className="game-card p-4 text-sm">Your scores, speed and topics to work on appear here after your first mock.</p> : null}
+          {!mocks && !mocksFailed ? <Loader2 className="mx-auto size-6 animate-spin text-muted-foreground" aria-label="Loading" /> : null}
+          {mocksFailed ? <p className="game-card p-4 text-sm">Couldn&apos;t load your mocks. Refresh to try again.</p> : null}
+        </div>
+      )}
     </div>
   );
 }

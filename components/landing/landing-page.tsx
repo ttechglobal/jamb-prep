@@ -45,18 +45,17 @@ export function LandingPage({ from = null }: { from?: string | null }) {
       <div className="bg-brand-deep text-white">
         <header className="mx-auto flex h-14 w-full max-w-5xl items-center px-4 lg:h-16">
           <Logo tone="light" />
-          <Link href="/mock" className="ml-auto inline-flex h-11 items-center rounded-xl px-3 font-display font-semibold text-white hover:bg-white/10">
-            Mock
-          </Link>
-          <Link href="/blog" className="inline-flex h-11 items-center rounded-xl px-3 font-display font-semibold text-white hover:bg-white/10">
-            Blog
-          </Link>
-          <Link
-            href="/login"
-            className=" inline-flex h-11 items-center rounded-xl px-3 font-display font-semibold text-white hover:bg-white/10"
-          >
-            Sign in
-          </Link>
+          <nav className="ml-auto flex items-center gap-1.5">
+            <Link href="/mock" className="inline-flex h-11 items-center rounded-full bg-white/12 px-4 font-display font-semibold text-white hover:bg-white/20">
+              Mock
+            </Link>
+            <Link href="/blog" className="hidden h-11 items-center rounded-xl px-3 font-display font-semibold text-white hover:bg-white/10 sm:inline-flex">
+              Blog
+            </Link>
+            <Link href="/login" className="inline-flex h-11 items-center whitespace-nowrap rounded-xl px-2.5 font-display font-semibold text-white hover:bg-white/10">
+              Sign in
+            </Link>
+          </nav>
         </header>
 
         <section className="mx-auto grid w-full max-w-5xl items-center gap-10 px-4 pb-12 pt-4 sm:pt-8 lg:grid-cols-[1fr_22.5rem] lg:gap-16 lg:pb-16">

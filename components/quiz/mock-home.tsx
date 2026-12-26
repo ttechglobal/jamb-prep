@@ -1,112 +1,138 @@
 "use client";
 
 import Link from "next/link";
-import { Loader2, Play } from "lucide-react";
+import { Loader2, Play, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { ShareQuiz } from "@/components/quiz/invite";
-import { MockBoard, Podium, useMockMonth } from "@/components/quiz/mock-board";
+import { Logo } from "@/components/brand/logo";
+import { ComeBack, MonthSwitch, Places, SeasonDates } from "@/components/quiz/leaderboard";
+import { Podium, useMockMonth } from "@/components/quiz/mock-board";
+import { ShareScoreCard, ShareSheet } from "@/components/quiz/score-card";
 import { buttonVariants } from "@/components/ui/button";
-import { dayName, monthName, monthlyMock, nextMock, openedMonths } from "@/lib/quiz/monthly";
+import { MONTHLY_MOCKS, dayName, monthName, monthlyMock, nextMock, openedMonths } from "@/lib/quiz/monthly";
 
 /** Today's date is only known in the browser. */
 export function useMockDates() {
-  const [dates, setDates] = useState<{ current: ReturnType<typeof monthlyMock>; next: ReturnType<typeof nextMock>; months: string[] } | null>(null);
+  const [dates, setDates] = useState<{ current: ReturnType<typeof monthlyMock>; next: ReturnType<typeof nextMock>; months: string[]; hoursLeft: number; states: string[] } | null>(null);
   useEffect(() => {
-    const timer = setTimeout(() => setDates({ current: monthlyMock(), next: nextMock(), months: openedMonths() }), 0);
+    const timer = setTimeout(() => {
+      const current = monthlyMock();
+      const now = Date.now();
+      const states = MONTHLY_MOCKS.map((m) => (now < Date.parse(`${m.opens}T06:00:00+01:00`) ? "soon" : now < Date.parse(`${m.closes}T22:00:00+01:00`) ? "open" : "over"));
+      const hoursLeft = Math.max(1, Math.ceil((Date.parse(`${current.closes}T22:00:00+01:00`) - Date.now()) / 3_600_000));
+      setDates({ current, next: nextMock(), months: openedMonths(), hoursLeft, states });
+    }, 0);
     return () => clearTimeout(timer);
   }, []);
   return dates;
 }
 
-/** The public top scorers page: the month asked for, or the latest one. */
+export const timeLeft = (hours: number) => (hours > 24 ? `${Math.floor(hours / 24)}d ${hours % 24}h left` : `${hours}h left`);
+
+/** The public leaderboard page: the month asked for, or the latest one. */
 export function MockHome({ month: asked }: { month?: string }) {
   const dates = useMockDates();
   const month = dates ? (asked ?? dates.months[0] ?? dates.current.opens.slice(0, 7)) : null;
-  const { data, failed } = useMockMonth(month);
+  // A month that has not opened has nothing to fetch.
+  const locked = !!month && !!dates && !dates.months.includes(month);
+  const { data, failed } = useMockMonth(locked ? null : month);
 
-  if (!dates || !month) return <Loader2 className="mx-auto size-6 animate-spin text-muted-foreground" aria-label="Loading" />;
+  if (!dates || !month) {
+    return (
+      <div className="grid min-h-dvh place-items-center bg-brand-deep">
+        <Loader2 className="size-7 animate-spin text-white" aria-label="Loading" />
+      </div>
+    );
+  }
 
-  const { current, next, months } = dates;
+  const { current, next, months, hoursLeft, states } = dates;
   const open = current.state === "open" && current.opens.startsWith(month);
+  const me = data?.me ?? null;
   const top = data?.rows[0]?.score ?? null;
+  // A month with mocks still to come is not final.
+  const final = !open && !(next && next.opens.startsWith(month));
+
+  const opening = MONTHLY_MOCKS.find((m) => m.opens.startsWith(month))!.opens;
+  const words = locked ? `The next JAMB Prep mocks are in ${monthName(month)}. Get ready:` : open ? `The JAMB Prep ${monthName(month)} mock is on. See the leaderboard and take it:` : `JAMB Prep ${monthName(month)} mock leaderboard:`;
+  const advice = me && next ? `${me.score >= 280 ? "Brilliant. Defend your place" : me.score >= 200 ? "Good. Aim higher" : "You can do better"} on ${dayName(next.opens)}.` : null;
+
+  const card = me ? { title: `${monthName(month)} mock`, name: me.name, course: me.course, score: me.score, rank: me.rank } : null;
+  const action =
+    current.state === "open" ? (
+      <Link href={`/quiz/${current.code}`} className={buttonVariants({ variant: "gold", size: "xl", className: "w-full" })}>
+        <Play className="fill-current" aria-hidden /> {locked ? `Take the ${current.title}` : top ? `Beat ${top}: take the mock` : "Take the mock"}
+      </Link>
+    ) : (
+      <Link href="/start" className={buttonVariants({ variant: "gold", size: "xl", className: "w-full" })}>
+        Practise for the next mock
+      </Link>
+    );
+  // Under the podium on a laptop, pinned to the bottom on a phone.
+  const yours = card ? (
+    <div className="space-y-2">
+      {advice ? <p className="text-center text-sm font-semibold text-primary">{advice}</p> : null}
+      <div className="flex items-center gap-3">
+        <span className="grid h-12 min-w-12 place-items-center rounded-xl bg-brand-deep px-2 font-display font-semibold text-white">#{card.rank}</span>
+        <p className="min-w-0 flex-1 leading-tight">
+          <span className="block font-display text-2xl font-semibold tabular-nums">{card.score}</span>
+          <span className="block truncate text-sm text-muted-foreground">{me!.gap ? `${me!.gap} to move up` : "Top of the board"}</span>
+        </p>
+        <ShareScoreCard compact data={card} path={`/mock/${month}`} />
+      </div>
+    </div>
+  ) : (
+    action
+  );
 
   return (
-    <div className="space-y-3">
-      <header className="rounded-3xl bg-brand-deep px-4 pt-5 text-center text-white">
-        <p className="font-display text-sm font-semibold text-gold">JAMB Prep mock, {monthName(month)}</p>
-        <h1 className="mt-0.5 text-3xl font-semibold">Top scorers</h1>
-        {data?.rows.length ? (
-          <div className="mt-5">
-            <Podium rows={data.rows} />
-          </div>
-        ) : (
-          <p className="pb-5 pt-2 text-sm text-white/80">{data ? "No scores yet. Be the first." : failed ? "Couldn't load the ranking. Refresh to try again." : "Loading"}</p>
-        )}
-      </header>
+    <div className="min-h-dvh pb-32 lg:pb-12">
+      <div className="bg-brand-deep text-white">
+        <header className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4">
+          <Logo tone="light" />
+          <ShareSheet
+            card={card}
+            path={`/mock/${month}`}
+            message={card ? undefined : words}
+            trigger={(show) => (
+              <button type="button" onClick={show} className="inline-flex h-11 items-center gap-2 rounded-full border border-white/30 px-4 font-display font-semibold hover:bg-white/10">
+                <Share2 className="size-4" aria-hidden />
+                Share
+              </button>
+            )}
+          />
+        </header>
+      </div>
 
-      {data?.takers ? (
-        <dl className="game-card grid grid-cols-3 gap-2 p-3 text-center">
-          {(
-            [
-              ["took it", data.takers],
-              ["average", data.average],
-              ["highest", data.highest],
-            ] as const
-          ).map(([label, value]) => (
-            <div key={label} className="flex flex-col-reverse">
-              <dt className="text-xs text-muted-foreground">{label}</dt>
-              <dd className="font-display text-xl font-semibold tabular-nums">{value}</dd>
+      <main className="mx-auto max-w-xl lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] lg:items-start lg:gap-6 lg:px-4 lg:pt-6">
+        <div className="lg:sticky lg:top-6">
+          <div className="-mt-px bg-brand-deep px-4 text-white lg:mt-0 lg:rounded-t-3xl lg:px-6 lg:pt-5">
+            <MonthSwitch month={month} opened={months} />
+            <div className="pt-5 text-center">
+              <h1 className="text-3xl font-semibold leading-none">Leaderboard</h1>
+              <p className="mt-2 flex items-center justify-center gap-2 text-sm font-semibold text-white/85">
+                {open ? <span aria-hidden className="size-2 rounded-full bg-brand-bright motion-safe:animate-pulse" /> : null}
+                {monthName(month)} mock · {locked ? `opens ${dayName(opening)}` : open ? timeLeft(hoursLeft) : final ? "final" : `next ${dayName(next!.opens)}`}
+              </p>
             </div>
-          ))}
-        </dl>
-      ) : null}
+            <div className="pt-5">
+              <Podium rows={data?.rows ?? []} />
+            </div>
+          </div>
+          <div className="relative -mt-6 hidden rounded-3xl border bg-card p-4 lg:block">{yours}</div>
+        </div>
 
-      {data && data.rows.length > 3 ? (
-        <section aria-label="Ranking" className="game-card px-4 py-1">
-          <MockBoard rows={data.rows.slice(3)} />
-        </section>
-      ) : null}
+        <div className="relative -mt-6 lg:mt-0">
+          <section aria-label="Places" className="rounded-t-3xl bg-card p-3 lg:rounded-3xl lg:border lg:p-4">
+            {locked ? <ComeBack month={month} /> : <Places key={month} data={data} failed={failed} />}
+          </section>
+          <div className="px-3 pt-3 lg:px-0">
+            <SeasonDates states={states} />
+          </div>
+        </div>
+      </main>
 
-      {data?.me ? (
-        <p className="game-card border-primary/40 bg-secondary p-4 font-semibold">
-          You are #{data.me.rank} with {data.me.score}.{data.me.gap ? ` ${data.me.gap} more ${data.me.gap === 1 ? "point" : "points"} passes the next student.` : " You are at the top."}
-        </p>
-      ) : null}
-
-      {current.state === "open" && !data?.me ? (
-        <Link href={`/quiz/${current.code}`} className={buttonVariants({ variant: "gold", size: "xl", className: "w-full" })}>
-          <Play className="fill-current" aria-hidden /> {top ? `Can you beat ${top}? Take the mock` : "Take the mock"}
-        </Link>
-      ) : (
-        <Link href="/start" className={buttonVariants({ variant: "gold", size: "xl", className: "w-full" })}>
-          Practise for the next mock
-        </Link>
-      )}
-      {next ? <p className="text-center text-sm text-muted-foreground">Next mock: {dayName(next.opens)}</p> : null}
-
-      <ShareQuiz
-        title="Share this ranking"
-        line="Send your friends the top scorers."
-        message={open ? `The JAMB Prep ${monthName(month)} mock is on. See the top scorers and take it:` : `Top scorers in the JAMB Prep ${monthName(month)} mock:`}
-        link={`${window.location.origin}/mock/${month}`}
-      />
-
-      {months.some((m) => m !== month) ? (
-        <nav aria-label="Other months" className="game-card p-4">
-          <h2 className="text-lg font-semibold">Other months</h2>
-          <ul className="mt-1 divide-y">
-            {months
-              .filter((m) => m !== month)
-              .map((m) => (
-                <li key={m}>
-                  <Link href={`/mock/${m}`} className="flex min-h-11 items-center font-semibold text-primary">
-                    {monthName(m)}
-                  </Link>
-                </li>
-              ))}
-          </ul>
-        </nav>
-      ) : null}
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-card px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgb(0_0_0/0.08)] lg:hidden">
+        <div className="mx-auto max-w-xl">{yours}</div>
+      </div>
     </div>
   );
 }
