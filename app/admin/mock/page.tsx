@@ -2,6 +2,7 @@ import { AdminCard, Headline } from "@/components/admin/card";
 import { AdminPage } from "@/components/admin/gate";
 import { Th } from "@/components/admin/period-nav";
 import { RefreshButton } from "@/components/admin/refresh-button";
+import { TakingNow } from "@/components/admin/taking-now";
 import { adminRpc } from "@/lib/admin/data";
 
 interface Entry {
@@ -48,6 +49,8 @@ async function Mocks() {
         </div>
         <RefreshButton at={result?.at} />
       </header>
+
+      <TakingNow />
 
       {!mocks ? <p className="game-card p-4">Couldn&apos;t read the numbers. Refresh to try again.</p> : null}
       {mocks && !mocks.length ? <p className="game-card p-4">No mock has opened yet.</p> : null}

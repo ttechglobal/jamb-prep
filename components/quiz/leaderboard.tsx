@@ -30,7 +30,7 @@ export function MonthSwitch({ month, opened, onPick }: { month: string; opened: 
         const locked = !opened.includes(m);
         const first = MONTHLY_MOCKS.find((mock) => mock.opens.startsWith(m))!.opens;
         const className = cn(
-          "flex h-12 min-w-0 shrink-0 grow basis-[28%] snap-start flex-col items-center justify-center rounded-xl font-display font-semibold leading-none",
+          "flex h-12 min-w-0 shrink-0 basis-[calc((100%-0.5rem)/3)] snap-start flex-col items-center justify-center rounded-xl font-display font-semibold leading-none",
           on ? "bg-white text-brand-deep shadow-md" : locked ? "bg-white/10 text-white/65 hover:bg-white/20" : "bg-white/10 text-white hover:bg-white/20",
         );
         const label = (
