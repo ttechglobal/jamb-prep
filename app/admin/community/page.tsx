@@ -4,6 +4,7 @@ import { CopyForWhatsApp } from "@/components/admin/leaderboard";
 import { QuizLinks } from "@/components/admin/quiz-links";
 import plan from "@/lib/community/plan-2026-27.json";
 import { weekMessage } from "@/lib/community/week-message";
+import { mockInWeek } from "@/lib/quiz/monthly";
 import { weekCode } from "@/lib/quiz/week";
 import { cn } from "@/lib/utils";
 
@@ -67,7 +68,8 @@ async function Plan({ searchParams }: { searchParams: Params }) {
             Week {week.week}: {week.dates}
             {week.week === now ? <span className="ml-2 text-base text-primary">current</span> : null}
           </h3>
-          {week.subjects ? <QuizLinks key={week.week} code={weekCode(week.week)} /> : null}
+          {mockInWeek(week.from) ? <p className="mt-2 font-semibold text-primary">Mock weekend ({mockInWeek(week.from)!.title}): no community quiz. Leave the quiz out of this week&apos;s message.</p> : null}
+          {week.subjects && !mockInWeek(week.from) ? <QuizLinks key={week.week} code={weekCode(week.week)} /> : null}
           <section className="game-card mt-5 max-w-xl p-4" aria-labelledby="all-t">
             <h3 id="all-t" className="text-lg font-semibold">
               This week&apos;s message for everyone

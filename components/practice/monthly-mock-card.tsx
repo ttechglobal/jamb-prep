@@ -2,39 +2,35 @@
 
 import Link from "next/link";
 import { ChevronRight, Trophy } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useMockDates } from "@/components/quiz/mock-home";
 import { usePremium } from "@/hooks/use-premium";
-import { monthlyMock } from "@/lib/quiz/monthly";
+import { dayName } from "@/lib/quiz/monthly";
+import { cn } from "@/lib/utils";
 
-const day = (date: string) => new Date(`${date}T12:00:00+01:00`).toLocaleDateString("en-NG", { weekday: "short", day: "numeric", month: "short" });
-
-/** The monthly mock, under Quick Five, around the days it runs. */
+/** The way into Monthly mock: on Practice under Quick Five, and on Progress. It says when one is live. */
 export function MonthlyMockCard() {
-  // Today's date is only known in the browser, so the card appears after the page loads.
   const premium = usePremium();
-  const [mock, setMock] = useState<ReturnType<typeof monthlyMock>>(null);
+  const dates = useMockDates();
+  if (!dates) return null;
 
-  useEffect(() => {
-    const timer = setTimeout(() => setMock(monthlyMock()), 0);
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (!mock) return null;
-
+  const mock = dates.current;
   const locked = !mock.free && !premium;
   const line = {
-    soon: `${day(mock.opens)} and ${day(mock.closes)}${locked ? " · Premium" : "."}`,
-    open: `Open now until ${day(mock.closes)}, 10pm${locked ? " · Premium" : ". See where you rank."}`,
-    over: "See your score and answers.",
+    soon: `${mock.title}: ${dayName(mock.opens)}${locked ? " · Premium" : ""}`,
+    open: `Live now until ${dayName(mock.closes)}, 10pm${locked ? " · Premium" : ""}`,
+    over: "See your scores and the ranking.",
   }[mock.state];
 
   return (
-    <Link href={`/community/${mock.code}`} className="game-card game-tap flex items-center gap-3.5 p-4 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+    <Link
+      href="/community/mock"
+      className={cn("game-card game-tap flex items-center gap-3.5 p-4 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50", mock.state === "open" && "border-gold-edge bg-gold-soft")}
+    >
       <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gold-soft text-gold-edge">
         <Trophy className="size-6" strokeWidth={2.4} aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-display text-lg font-semibold leading-tight">{mock.title}</span>
+        <span className="block font-display text-lg font-semibold leading-tight">Monthly mock</span>
         <span className="block text-sm text-muted-foreground">{line}</span>
       </span>
       <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />

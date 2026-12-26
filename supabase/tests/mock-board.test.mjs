@@ -26,6 +26,9 @@ try {
     const [{ counted }] = await tx`select exists (select 1 from information_schema.columns where table_name = 'quiz_attempts' and column_name = 'left_count') as counted`;
     if (!counted) await tx.unsafe(readFileSync(new URL("../migrations/20261226000002_mock_course_flags_numbers.sql", import.meta.url), "utf8"));
 
+    const [{ monthly3 }] = await tx`select to_regprocedure('public.mock_month(text)') is not null as monthly3`;
+    if (!monthly3) await tx.unsafe(readFileSync(new URL("../migrations/20261226000003_mock_month.sql", import.meta.url), "utf8"));
+
     await tx`insert into auth.users (id, aud, role, email, is_anonymous, created_at) values
       (${GUEST}, 'authenticated', 'authenticated', 'mock-guest@example.test', true, now()),
       (${MEMBER}, 'authenticated', 'authenticated', 'mock-member@example.test', false, now() - interval '30 days')`;
@@ -99,6 +102,41 @@ try {
     check("admin counts new and existing", mock?.started === 2 && mock?.newStarted === 1 && mock?.newFinished === 1, mock);
     check("a guest has no account yet", mock?.newAccounts === 0 && mock?.newCameBack === 0, mock);
     check("admin lists the leave count", mock?.entries?.[0]?.left === 2, mock?.entries);
+    // A second mock in a far month, so the month's average is only these two.
+    await tx.unsafe("reset role");
+    await tx`update public.quizzes set opens_at = '2030-05-04T05:00Z', closes_at = '2030-05-05T21:00Z' where code = 'ZZMOCK'`;
+    const [{ id: second }] = await tx`insert into public.quizzes (code, kind, title, opens_at, closes_at, max_subjects, open_to_all)
+      values ('ZZMOCK2', 'mock', 'Test mock 2', now() - interval '1 hour', now() + interval '1 hour', 2, true) returning id`;
+    await tx`insert into public.quiz_questions (quiz_id, position, subject_id, question, correct_option)
+      select ${second}, position, subject_id, question, correct_option from public.quiz_questions where quiz_id = ${id}`;
+    await as(MEMBER);
+    await tx`select public.quiz_start('ZZMOCK2', 'Tunde', ${["english", "physics"]})`;
+    await tx`select public.quiz_save('ZZMOCK2', ${tx.json({ 1: "B", 2: "B", 3: "B", 4: "B" })}, true)`;
+    await tx.unsafe("reset role");
+    await tx`update public.quizzes set opens_at = '2030-05-18T05:00Z', closes_at = '2030-05-19T21:00Z' where code = 'ZZMOCK2'`;
+
+    await as(MEMBER);
+    const [{ m }] = await tx`select public.mock_month('2030-05') as m`;
+    check("the month covers both mocks", m.mocks.length === 2 && m.takers === 2, m);
+    check("score is the average of the mocks sat", m.me?.score === 125 && m.me?.mocks === 2, m.me);
+    check("one mock is not averaged with a zero", m.rows[0]?.score === 200 && m.rows[0]?.mocks === 1, m.rows);
+    check("points to pass the next student", m.me?.gap === 76, m.me);
+    const [{ mine: history }] = await tx`select public.my_mocks() as mine`;
+    check("my mocks, oldest first", history.map((h) => h.code).join() === "ZZMOCK,ZZMOCK2" && history[1].score === 200, history);
+
+    await as(GUEST, true);
+    const [{ t: ticket }] = await tx`select public.mock_ticket() as t`;
+    check("a guest with a mock gets a ticket", Boolean(ticket));
+    check("a guest cannot claim", (await tx`select public.mock_claim(${ticket}) as n`)[0].n === 0);
+    await as(MEMBER);
+    check("a mock the account has sat stays put", (await tx`select public.mock_claim(${ticket}) as n`)[0].n === 0);
+    await tx.unsafe("reset role");
+    await tx`delete from public.quiz_attempts where user_id = ${MEMBER}`;
+    await as(GUEST, true);
+    const [{ t: again }] = await tx`select public.mock_ticket() as t`;
+    await as(MEMBER);
+    check("the guest's mock moves to the account", (await tx`select public.mock_claim(${again}) as n`)[0].n === 1);
+    check("a ticket works once", (await tx`select public.mock_claim(${again}) as n`)[0].n === 0);
     throw new Rollback();
   });
 } catch (e) {

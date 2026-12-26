@@ -1,34 +1,56 @@
-/** This season's monthly mocks, kept here so the Practice card needs no database call. Only the December mock is free; the rest are Premium (the database enforces it: quizzes.premium_only). */
-
+/**
+ * This season's mocks, kept here so the screens need no database call to know the dates. The second and fourth
+ * weekends from January, and each replaces that weekend's community quiz. Who may sit one is the database's call
+ * (see the access rule in ../jambprep-design/monthly-mock/SPEC.md); `free` only marks the one open to all.
+ */
 export const MONTHLY_MOCKS = [
   { code: "MOCKDEC", title: "December mock", opens: "2026-12-26", closes: "2026-12-27", free: true },
-  { code: "MOCKJAN", title: "January mock", opens: "2027-01-23", closes: "2027-01-24", free: false },
-  { code: "MOCKFEB", title: "February mock", opens: "2027-02-27", closes: "2027-02-28", free: false },
-  { code: "MOCKMAR", title: "March mock", opens: "2027-03-27", closes: "2027-03-28", free: false },
+  { code: "MOCKJAN1", title: "9 January mock", opens: "2027-01-09", closes: "2027-01-10", free: false },
+  { code: "MOCKJAN2", title: "23 January mock", opens: "2027-01-23", closes: "2027-01-24", free: false },
+  { code: "MOCKFEB1", title: "13 February mock", opens: "2027-02-13", closes: "2027-02-14", free: false },
+  { code: "MOCKFEB2", title: "27 February mock", opens: "2027-02-27", closes: "2027-02-28", free: false },
 ] as const;
 
 const DAY = 24 * 60 * 60 * 1000;
 const at = (date: string, time: string) => Date.parse(`${date}T${time}+01:00`);
+const opensAt = (m: { opens: string }) => at(m.opens, "06:00:00");
+const closesAt = (m: { closes: string }) => at(m.closes, "22:00:00");
 
 export type MonthlyMockState = "soon" | "open" | "over";
 
-/** The mock to show on Practice: from 10 days before it opens until 7 days after it closes. */
+const withState = (mock: (typeof MONTHLY_MOCKS)[number], now: number) => ({
+  ...mock,
+  state: (now < opensAt(mock) ? "soon" : now < closesAt(mock) ? "open" : "over") as MonthlyMockState,
+});
+
+/** The mock to point a student to: the open one, then one just closed (for three days), then the next one. */
 export function monthlyMock(now = Date.now()) {
-  for (const mock of MONTHLY_MOCKS) {
-    const opens = at(mock.opens, "06:00:00");
-    const closes = at(mock.closes, "22:00:00");
-    if (now < opens - 10 * DAY || now > closes + 7 * DAY) continue;
-    const state: MonthlyMockState = now < opens ? "soon" : now < closes ? "open" : "over";
-    return { ...mock, state };
-  }
-  return null;
+  const mock =
+    MONTHLY_MOCKS.find((m) => now >= opensAt(m) && now < closesAt(m)) ??
+    MONTHLY_MOCKS.find((m) => now >= closesAt(m) && now < closesAt(m) + 3 * DAY) ??
+    MONTHLY_MOCKS.find((m) => now < opensAt(m)) ??
+    MONTHLY_MOCKS[MONTHLY_MOCKS.length - 1];
+  return withState(mock, now);
 }
 
-/** The mock whose board is on show: the latest one to open, so champions stay up until the next one starts. */
-export function boardMock(now = Date.now()) {
-  const opened = MONTHLY_MOCKS.filter((m) => now >= at(m.opens, "06:00:00")).at(-1);
-  const mock = opened ?? MONTHLY_MOCKS.find((m) => now >= at(m.opens, "06:00:00") - 10 * DAY);
-  if (!mock) return null;
-  const state: MonthlyMockState = now < at(mock.opens, "06:00:00") ? "soon" : now < at(mock.closes, "22:00:00") ? "open" : "over";
-  return { ...mock, state };
+/** The next mock still to open, or null after the last. */
+export function nextMock(now = Date.now()) {
+  const mock = MONTHLY_MOCKS.find((m) => now < opensAt(m));
+  return mock ? withState(mock, now) : null;
 }
+
+/** The months that have a mock, as "2026-12". */
+export const MOCK_MONTHS: string[] = [...new Set(MONTHLY_MOCKS.map((m) => m.opens.slice(0, 7)))];
+
+export const monthName = (month: string) => new Date(`${month}-15T12:00:00+01:00`).toLocaleDateString("en-NG", { month: "long", year: "numeric" });
+
+/** Months whose first mock has opened, latest first. */
+export const openedMonths = (now = Date.now()) => MOCK_MONTHS.filter((month) => MONTHLY_MOCKS.some((m) => m.opens.startsWith(month) && now >= opensAt(m))).reverse();
+
+/** The mock that takes a community week's place, given the week's Monday. */
+export function mockInWeek(from: string) {
+  const start = at(from, "00:00:00");
+  return MONTHLY_MOCKS.find((m) => opensAt(m) >= start && opensAt(m) < start + 7 * DAY) ?? null;
+}
+
+export const dayName = (date: string) => new Date(`${date}T12:00:00+01:00`).toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "long" });

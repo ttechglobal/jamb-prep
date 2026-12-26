@@ -29,12 +29,12 @@ export function CopyButton({ text, label, variant = "outline", className }: { te
 }
 
 /** Passing the quiz on to friends: they land on the same paper and the same leaderboard. */
-export function ShareQuiz({ message, link }: { message: string; link: string }) {
+export function ShareQuiz({ message, link, title = "Challenge your friends", line = "Send them this quiz and compare scores." }: { message: string; link: string; title?: string; line?: string }) {
   const text = `${message} ${link}`;
   return (
     <section aria-label="Share with friends" className="game-card p-4">
-      <h2 className="text-lg font-semibold">Challenge your friends</h2>
-      <p className="text-sm text-muted-foreground">Send them this quiz and compare scores.</p>
+      <h2 className="text-lg font-semibold">{title}</h2>
+      <p className="text-sm text-muted-foreground">{line}</p>
       <a href={whatsappShare(text)} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "xl", className: "mt-3 w-full" })}>
         <Share2 aria-hidden />
         Share on WhatsApp

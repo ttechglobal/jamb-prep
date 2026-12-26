@@ -1,5 +1,6 @@
 "use client";
 
+import { claimMock, guestMockTicket } from "@/lib/quiz/month";
 import type { AuthError, Session } from "@supabase/supabase-js";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -138,8 +139,12 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       },
 
       async login(email, password) {
+        // A guest who sat a mock takes it into the account they are signing in to.
+        const before = await currentSession();
+        const ticket = before?.user.is_anonymous ? await guestMockTicket() : null;
         const { data: signedIn, error } = await supabase().auth.signInWithPassword({ email, password });
         if (error) throw new Error(friendlyAuthError(error));
+        if (ticket) await claimMock(ticket);
         await load(signedIn.session);
       },
 

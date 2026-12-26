@@ -1,4 +1,5 @@
 import plan from "@/lib/community/plan-2026-27.json";
+import { mockInWeek } from "@/lib/quiz/monthly";
 
 /** The community's weeks, read from this season's plan: which quiz is current, and each subject's topic in it. */
 
@@ -37,7 +38,8 @@ export function activeQuiz(now = new Date()) {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(now);
   if (today < plan.weeks[0].from) return WARM_UP;
   const week = thisWeek(now);
-  return week ? { code: weekCode(week.week), heading: `Week ${week.week}: ${week.dates}`, topics: weekTopics(week.week) } : null;
+  // A monthly mock takes the weekend, so there is no community quiz that week.
+  return week && !mockInWeek(week.from) ? { code: weekCode(week.week), heading: `Week ${week.week}: ${week.dates}`, topics: weekTopics(week.week) } : null;
 }
 
 export function weekTopics(week: number) {

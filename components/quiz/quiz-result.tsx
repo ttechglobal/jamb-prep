@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { Confetti, Meter, Stars, SubjectIcon } from "@/components/game/game-ui";
 import { CommunityInvite, ShareQuiz } from "@/components/quiz/invite";
 import { MockBoard } from "@/components/quiz/mock-board";
+import { ShareScoreCard } from "@/components/quiz/score-card";
+import { usePremium } from "@/hooks/use-premium";
 import { AnswerReview } from "@/components/results/answer-review";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -53,6 +55,13 @@ function UnlockAnswers({ title, onDone }: { title: string; onDone: () => void })
       <Button type="submit" variant="gold" size="xl" className="w-full" disabled={busy}>
         {busy ? <Loader2 className="animate-spin" aria-label="Creating account" /> : "Create account"}
       </Button>
+      <p className="text-center text-sm text-gold-ink">
+        Have an account?{" "}
+        <Link href="/login" className="inline-block min-h-9 font-semibold underline">
+          Sign in
+        </Link>{" "}
+        and your score moves to it.
+      </p>
     </form>
   );
 }
@@ -92,6 +101,7 @@ export function QuizResultView({ info, result, board, inApp, onAnother, onRefres
   const closes = new Date(result.closesAt).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" });
   const open = info.state === "open";
   const { profile } = useAppState();
+  const premium = usePremium();
   const inside = inApp || !!profile;
   const score = info.openToAll ? (result.score ?? null) : null;
   const shown = score === null ? `${result.correct}/${result.total}` : `${score}/400`;
@@ -145,13 +155,24 @@ export function QuizResultView({ info, result, board, inApp, onAnother, onRefres
       {score !== null ? (
         <section aria-labelledby="next-title" className="rounded-3xl bg-brand-deep p-5 text-white">
           <h2 id="next-title" className="text-xl font-semibold text-balance">{mockAdvice(score)}</h2>
-          <p className="mt-1 text-sm text-white/80">Past questions with explanations, topics to study and full CBT mocks on JAMB Prep.</p>
+          <p className="mt-1 text-sm text-white/80">
+            {premium
+              ? "Well done, keep practising. Your dream score awaits you."
+              : profile
+                ? "Get Premium to practise thousands more questions before the next one."
+                : "Past questions with explanations, topics to study and full CBT mocks on JAMB Prep."}
+          </p>
           {/* A guest gets the account form just below instead, so there is one thing to do. */}
           {result.locked === "account" ? null : (
             <Link href={inside ? "/practice" : "/start"} className={buttonVariants({ variant: "gold", size: "xl", className: "mt-4 w-full" })}>
               {inside ? "Practise now" : "Start practising free"}
             </Link>
           )}
+          {profile && !premium ? (
+            <Link href="/upgrade" className={buttonVariants({ variant: "outline", size: "xl", className: "mt-2 w-full text-foreground" })}>
+              Get Premium
+            </Link>
+          ) : null}
         </section>
       ) : null}
 
@@ -208,6 +229,7 @@ export function QuizResultView({ info, result, board, inApp, onAnother, onRefres
       ) : null}
       {result.locked === "until_close" ? <p className="game-card p-4 text-sm">Answers and explanations open when the quiz closes: {closes}. Come back with the same link.</p> : null}
 
+      {score !== null ? <ShareScoreCard data={{ title: info.title, name: result.name, score, rank: result.rank }} /> : null}
       <ShareQuiz
         message={open ? `I scored ${shown} on ${info.title}${info.openToAll ? ` and came #${result.rank}` : ""}. Can you beat me?` : info.openToAll ? `I scored ${shown} on ${info.title}.` : "Take this week's 300+ Community quiz:"}
         link={`${window.location.origin}${open || info.openToAll ? `/quiz/${info.code}` : "/quiz"}`}

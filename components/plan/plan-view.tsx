@@ -37,6 +37,7 @@ import {
   type PlanWeek,
   type StudyPlan,
 } from "@/lib/plan/client";
+import { mockInWeek } from "@/lib/quiz/monthly";
 import { weekCode } from "@/lib/quiz/week";
 
 const DAY = 86_400_000;
@@ -198,7 +199,7 @@ function Week({ data, plan, week }: { data: PlanData; plan: StudyPlan; week: Pla
           Premium opens the other weeks, community quizzes and thousands of questions.
         </PremiumCard>
       )}
-      {isCurrent && !expired && week.week < 14 ? (
+      {isCurrent && !expired && week.week < 14 && !mockInWeek(week.from) ? (
         <LinkRow href={`/community/${weekCode(week.week)}`} icon={<Lock />} tint="bg-violet-soft text-violet" title="Community quiz" sub="Premium" />
       ) : null}
     </>
@@ -321,16 +322,18 @@ function Extras({ week, isCurrent }: { week: PlanWeek; isCurrent: boolean }) {
   }
   // The quiz opens on the Saturday, 8am in Lagos.
   const saturday = Date.parse(`${week.from}T08:00:00+01:00`) + 5 * DAY;
+  const mock = mockInWeek(week.from);
   return (
     <>
       <SectionLabel>Weekend extras</SectionLabel>
-      <LinkRow
+      {mock ? <LinkRow href="/community/mock" icon={<Trophy />} tint="bg-violet-soft text-violet" title={mock.title} sub="This weekend" /> : null}
+      {mock ? null : <LinkRow
         href={`/community/${weekCode(week.week)}`}
         icon={<Users />}
         tint="bg-violet-soft text-violet"
         title="Community quiz"
         sub={today < saturday ? "Opens Saturday" : "Open now"}
-      />
+      />}
       {week.english ? <LinkRow href="/games" icon={<BookOpen />} tint="bg-sky-soft text-sky" title={`English: ${week.english}`} sub="A quick game" /> : null}
       {week.mock ? <LinkRow href="/community" icon={<Trophy />} tint="bg-violet-soft text-violet" title={week.mock} sub="This weekend" /> : null}
     </>
