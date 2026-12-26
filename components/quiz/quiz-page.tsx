@@ -15,7 +15,7 @@ import { QuizRunner } from "@/components/quiz/quiz-runner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAppState } from "@/lib/app-state";
-import { type LeaderRow, type QuizAccess, type QuizAttempt, type QuizInfo, type QuizResult, cleanQuizCode, quizAccess, quizInfo, quizLeaderboard, quizResult, startQuiz } from "@/lib/quiz/client";
+import { type LeaderRow, type QuizAccess, type QuizAttempt, type QuizInfo, type QuizResult, cleanQuizCode, quizAccess, quizInfo, quizLeaderboard, quizResult, setQuizCourse, startQuiz } from "@/lib/quiz/client";
 import { activeQuiz, topicFor } from "@/lib/quiz/week";
 import { cn } from "@/lib/utils";
 
@@ -161,6 +161,7 @@ function Join({ info, base, defaultName, mine, onStart, onResult }: JoinProps) {
   const englishFirst = [...info.subjects].sort((a, b) => Number(b.id === "english") - Number(a.id === "english"));
   const subjects = weekly ? offered(info, mine) : open ? englishFirst : info.subjects;
   const [name, setName] = useState(defaultName);
+  const [course, setCourse] = useState("");
   // A weekly quiz starts on the first subject still to take. A mock starts with English and the student's own.
   const [picked, setPicked] = useState(() => {
     const own = subjects
@@ -177,7 +178,9 @@ function Join({ info, base, defaultName, mine, onStart, onResult }: JoinProps) {
   async function start() {
     setBusy(true);
     try {
-      onStart(await startQuiz(info.code, name, picked));
+      const attempt = await startQuiz(info.code, name, picked);
+      if (open && course.trim()) void setQuizCourse(info.code, course).catch(() => {});
+      onStart(attempt);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't start. Try again.");
       setBusy(false);
@@ -215,6 +218,13 @@ function Join({ info, base, defaultName, mine, onStart, onResult }: JoinProps) {
             <label htmlFor="quiz-name" className="mb-1.5 block text-sm font-semibold">Your name</label>
             <Input id="quiz-name" placeholder="As friends will see it" maxLength={30} className="h-12 text-base" value={name} onChange={(e) => setName(e.target.value)} />
           </div>
+          {open ? (
+            <div>
+              <label htmlFor="quiz-course" className="mb-1.5 block text-sm font-semibold">Course you want to study (optional)</label>
+              <Input id="quiz-course" placeholder="e.g. Medicine" maxLength={60} className="h-12 text-base" value={course} onChange={(e) => setCourse(e.target.value)} />
+              <p className="mt-1.5 text-sm text-muted-foreground">Your name, course and score appear on the public mock ranking.</p>
+            </div>
+          ) : null}
           <fieldset>
             <legend className="mb-2 text-sm font-semibold">
               {weekly ? "Choose one subject" : info.subjects.length === 1 ? "Subject" : open ? `Use of English and ${need - 1} more` : `Choose up to ${info.maxSubjects} subjects`}
@@ -293,7 +303,13 @@ function Join({ info, base, defaultName, mine, onStart, onResult }: JoinProps) {
               ) : null}
             </>
           )}
-          {open ? null : <CommunityInvite inApp={base === "/community"} />}
+          {open ? (
+            <Link href={base === "/community" ? "/community/mock" : "/mock"} className={buttonVariants({ variant: "outline", size: "xl", className: "w-full" })}>
+              See the mock ranking
+            </Link>
+          ) : (
+            <CommunityInvite inApp={base === "/community"} />
+          )}
         </>
       )}
     </>

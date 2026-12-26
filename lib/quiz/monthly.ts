@@ -23,3 +23,12 @@ export function monthlyMock(now = Date.now()) {
   }
   return null;
 }
+
+/** The mock whose board is on show: the latest one to open, so champions stay up until the next one starts. */
+export function boardMock(now = Date.now()) {
+  const opened = MONTHLY_MOCKS.filter((m) => now >= at(m.opens, "06:00:00")).at(-1);
+  const mock = opened ?? MONTHLY_MOCKS.find((m) => now >= at(m.opens, "06:00:00") - 10 * DAY);
+  if (!mock) return null;
+  const state: MonthlyMockState = now < at(mock.opens, "06:00:00") ? "soon" : now < at(mock.closes, "22:00:00") ? "open" : "over";
+  return { ...mock, state };
+}

@@ -60,6 +60,8 @@ export interface QuizResult {
 export interface LeaderRow {
   rank: number;
   name: string;
+  /** The course a mock entrant wants to study, if they gave one. */
+  course?: string | null;
   correct: number;
   total: number;
   score?: number | null;
@@ -96,6 +98,11 @@ export async function startQuiz(code: string, name: string, subjectIds: string[]
   await ensureSession();
   return rpc<QuizAttempt>("quiz_start", { p_code: code, p_name: name, p_subject_ids: subjectIds });
 }
+
+/** Shown under the name on a mock board. Best effort: it never holds up the paper. */
+export const setQuizCourse = async (code: string, course: string) => {
+  await supabase().rpc("quiz_set_course", { p_code: code, p_course: course });
+};
 
 // `subjectId` names the sitting of a weekly quiz. A mock has one sitting and passes none.
 export const saveQuiz = (code: string, answers: Record<string, OptionKey>, submit: boolean, subjectId: string | null) =>

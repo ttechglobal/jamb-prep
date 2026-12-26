@@ -7,6 +7,7 @@ import { LaunchVideo } from "@/components/landing/launch-video";
 import { StartPractisingButton } from "@/components/landing/start-practising-button";
 import { PostCard } from "@/components/blog/post-card";
 import { LandingInstall } from "@/components/apk/landing-install";
+import { LandingMock } from "@/components/landing/mock-section";
 import { buttonVariants } from "@/components/ui/button";
 import { POSTS } from "@/lib/blog/posts";
 import { cn } from "@/lib/utils";
@@ -101,6 +102,8 @@ export function LandingPage({ from = null }: { from?: string | null }) {
       </div>
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4">
+        <LandingMock />
+
         <section aria-labelledby="video-title" className="grid items-center gap-6 py-10 lg:grid-cols-2 lg:gap-14 lg:py-16">
           <div className="lg:order-2">
             <h2 id="video-title" className="text-3xl font-semibold leading-tight lg:text-4xl">

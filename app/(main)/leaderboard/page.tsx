@@ -77,6 +77,16 @@ export default function RanksPage() {
 
   return (
     <div className="mx-auto max-w-xl">
+      <Link href="/community/mock" className="game-card game-tap mb-3 flex items-center gap-3 p-4 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gold-soft text-gold-edge">
+          <Trophy className="size-5" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-display font-semibold leading-tight">Monthly mock ranking</span>
+          <span className="block text-sm text-muted-foreground">Scores out of 400, apart from XP.</span>
+        </span>
+        <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+      </Link>
       <Leaderboard />
     </div>
   );

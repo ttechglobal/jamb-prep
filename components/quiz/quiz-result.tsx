@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Confetti, Meter, Stars, SubjectIcon } from "@/components/game/game-ui";
 import { CommunityInvite, ShareQuiz } from "@/components/quiz/invite";
+import { MockBoard } from "@/components/quiz/mock-board";
 import { AnswerReview } from "@/components/results/answer-review";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,7 +17,7 @@ import { toSessionResult } from "@/lib/quiz/session";
 import { cn } from "@/lib/utils";
 
 /** Sign-up on the result page itself. It upgrades the guest in place, so the score stays theirs. */
-function UnlockAnswers({ onDone }: { onDone: () => void }) {
+function UnlockAnswers({ title, onDone }: { title: string; onDone: () => void }) {
   const { register } = useAppState();
   const [who, setWho] = useState("");
   const [password, setPassword] = useState("");
@@ -44,7 +45,7 @@ function UnlockAnswers({ onDone }: { onDone: () => void }) {
   return (
     <form onSubmit={submit} className="space-y-3 rounded-2xl border-2 border-b-[5px] border-gold-edge bg-gold-soft p-4">
       <h2 className="flex items-center gap-2 text-lg font-semibold text-gold-ink">
-        <Lock className="size-5 shrink-0" aria-hidden /> Create a free account to see your answers
+        <Lock className="size-5 shrink-0" aria-hidden /> {title}
       </h2>
       <Input aria-label="Phone number or email" placeholder="Phone number or email" className="bg-card" value={who} onChange={(e) => setWho(e.target.value)} />
       <Input aria-label="Password" type="password" placeholder="Password (8 or more characters)" autoComplete="new-password" className="bg-card" value={password} onChange={(e) => setPassword(e.target.value)} />
@@ -57,6 +58,13 @@ function UnlockAnswers({ onDone }: { onDone: () => void }) {
 }
 
 const HEADLINES = ["Keep going!", "Good effort!", "Great work!", "Excellent!"];
+
+/** The line under a mock score, out of 400. */
+function mockAdvice(score: number) {
+  if (score >= 280) return "A strong score. Keep practising to hold it and climb.";
+  if (score >= 200) return "Good work. A little practice every day can take you higher.";
+  return "Keep practising. The topics you missed are where your next marks are.";
+}
 
 function formatDuration(sec: number) {
   const m = Math.floor(sec / 60);
@@ -124,6 +132,26 @@ export function QuizResultView({ info, result, board, inApp, onAnother, onRefres
         ))}
       </ul>
 
+      {score !== null ? (
+        <section aria-labelledby="next-title" className="rounded-3xl bg-brand-deep p-5 text-white">
+          <h2 id="next-title" className="text-xl font-semibold text-balance">{mockAdvice(score)}</h2>
+          <p className="mt-1 text-sm text-white/80">Past questions with explanations, topics to study and full CBT mocks on JAMB Prep.</p>
+          {/* A guest gets the account form just below instead, so there is one thing to do. */}
+          {result.locked === "account" ? null : (
+            <Link href={inside ? "/practice" : "/start"} className={buttonVariants({ variant: "gold", size: "xl", className: "mt-4 w-full" })}>
+              {inside ? "Practise now" : "Start practising free"}
+            </Link>
+          )}
+        </section>
+      ) : null}
+
+      {result.locked === "account" ? (
+        <UnlockAnswers
+          title={info.openToAll && open ? `Create a free account to keep your score. Answers open ${closes}.` : "Create a free account to see your answers"}
+          onDone={onRefresh}
+        />
+      ) : null}
+
       {weak.length ? (
         <section aria-labelledby="weak-title" className="game-card p-4">
           <h2 id="weak-title" className="text-lg font-semibold">Topics to work on</h2>
@@ -157,16 +185,6 @@ export function QuizResultView({ info, result, board, inApp, onAnother, onRefres
         </section>
       ) : null}
 
-      {info.openToAll && !inside ? (
-        <section aria-labelledby="prepare-title" className="rounded-3xl bg-brand-deep p-5 text-white">
-          <h2 id="prepare-title" className="text-xl font-semibold">Prepare for JAMB with JAMB Prep</h2>
-          <p className="mt-1 text-sm text-white/80">Past questions with explanations, topics to study and full CBT mocks.</p>
-          <Link href="/start" className={buttonVariants({ variant: "gold", size: "xl", className: "mt-4 w-full" })}>
-            Start practising free
-          </Link>
-        </section>
-      ) : null}
-
       {onAnother ? (
         <Button size="xl" className="w-full" onClick={onAnother}>
           Take another subject
@@ -178,24 +196,27 @@ export function QuizResultView({ info, result, board, inApp, onAnother, onRefres
           Review answers
         </Button>
       ) : null}
-      {result.locked === "account" ? <UnlockAnswers onDone={onRefresh} /> : null}
       {result.locked === "until_close" ? <p className="game-card p-4 text-sm">Answers and explanations open when the quiz closes: {closes}. Come back with the same link.</p> : null}
 
       <ShareQuiz
-        message={open ? `I scored ${shown} on ${info.title}. Can you beat me?` : info.openToAll ? `I scored ${shown} on ${info.title}.` : "Take this week's 300+ Community quiz:"}
+        message={open ? `I scored ${shown} on ${info.title}${info.openToAll ? ` and came #${result.rank}` : ""}. Can you beat me?` : info.openToAll ? `I scored ${shown} on ${info.title}.` : "Take this week's 300+ Community quiz:"}
         link={`${window.location.origin}${open || info.openToAll ? `/quiz/${info.code}` : "/quiz"}`}
       />
 
       <section aria-labelledby="board-title" className="game-card p-4">
         <h2 id="board-title" className="text-lg font-semibold">Leaderboard</h2>
-        <ol className="mt-1 divide-y">
-          {board.map((r, i) => (
-            <li key={i} className={cn("flex justify-between gap-3 py-2 text-sm", r.me && "font-semibold text-primary")}>
-              <span className="min-w-0 truncate">{r.rank}. {r.name}</span>
-              <span className="tabular-nums">{info.openToAll ? r.score : `${r.correct}/${r.total}`}</span>
-            </li>
-          ))}
-        </ol>
+        {info.openToAll ? (
+          <MockBoard rows={board} />
+        ) : (
+          <ol className="mt-1 divide-y">
+            {board.map((r, i) => (
+              <li key={i} className={cn("flex justify-between gap-3 py-2 text-sm", r.me && "font-semibold text-primary")}>
+                <span className="min-w-0 truncate">{r.rank}. {r.name}</span>
+                <span className="tabular-nums">{`${r.correct}/${r.total}`}</span>
+              </li>
+            ))}
+          </ol>
+        )}
       </section>
 
       {info.openToAll ? null : <CommunityInvite inApp={inApp} />}

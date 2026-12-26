@@ -6,6 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const latest = POSTS.map((p) => p.updated).sort().at(-1);
   return [
     { url: SITE },
+    { url: `${SITE}/mock` },
     { url: `${SITE}/blog`, lastModified: latest },
     ...POSTS.map((p) => ({ url: `${SITE}/blog/${p.slug}`, lastModified: p.updated })),
     { url: `${SITE}/privacy` },
