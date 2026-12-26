@@ -23,6 +23,7 @@
     "literature:publish": "node --env-file=.env.local scripts/literature-publish.mjs",
     "quiz:create": "node --env-file=.env.local scripts/quiz-create.mjs",
     "db:test:mock-board": "node --env-file=.env.local supabase/tests/mock-board.test.mjs",
+    "db:test:mock-resume": "node --env-file=.env.local supabase/tests/mock-resume.test.mjs",
     "db:test:games": "node --env-file=.env.local supabase/tests/games.test.mjs",
     "db:test:path": "node --env-file=.env.local supabase/tests/path.test.mjs",
     "db:test:offline": "node --env-file=.env.local supabase/tests/offline.test.mjs",

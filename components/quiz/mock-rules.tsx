@@ -1,12 +1,13 @@
 "use client";
 
-import { AppWindow, Clock, Copy, Loader2, Play } from "lucide-react";
+import { AppWindow, Clock, Copy, Loader2, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /** What a student agrees to before the clock starts. */
 export function MockRules({ title, questions, minutes, busy, onStart, onBack }: { title: string; questions: number; minutes: number; busy: boolean; onStart: () => void; onBack: () => void }) {
   const rules = [
-    { icon: Clock, head: `${questions} questions in ${minutes} minutes`, text: "One attempt. The timer does not pause." },
+    { icon: Clock, head: `${questions} questions in ${minutes} minutes`, text: "One attempt." },
+    { icon: RotateCcw, head: "You can leave and continue", text: "Close the page and your time stops. Open the mock again on this phone and browser before it closes to carry on." },
     { icon: AppWindow, head: "Stay on this page", text: "Every time you open another tab or app it is counted and shown on your result. Your mock carries on." },
     { icon: Copy, head: "No copying", text: "Copying and selecting text are off during the mock." },
   ];

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useExamWatch } from "@/components/quiz/use-exam-watch";
 import { type SessionHost, SessionRunner } from "@/components/session/session-runner";
 import type { OptionKey } from "@/lib/content/types";
@@ -30,6 +30,30 @@ export function QuizRunner({ info, attempt, leaveHref, onDone }: { info: QuizInf
   // A monthly mock counts the times it is left and has copying off. A community quiz does not.
   const left = useExamWatch(info.code, !!info.openToAll);
 
+  // A monthly mock can be left and continued, and its clock stops while it is not running. The page checks in
+  // each minute; after the device has slept or frozen the page, it reloads to pick up the time really left.
+  const seen = useRef<number | null>(null);
+  const slept = () => navigator.onLine && seen.current !== null && Date.now() - seen.current > 90_000;
+
+  useEffect(() => {
+    if (!info.openToAll) return;
+    seen.current = Date.now();
+    const beat = () => {
+      if (slept()) return window.location.reload();
+      seen.current = Date.now();
+      saveQuiz(info.code, answers.current, false, sitting).catch(() => {});
+    };
+    const woke = () => {
+      if (document.visibilityState === "visible" && slept()) window.location.reload();
+    };
+    const timer = setInterval(beat, 60_000);
+    document.addEventListener("visibilitychange", woke);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", woke);
+    };
+  }, [info.code, info.openToAll, sitting]);
+
   const host: SessionHost = {
     title: info.openToAll ? "JAMB Prep mock" : info.kind === "mock" ? "Community mock" : "Community quiz",
     subtitle: left ? `Left ${left} ${left === 1 ? "time" : "times"}` : info.title,
@@ -39,6 +63,11 @@ export function QuizRunner({ info, attempt, leaveHref, onDone }: { info: QuizInf
       if ((await saveQuiz(info.code, answers.current, false, sitting)).submitted) throw new SessionClosedError();
     },
     async submit() {
+      // The clock on screen ran on while the device slept. Fetch the real one before handing anything in.
+      if (info.openToAll && slept() && Date.now() >= endsAt) {
+        window.location.reload();
+        await new Promise(() => {});
+      }
       for (;;) {
         try {
           await saveQuiz(info.code, answers.current, true, sitting);
