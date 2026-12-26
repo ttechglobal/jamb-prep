@@ -149,8 +149,8 @@ function Detail({ term, value }: { term: string; value: string }) {
 
 function Back({ toPractice }: { toPractice?: boolean }) {
   return (
-    <Link href="/practice" className="mb-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-muted-foreground hover:text-foreground">
-      <ArrowLeft className="size-4" aria-hidden /> {toPractice ? "Practice" : "My plan"}
+    <Link href={toPractice ? "/community/mock" : "/practice"} className="mb-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-muted-foreground hover:text-foreground">
+      <ArrowLeft className="size-4" aria-hidden /> {toPractice ? "Monthly mock" : "My plan"}
     </Link>
   );
 }

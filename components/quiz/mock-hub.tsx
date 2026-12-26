@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, Loader2, Play, Share2 } from "lucide-react";
+import { ArrowLeft, ChevronRight, Loader2, Play, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
-import { ComeBack, MonthSwitch, Places, SeasonDates } from "@/components/quiz/leaderboard";
+import { ComeBack, MonthSwitch, NextMock, Places } from "@/components/quiz/leaderboard";
 import { Podium, useMockMonth } from "@/components/quiz/mock-board";
 import { timeLeft, useMockDates } from "@/components/quiz/mock-home";
 import { ShareScoreCard } from "@/components/quiz/score-card";
@@ -129,12 +129,23 @@ export function MockHub() {
 
   if (!dates || !month) return <Loader2 className="mx-auto size-6 animate-spin text-muted-foreground" aria-label="Loading" />;
 
-  const { current, next, months, hoursLeft, states } = dates;
+  const { current, next, months, hoursLeft } = dates;
   const taken = mocks?.some((m) => m.code === current.code);
   const open = current.state === "open";
 
+  const action = (
+    <Link href={open || taken ? `/community/${current.code}` : "/practice"} className={buttonVariants({ variant: "gold", size: "xl", className: "w-full" })}>
+      {open && !taken ? <Play className="fill-current" aria-hidden /> : null}
+      {taken ? "See my result" : open ? "Take the JAMB mock" : "Practise for the next mock"}
+    </Link>
+  );
+
   return (
+    // On a phone the page is on its own: no app bars, a way back, and the one button pinned to the bottom.
     <div className="space-y-3">
+      <Link href="/practice" className="-mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="size-4" aria-hidden /> Practice
+      </Link>
       <header className="flex max-w-xl items-center gap-3">
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-semibold leading-tight">Monthly mock</h1>
@@ -142,10 +153,7 @@ export function MockHub() {
             {open ? `${current.title} is live · ${timeLeft(hoursLeft)}` : next ? `Next: ${dayName(next.opens)}` : `${current.title} has closed`}
           </p>
         </div>
-        <Link href={`/community/${current.code}`} className={buttonVariants({ variant: "gold", size: "lg", className: "shrink-0" })}>
-          {open && !taken ? <Play className="fill-current" aria-hidden /> : null}
-          {taken ? "My result" : open ? "Take it" : "Details"}
-        </Link>
+        <div className="shrink-0 max-sm:hidden">{action}</div>
       </header>
 
       <div role="tablist" aria-label="Monthly mock" className="grid max-w-xl grid-cols-2 gap-1 rounded-2xl bg-muted p-1">
@@ -187,7 +195,7 @@ export function MockHub() {
             <div className="rounded-3xl border border-border bg-card p-3">
               {locked ? <ComeBack month={month} /> : <Places key={month} data={data} failed={failed} />}
             </div>
-            <SeasonDates states={states} />
+            {next && !locked && (taken || !open) ? <NextMock opens={next.opens} /> : null}
           </div>
           <Link href={`/mock/${month}`} className={buttonVariants({ variant: "outline", size: "lg", className: "mt-3 w-full lg:hidden" })}>
             <Share2 aria-hidden /> Open the page to share
@@ -197,10 +205,15 @@ export function MockHub() {
         <div className="max-w-xl space-y-3">
           {mocks?.length ? <Mine mocks={mocks} /> : null}
           {mocks && !mocks.length ? <p className="game-card p-4 text-sm">Your scores, speed and topics to work on appear here after your first mock.</p> : null}
+          {next && (taken || !open) ? <NextMock opens={next.opens} /> : null}
           {!mocks && !mocksFailed ? <Loader2 className="mx-auto size-6 animate-spin text-muted-foreground" aria-label="Loading" /> : null}
           {mocksFailed ? <p className="game-card p-4 text-sm">Couldn&apos;t load your mocks. Refresh to try again.</p> : null}
         </div>
       )}
+
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-card px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgb(0_0_0/0.08)] sm:hidden">
+        {action}
+      </div>
     </div>
   );
 }

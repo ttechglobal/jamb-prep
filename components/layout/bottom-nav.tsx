@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { isFocusedPage } from "@/lib/games/session-route";
+import { isFocusedPage, isMockPage } from "@/lib/games/session-route";
 import { cn } from "@/lib/utils";
 
 const INK = "#1F2937";
@@ -87,7 +87,7 @@ export const isTabActive = (href: string, pathname: string) =>
 
 export function BottomNav() {
   const pathname = usePathname();
-  if (isFocusedPage(pathname)) return null;
+  if (isFocusedPage(pathname) || isMockPage(pathname)) return null;
 
   return (
     <nav

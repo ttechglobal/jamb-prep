@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Loader2, Play, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/logo";
-import { ComeBack, MonthSwitch, Places, SeasonDates } from "@/components/quiz/leaderboard";
+import { ComeBack, MonthSwitch, NextMock, Places } from "@/components/quiz/leaderboard";
 import { Podium, useMockMonth } from "@/components/quiz/mock-board";
 import { ShareScoreCard, ShareSheet } from "@/components/quiz/score-card";
 import { buttonVariants } from "@/components/ui/button";
@@ -12,14 +12,12 @@ import { MONTHLY_MOCKS, dayName, monthName, monthlyMock, nextMock, openedMonths 
 
 /** Today's date is only known in the browser. */
 export function useMockDates() {
-  const [dates, setDates] = useState<{ current: ReturnType<typeof monthlyMock>; next: ReturnType<typeof nextMock>; months: string[]; hoursLeft: number; states: string[] } | null>(null);
+  const [dates, setDates] = useState<{ current: ReturnType<typeof monthlyMock>; next: ReturnType<typeof nextMock>; months: string[]; hoursLeft: number } | null>(null);
   useEffect(() => {
     const timer = setTimeout(() => {
       const current = monthlyMock();
-      const now = Date.now();
-      const states = MONTHLY_MOCKS.map((m) => (now < Date.parse(`${m.opens}T06:00:00+01:00`) ? "soon" : now < Date.parse(`${m.closes}T22:00:00+01:00`) ? "open" : "over"));
       const hoursLeft = Math.max(1, Math.ceil((Date.parse(`${current.closes}T22:00:00+01:00`) - Date.now()) / 3_600_000));
-      setDates({ current, next: nextMock(), months: openedMonths(), hoursLeft, states });
+      setDates({ current, next: nextMock(), months: openedMonths(), hoursLeft });
     }, 0);
     return () => clearTimeout(timer);
   }, []);
@@ -44,7 +42,7 @@ export function MockHome({ month: asked }: { month?: string }) {
     );
   }
 
-  const { current, next, months, hoursLeft, states } = dates;
+  const { current, next, months, hoursLeft } = dates;
   const open = current.state === "open" && current.opens.startsWith(month);
   const me = data?.me ?? null;
   const top = data?.rows[0]?.score ?? null;
@@ -124,9 +122,11 @@ export function MockHome({ month: asked }: { month?: string }) {
           <section aria-label="Places" className="rounded-t-3xl bg-card p-3 lg:rounded-3xl lg:border lg:p-4">
             {locked ? <ComeBack month={month} /> : <Places key={month} data={data} failed={failed} />}
           </section>
-          <div className="px-3 pt-3 lg:px-0">
-            <SeasonDates states={states} />
-          </div>
+          {next && !locked && (me || current.state !== "open") ? (
+            <div className="px-3 pt-3 lg:px-0">
+              <NextMock opens={next.opens} />
+            </div>
+          ) : null}
         </div>
       </main>
 

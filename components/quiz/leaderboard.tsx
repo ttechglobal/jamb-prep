@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { CalendarDays, ChevronDown, Lock } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MockBoard } from "@/components/quiz/mock-board";
 import { Button } from "@/components/ui/button";
 import type { MockMonth } from "@/lib/quiz/month";
@@ -15,16 +15,23 @@ const short = (date: string, options: Intl.DateTimeFormatOptions) => new Date(`$
 
 /** Every month of the season, on a dark background. A month not yet open says when it starts. Links without `onPick`. */
 export function MonthSwitch({ month, opened, onPick }: { month: string; opened: string[]; onPick?: (month: string) => void }) {
+  // About three months are in view; the rest are a swipe away. The chosen one is brought into view.
+  const strip = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = strip.current;
+    const on = nav?.children[MOCK_MONTHS.indexOf(month)] as HTMLElement | undefined;
+    if (nav && on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
+  }, [month]);
   return (
-    <nav aria-label="Month" className="flex gap-1 rounded-2xl bg-black/25 p-1">
+    <nav ref={strip} aria-label="Month" className="relative flex snap-x gap-1 overflow-x-auto rounded-2xl bg-black/25 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {MOCK_MONTHS.map((m) => {
         const name = short(`${m}-15`, { month: "short" });
         const on = m === month;
         const locked = !opened.includes(m);
         const first = MONTHLY_MOCKS.find((mock) => mock.opens.startsWith(m))!.opens;
         const className = cn(
-          "flex h-12 min-w-0 flex-1 flex-col items-center justify-center rounded-xl font-display font-semibold leading-none",
-          on ? "bg-white text-brand-deep shadow-md" : locked ? "text-white/65 hover:bg-white/10" : "text-white hover:bg-white/10",
+          "flex h-12 min-w-0 shrink-0 grow basis-[28%] snap-start flex-col items-center justify-center rounded-xl font-display font-semibold leading-none",
+          on ? "bg-white text-brand-deep shadow-md" : locked ? "bg-white/10 text-white/65 hover:bg-white/20" : "bg-white/10 text-white hover:bg-white/20",
         );
         const label = (
           <>
@@ -53,6 +60,19 @@ export function MonthSwitch({ month, opened, onPick }: { month: string; opened: 
 
 const longDay = (date: string) => short(date, { weekday: "long", day: "numeric", month: "long" });
 
+/** The one date still ahead, for someone who has finished or has nothing open to take. */
+export function NextMock({ opens }: { opens: string }) {
+  return (
+    <p className="flex items-center gap-3 rounded-3xl border border-border bg-card p-4">
+      <CalendarDays className="size-5 shrink-0 text-primary" aria-hidden />
+      <span>
+        <span className="block text-sm text-muted-foreground">Next mock</span>
+        <span className="font-display text-lg font-semibold">{longDay(opens)}</span>
+      </span>
+    </p>
+  );
+}
+
 /** What a month that has not opened shows in place of the places. */
 export function ComeBack({ month }: { month: string }) {
   const days = MONTHLY_MOCKS.filter((m) => m.opens.startsWith(month)).map((m) => longDay(m.opens));
@@ -66,31 +86,6 @@ export function ComeBack({ month }: { month: string }) {
         {days.length > 1 ? `${monthName(month)} has two mocks: ${days.join(" and ")}.` : `The ${monthName(month)} mock opens then.`} Your name could be at the top.
       </p>
     </div>
-  );
-}
-
-/** Every mock of the season and where it stands. */
-export function SeasonDates({ states }: { states: string[] }) {
-  return (
-    <section aria-labelledby="season-title" className="rounded-3xl border border-border bg-card p-4">
-      <h2 id="season-title" className="flex items-center gap-2 text-lg font-semibold">
-        <CalendarDays className="size-5 text-primary" aria-hidden /> Mock dates
-      </h2>
-      <ul className="mt-1 divide-y">
-        {MONTHLY_MOCKS.map((mock, i) => (
-          <li key={mock.code} className="flex min-h-12 items-center justify-between gap-3">
-            <span className={cn("font-semibold", states[i] === "over" && "text-muted-foreground")}>{longDay(mock.opens)}</span>
-            {states[i] === "open" ? (
-              <span className="rounded-full bg-success-soft px-2.5 py-0.5 text-sm font-semibold text-primary">Live</span>
-            ) : states[i] === "over" ? (
-              <span className="text-sm text-muted-foreground">Done</span>
-            ) : states.indexOf("soon") === i ? (
-              <span className="rounded-full bg-gold-soft px-2.5 py-0.5 text-sm font-semibold text-gold-ink">Next</span>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 

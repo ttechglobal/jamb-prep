@@ -12,6 +12,7 @@ import { AnswerReview } from "@/components/results/answer-review";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAppState } from "@/lib/app-state";
+import { COMMUNITY_JOIN_URL } from "@/lib/community/links";
 import { normalisePhone, phoneToEmail } from "@/lib/auth/phone";
 import { subjectStyle } from "@/lib/game/subject-style";
 import { type LeaderRow, type QuizInfo, type QuizResult, quizLeave } from "@/lib/quiz/client";
@@ -181,6 +182,15 @@ export function QuizResultView({ info, result, board, inApp, onAnother, onRefres
           title={info.openToAll && open ? `Create a free account to keep your score. Answers open ${closes}.` : "Create a free account to see your answers"}
           onDone={onRefresh}
         />
+      ) : null}
+
+      {/* A quiet line: the score and the account come first. */}
+      {info.openToAll ? (
+        <p className="text-center">
+          <a href={COMMUNITY_JOIN_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">
+            Join the 300+ Community
+          </a>
+        </p>
       ) : null}
 
       {weak.length ? (

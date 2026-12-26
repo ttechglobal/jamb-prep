@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { isFocusedPage } from "@/lib/games/session-route";
+import { isFocusedPage, isMockPage } from "@/lib/games/session-route";
 import { Logo } from "@/components/brand/logo";
 import { StreakPill, XpPill } from "@/components/game/game-ui";
 import { useAppState } from "@/lib/app-state";
@@ -26,7 +26,7 @@ export function AppHeader() {
   if (isFocusedPage(pathname)) return null;
 
   return (
-    <header className="sticky top-0 z-30 border-b-2 bg-background/95 backdrop-blur">
+    <header className={cn("sticky top-0 z-30 border-b-2 bg-background/95 backdrop-blur", isMockPage(pathname) && "max-sm:hidden")}>
       <div className="mx-auto flex h-15 max-w-5xl items-center gap-5 px-4">
         <Logo href={HOME_HREF} compact className="lg:hidden" />
         <nav aria-label="Main" className="hidden items-center gap-1 sm:flex lg:hidden">

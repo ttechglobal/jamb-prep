@@ -1,6 +1,6 @@
 /**
  * This season's mocks, kept here so the screens need no database call to know the dates. The second and fourth
- * weekends from January, and each replaces that weekend's community quiz. Who may sit one is the database's call
+ * weekends from January, then the second weekend of March before UTME, and each replaces that weekend's community quiz. Who may sit one is the database's call
  * (see the access rule in ../jambprep-design/monthly-mock/SPEC.md); `free` only marks the one open to all.
  */
 export const MONTHLY_MOCKS = [
@@ -9,6 +9,7 @@ export const MONTHLY_MOCKS = [
   { code: "MOCKJAN2", title: "23 January mock", opens: "2027-01-23", closes: "2027-01-24", free: false },
   { code: "MOCKFEB1", title: "13 February mock", opens: "2027-02-13", closes: "2027-02-14", free: false },
   { code: "MOCKFEB2", title: "27 February mock", opens: "2027-02-27", closes: "2027-02-28", free: false },
+  { code: "MOCKMAR1", title: "13 March mock", opens: "2027-03-13", closes: "2027-03-14", free: false },
 ] as const;
 
 const DAY = 24 * 60 * 60 * 1000;

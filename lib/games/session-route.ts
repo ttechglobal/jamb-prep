@@ -16,4 +16,7 @@ export const isReadingSession = (pathname: string) => /^\/read\/(?!subject(\/|$)
 const isMoment = (pathname: string) => /^\/(plan\/(ready|done)|upgrade)$/.test(pathname);
 
 /** Any page that takes over the screen. */
+/** The monthly mock inside the app: no bars on a phone, so the mock has the whole screen. */
+export const isMockPage = (pathname: string) => /^\/community\/mock/i.test(pathname);
+
 export const isFocusedPage = (pathname: string) => isGameSession(pathname) || isReadingSession(pathname) || isMoment(pathname);
