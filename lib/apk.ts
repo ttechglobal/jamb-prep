@@ -5,7 +5,7 @@
  * NEXT_PUBLIC_APK_URL and NEXT_PUBLIC_APK_SIZE override both, for a file hosted somewhere else.
  */
 export const APK_URL = (process.env.NEXT_PUBLIC_APK_URL ?? "/jambprep.apk").trim();
-export const APK_SIZE = (process.env.NEXT_PUBLIC_APK_SIZE ?? "29 MB").trim();
+export const APK_SIZE = (process.env.NEXT_PUBLIC_APK_SIZE ?? "30 MB").trim();
 /**
  * Screenshot of the virus-scan result for the app file, shown on the install page. Put the image in public/install/
  * and set this to its path, for example "/install/scan.png". While it is empty, nothing is shown.
