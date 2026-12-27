@@ -103,7 +103,6 @@ export function QuizPage({ inApp = false }: { inApp?: boolean }) {
           board={screen.board}
           inApp={inApp}
           onAnother={another ? () => setScreen({ at: "join", info }) : null}
-          onRefresh={() => void load(screen.result.bySubject[0]?.id)}
         />
       </>
     );

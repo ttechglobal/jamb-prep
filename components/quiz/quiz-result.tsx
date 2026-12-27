@@ -1,8 +1,8 @@
 "use client";
 
-import { ChevronRight, ClipboardCheck, Clock, Loader2, Lock, Target, Trophy } from "lucide-react";
+import { ChevronRight, ClipboardCheck, Clock, Lock, Target, Trophy } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Confetti, Meter, Stars, SubjectIcon } from "@/components/game/game-ui";
 import { CommunityInvite, ShareQuiz } from "@/components/quiz/invite";
 import { MockBoard } from "@/components/quiz/mock-board";
@@ -10,60 +10,51 @@ import { ShareScoreCard } from "@/components/quiz/score-card";
 import { usePremium } from "@/hooks/use-premium";
 import { AnswerReview } from "@/components/results/answer-review";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { track, trackOnce } from "@/lib/analytics";
 import { useAppState } from "@/lib/app-state";
 import { COMMUNITY_JOIN_URL } from "@/lib/community/links";
-import { normalisePhone, phoneToEmail } from "@/lib/auth/phone";
 import { subjectStyle } from "@/lib/game/subject-style";
 import { type LeaderRow, type QuizInfo, type QuizResult, quizLeave } from "@/lib/quiz/client";
 import { toSessionResult } from "@/lib/quiz/session";
 import { cn } from "@/lib/utils";
 
-/** Sign-up on the result page itself. It upgrades the guest in place, so the score stays theirs. */
-function UnlockAnswers({ title, onDone }: { title: string; onDone: () => void }) {
-  const { register } = useAppState();
-  const [who, setWho] = useState("");
-  const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
+/** The way to an account from the result. Signing up upgrades the guest in place, so the score stays theirs. */
+function UnlockAnswers({ code, note }: { code: string; note?: string }) {
+  const card = useRef<HTMLElement>(null);
+  // How far guests get, for the admin Mock page. The sign-up page counts the rest.
+  const count = (step: string) => void track("mock_signup", { code, step });
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    const phone = normalisePhone(who);
-    const email = phone ? phoneToEmail(phone) : who.trim();
-    if (!email.includes("@")) return setMessage("Enter a Nigerian phone number or an email address.");
-    if (password.length < 8) return setMessage("Password must be at least 8 characters.");
-    setBusy(true);
-    setMessage("");
-    try {
-      if ((await register(email, password)) === "confirm_email") setMessage(`Open the link we sent to ${email}, then come back to this page.`);
-      else onDone();
-    } catch (err) {
-      setMessage(err instanceof Error ? err.message : "That didn't work. Try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
+  useEffect(() => {
+    const once = (step: string) => trackOnce("mock_signup", { code, step }, `mock_signup:${code}:${step}`);
+    once("shown");
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        once("seen");
+        seen.disconnect();
+      },
+      { threshold: 0.5 },
+    );
+    seen.observe(card.current!);
+    return () => seen.disconnect();
+  }, [code]);
 
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-2xl border-2 border-b-[5px] border-gold-edge bg-gold-soft p-4">
-      <h2 className="flex items-center gap-2 text-lg font-semibold text-gold-ink">
-        <Lock className="size-5 shrink-0" aria-hidden /> {title}
+    <section ref={card} aria-labelledby="unlock-title" className="space-y-3 rounded-2xl border-2 border-b-[5px] border-gold-edge bg-gold-soft p-4">
+      <h2 id="unlock-title" className="flex items-center gap-2 text-lg font-semibold text-gold-ink">
+        <Lock className="size-5 shrink-0" aria-hidden /> Create a free account to see your answers
       </h2>
-      <Input aria-label="Phone number or email" placeholder="Phone number or email" className="bg-card" value={who} onChange={(e) => setWho(e.target.value)} />
-      <Input aria-label="Password" type="password" placeholder="Password (8 or more characters)" autoComplete="new-password" className="bg-card" value={password} onChange={(e) => setPassword(e.target.value)} />
-      {message ? <p role="status" className="text-sm font-medium text-gold-ink">{message}</p> : null}
-      <Button type="submit" variant="gold" size="xl" className="w-full" disabled={busy}>
-        {busy ? <Loader2 className="animate-spin" aria-label="Creating account" /> : "Create account"}
-      </Button>
+      {note ? <p className="text-sm text-gold-ink">{note}</p> : null}
+      <Link href={`/register?mock=${code}`} onClick={() => count("tapped")} className={buttonVariants({ variant: "gold", size: "xl", className: "w-full" })}>
+        Create account
+      </Link>
       <p className="text-center text-sm text-gold-ink">
         Have an account?{" "}
-        <Link href="/login" className="inline-block min-h-9 font-semibold underline">
+        <Link href={`/login?mock=${code}`} onClick={() => count("sign_in")} className="inline-block min-h-9 font-semibold underline">
           Sign in
-        </Link>{" "}
-        and your score moves to it.
+        </Link>
       </p>
-    </form>
+    </section>
   );
 }
 
@@ -88,10 +79,9 @@ interface ResultProps {
   inApp: boolean;
   /** Present while there is another subject to take. */
   onAnother: (() => void) | null;
-  onRefresh: () => void;
 }
 
-export function QuizResultView({ info, result, board, inApp, onAnother, onRefresh }: ResultProps) {
+export function QuizResultView({ info, result, board, inApp, onAnother }: ResultProps) {
   const [reviewing, setReviewing] = useState(false);
   const [left, setLeft] = useState<number | null>(null);
   useEffect(() => {
@@ -132,6 +122,11 @@ export function QuizResultView({ info, result, board, inApp, onAnother, onRefres
         <Stat icon={<Clock className="size-5 text-sky" aria-hidden />} value={formatDuration(result.durationSec)} label="Time" className="bg-sky-soft" />
       </section>
 
+      {/* Directly under the score, so a guest meets it without scrolling. */}
+      {result.locked === "account" ? (
+        <UnlockAnswers code={info.code} note={info.openToAll && open ? `Every answer, explained, opens ${closes}. Your score stays saved to you.` : undefined} />
+      ) : null}
+
       {left !== null ? (
         <p className={cn("rounded-2xl p-3 text-sm font-semibold", left ? "bg-danger-soft text-destructive" : "bg-secondary")}>
           {left ? `You left the mock ${left} ${left === 1 ? "time" : "times"} while taking it.` : "You stayed on the mock from start to finish."}
@@ -163,7 +158,7 @@ export function QuizResultView({ info, result, board, inApp, onAnother, onRefres
                 ? "Get Premium to practise thousands more questions before the next one."
                 : "Past questions with explanations, topics to study and full CBT mocks on JAMB Prep."}
           </p>
-          {/* A guest gets the account form just below instead, so there is one thing to do. */}
+          {/* A guest has the account card above instead, so there is one thing to do. */}
           {result.locked === "account" ? null : (
             <Link href={inside ? "/practice" : "/start"} className={buttonVariants({ variant: "gold", size: "xl", className: "mt-4 w-full" })}>
               {inside ? "Practise now" : "Start practising free"}
@@ -175,13 +170,6 @@ export function QuizResultView({ info, result, board, inApp, onAnother, onRefres
             </Link>
           ) : null}
         </section>
-      ) : null}
-
-      {result.locked === "account" ? (
-        <UnlockAnswers
-          title={info.openToAll && open ? `Create a free account to keep your score. Answers open ${closes}.` : "Create a free account to see your answers"}
-          onDone={onRefresh}
-        />
       ) : null}
 
       {/* A quiet line: the score and the account come first. */}

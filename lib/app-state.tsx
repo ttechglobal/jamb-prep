@@ -124,7 +124,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         // Upgrades the guest in place, so practice done before registering is kept.
         if (session?.user.is_anonymous) {
           const { data: updated, error } = await auth.updateUser({ email, password, data: inviteData }, options);
-          if (error) throw new Error(friendlyAuthError(error));
+          if (error) throw new Error(friendlyAuthError(error), { cause: error.code });
           if (updated.user.is_anonymous || updated.user.new_email) return "confirm_email";
           const { data: refreshed } = await auth.refreshSession();
           await load(refreshed.session);
@@ -132,7 +132,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         }
 
         const { data: created, error } = await auth.signUp({ email, password, options: { ...options, data: inviteData } });
-        if (error) throw new Error(friendlyAuthError(error));
+        if (error) throw new Error(friendlyAuthError(error), { cause: error.code });
         if (!created.session) return "confirm_email";
         await load(created.session);
         return "ready";

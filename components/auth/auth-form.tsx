@@ -12,6 +12,7 @@ import { useAppState } from "@/lib/app-state";
 import { normalisePhone, phoneToEmail } from "@/lib/auth/phone";
 import { organisationPage, orgPath, savedOrg } from "@/lib/organisations/client";
 import { inviterName, savedInvite } from "@/lib/partners/client";
+import { cleanQuizCode } from "@/lib/quiz/client";
 import { cleanReferralCode, clearReferral, referralOwner, savedReferral } from "@/lib/referral/client";
 import { HOME_HREF } from "@/lib/path/flag";
 
@@ -48,6 +49,18 @@ export function AuthForm({ mode }: { mode: Mode }) {
     if (mode === "register") trackOnce("register_view");
   }, [mode]);
 
+  // Someone who came from a mock result goes back to it, to see their answers.
+  const [mock, setMock] = useState("");
+  useEffect(() => {
+    const code = cleanQuizCode(new URLSearchParams(window.location.search).get("mock") ?? "");
+    queueMicrotask(() => setMock(code));
+  }, []);
+  const keepMock = mock ? `?mock=${mock}` : "";
+  // The admin Mock page shows how far they get. A reason never holds what was typed.
+  const countMock = (step: string, reason?: string) => {
+    if (mock && mode === "register") void track("mock_signup", { code: mock, step, ...(reason ? { reason } : {}) });
+  };
+
   // A friend who sent a link is named on the sign-up form, so it is clear what creating an account does.
   useEffect(() => {
     const code = mode === "register" ? savedInvite() : null;
@@ -83,16 +96,19 @@ export function AuthForm({ mode }: { mode: Mode }) {
     const referralCode = mode === "register" && typedReferral ? cleanReferralCode(typedReferral) : null;
     if (mode === "register" && typedReferral && !referralCode) next.referral = "A referral code has 6 letters or numbers.";
     setErrors(next);
-    if (Object.keys(next).length) return;
+    countMock("tried");
+    if (Object.keys(next).length) return countMock("failed", Object.values(next)[0]);
 
     setPending(true);
     try {
       if (referralCode && !(await referralOwner(referralCode))) {
         setErrors({ referral: "That referral code doesn't match anyone. Check it, or clear the box to continue without one." });
+        countMock("failed", "Referral code matched no one");
         return;
       }
       if (mode === "login") {
         await login(email, password);
+        if (mock) return router.push(`/quiz/${mock}`);
         const org = savedOrg();
         if (org) return router.push(orgPath(org));
         // The account gate sends students who haven't finished setup to onboarding.
@@ -101,13 +117,19 @@ export function AuthForm({ mode }: { mode: Mode }) {
         const result = await register(email, password, referralCode, phone);
         clearReferral();
         void track("register_submitted");
-        if (result === "confirm_email") setConfirmEmail(typed);
-        else {
+        if (result === "confirm_email") {
+          countMock("failed", "Waiting for the email link");
+          setConfirmEmail(typed);
+        } else {
+          countMock("done");
+          // Setup waits until they open the app.
+          if (mock) return router.push(`/quiz/${mock}`);
           const org = savedOrg();
           router.push(org ? orgPath(org) : "/onboarding");
         }
       }
     } catch (err) {
+      countMock("failed", err instanceof Error ? (typeof err.cause === "string" ? err.cause : err.message) : "unknown");
       setErrors({ form: err instanceof Error ? err.message : "That didn't work. Try again." });
     } finally {
       setPending(false);
@@ -129,7 +151,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   return (
     <div className="game-card p-6 sm:p-7">
       <h1 className="text-2xl font-semibold">{copy.title}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">{copy.sub}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{mock && mode === "register" ? "Then see your mock answers. Your score stays saved to you." : copy.sub}</p>
       {inviter ? (
         <p className="mt-4 rounded-xl bg-sky-soft px-3.5 py-2.5 text-sm font-medium text-sky">
           {inviter} invited you to study together. Create your account and you will be study partners.
@@ -229,9 +251,9 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
         {mode === "login" ? (
-          <>New here? <Link href="/register" className="font-semibold text-primary hover:underline">Create an account</Link></>
+          <>New here? <Link href={`/register${keepMock}`} className="font-semibold text-primary hover:underline">Create an account</Link></>
         ) : (
-          <>Already have an account? <Link href="/login" className="font-semibold text-primary hover:underline">Sign in</Link></>
+          <>Already have an account? <Link href={`/login${keepMock}`} className="font-semibold text-primary hover:underline">Sign in</Link></>
         )}
       </p>
     </div>

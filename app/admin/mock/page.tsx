@@ -27,6 +27,17 @@ interface Mock {
   entries: Entry[];
 }
 
+/** How far guests got from their result to an account. */
+interface Signup {
+  shown: number;
+  seen: number;
+  tapped: number;
+  tried: number;
+  done: number;
+  signIn: number;
+  reasons: { reason: string; times: number }[];
+}
+
 /** Whether the monthly mock brings people in, and who sat it. */
 export default function AdminMockPage() {
   return (
@@ -39,6 +50,8 @@ export default function AdminMockPage() {
 async function Mocks() {
   const result = await adminRpc<{ mocks: Mock[] }>("admin_mock_numbers");
   const mocks = result?.data.mocks;
+  // Null until its database change is applied; the rest of the page still shows.
+  const signup = (await adminRpc<{ mocks: Record<string, Signup> }>("admin_mock_signup"))?.data.mocks;
 
   return (
     <div className="space-y-4">
@@ -62,6 +75,7 @@ async function Mocks() {
             title={`${m.newStarted} of ${m.started} were new to JAMB Prep`}
             text={`Of the new ones: ${m.newFinished} finished, ${m.newAccounts} now have an account, ${m.newCameBack} came back after the mock.`}
           />
+          {signup?.[m.code] ? <SignupCard s={signup[m.code]} /> : null}
           <AdminCard title="Who sat it" sub={`${m.started} started, ${m.finished} finished. Top 200 by score.`}>
             <table className="mt-2 w-full text-left text-sm">
               <thead>
@@ -93,5 +107,37 @@ async function Mocks() {
         </section>
       ))}
     </div>
+  );
+}
+
+function SignupCard({ s }: { s: Signup }) {
+  const steps = [
+    ["Had the offer", s.shown],
+    ["Saw it", s.seen],
+    ["Tapped Create account", s.tapped],
+    ["Submitted", s.tried],
+    ["Made an account", s.done],
+    ["Tapped Sign in", s.signIn],
+  ] as const;
+  return (
+    <AdminCard title="Sign-up on the result" sub="Guests who reached their result, each counted once.">
+      <dl className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {steps.map(([label, n]) => (
+          <div key={label}>
+            <dt className="text-sm text-muted-foreground">{label}</dt>
+            <dd className="text-2xl font-semibold tabular-nums">{n}</dd>
+          </div>
+        ))}
+      </dl>
+      {s.reasons.length ? (
+        <ul className="mt-3 text-sm">
+          {s.reasons.map((r) => (
+            <li key={r.reason}>
+              Failed {r.times} {r.times === 1 ? "time" : "times"}: {r.reason}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </AdminCard>
   );
 }
