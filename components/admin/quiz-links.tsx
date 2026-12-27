@@ -41,7 +41,7 @@ export function QuizLinks({ code }: { code?: string }) {
   const { info, board } = loaded;
   const link = `${loaded.origin}${code ? `/quiz/${loaded.code}` : "/quiz"}`;
   const when = (iso: string) => new Date(iso).toLocaleString("en-NG", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Africa/Lagos" });
-  const status = !info ? loaded.error : info.state === "open" ? `Open until ${when(info.closesAt)}` : info.state === "upcoming" ? `Opens ${when(info.opensAt)}` : `Closed ${when(info.closesAt)}`;
+  const status = !info ? loaded.error : info.state === "open" ? `Open until ${when(info.late && info.until ? info.until : info.closesAt)}` : info.state === "upcoming" ? `Opens ${when(info.opensAt)}` : `Closed ${when(info.closesAt)}`;
   const message = [
     `*${info?.title ?? "300+ Community quiz"}*`,
     info?.state === "upcoming" ? `Opens ${when(info.opensAt)}.` : "The quiz is open. Take it and invite a friend.",

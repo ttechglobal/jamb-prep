@@ -18,6 +18,7 @@ export function MonthlyMockCard() {
   const line = {
     soon: `${mock.title}: ${dayName(mock.opens)}${first ? " · your first is free" : ""}`,
     open: `Live now until ${dayName(mock.closes)}, 10pm${first ? " · your first is free" : ""}`,
+    late: `${mock.title}: see the ranking, or take it if you missed it`,
     over: "See your scores and the ranking.",
   }[mock.state];
 

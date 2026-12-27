@@ -228,7 +228,7 @@ function Join({ info, base, defaultName, defaultCourse, mine, onStart, onResult 
         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/85">
           <span className="inline-flex items-center gap-1.5">
             <Clock className="size-4" aria-hidden />
-            {info.state === "upcoming" ? `Opens ${when(info.opensAt)}` : info.state === "closed" ? "Closed" : `Open until ${when(info.closesAt)}`}
+            {info.state === "upcoming" ? `Opens ${when(info.opensAt)}` : info.state === "closed" ? "Closed" : `Open until ${when(info.late && info.until ? info.until : info.closesAt)}`}
           </span>
           {info.entrants ? (
             <span className="inline-flex items-center gap-1.5">

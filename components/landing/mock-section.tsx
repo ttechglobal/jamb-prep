@@ -17,6 +17,8 @@ export function LandingMock() {
   const { current, next } = dates;
   const label = month ? new Date(`${month}-15T12:00:00+01:00`).toLocaleDateString("en-NG", { month: "long" }) : null;
   const open = current.state === "open";
+  const late = current.state === "late";
+  const takeable = open || late;
 
   return (
     <section aria-labelledby="mock-title" className="pt-10 lg:pt-16">
@@ -28,18 +30,20 @@ export function LandingMock() {
           <p className="mt-2 text-white/80">
             {open
               ? "The mock is on. Four subjects, 2 hours, scored out of 400."
+              : late
+                ? `Missed the ${current.title}? You can still take it. Four subjects, 2 hours, scored out of 400.`
               : next
                 ? `Four subjects, 2 hours, scored out of 400. Next mock: ${dayName(next.opens)}.`
                 : "Four subjects, 2 hours, scored out of 400."}
-            {(open ? current : next)?.oneFree ? " Your first mock is free. After that, get Premium or invite 2 friends." : ""}
+            {(takeable ? current : next)?.oneFree ? " Your first mock is free. After that, get Premium or invite 2 friends." : ""}
           </p>
           <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:justify-center lg:justify-start">
-            {open ? (
+            {takeable ? (
               <Link href={`/quiz/${current.code}`} className={buttonVariants({ variant: "gold", size: "xl", className: "w-full sm:w-auto" })}>
                 Take the mock
               </Link>
             ) : null}
-            <Link href={month ? `/mock/${month}` : "/mock"} className={buttonVariants({ variant: open ? "outline" : "gold", size: "xl", className: cn("w-full sm:w-auto", open && "text-foreground") })}>
+            <Link href={month ? `/mock/${month}` : "/mock"} className={buttonVariants({ variant: takeable ? "outline" : "gold", size: "xl", className: cn("w-full sm:w-auto", takeable && "text-foreground") })}>
               {month ? "See all" : "See the dates"}
             </Link>
           </div>

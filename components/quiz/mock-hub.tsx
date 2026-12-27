@@ -132,11 +132,12 @@ export function MockHub() {
   const { current, next, months, hoursLeft } = dates;
   const taken = mocks?.some((m) => m.code === current.code);
   const open = current.state === "open";
+  const late = current.state === "late";
 
   const action = (
-    <Link href={open || taken ? `/community/${current.code}` : "/practice"} className={buttonVariants({ variant: "gold", size: "xl", className: "w-full" })}>
-      {open && !taken ? <Play className="fill-current" aria-hidden /> : null}
-      {taken ? "See my result" : open ? "Take the JAMB mock" : "Practise for the next mock"}
+    <Link href={open || late || taken ? `/community/${current.code}` : "/practice"} className={buttonVariants({ variant: "gold", size: "xl", className: "w-full" })}>
+      {(open || late) && !taken ? <Play className="fill-current" aria-hidden /> : null}
+      {taken ? "See my result" : open || late ? "Take the JAMB mock" : "Practise for the next mock"}
     </Link>
   );
 
@@ -150,7 +151,7 @@ export function MockHub() {
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-semibold leading-tight">Monthly mock</h1>
           <p className="text-sm text-muted-foreground">
-            {open ? `${current.title} is live · ${timeLeft(hoursLeft)}` : next ? `Next: ${dayName(next.opens)}` : `${current.title} has closed`}
+            {open ? `${current.title} is live · ${timeLeft(hoursLeft)}` : late && !taken ? `You can still take the ${current.title}` : next ? `Next: ${dayName(next.opens)}` : `${current.title} has closed`}
           </p>
         </div>
         <div className="shrink-0 max-sm:hidden">{action}</div>

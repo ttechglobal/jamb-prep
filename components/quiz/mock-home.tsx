@@ -44,20 +44,22 @@ export function MockHome({ month: asked }: { month?: string }) {
 
   const { current, next, months, hoursLeft } = dates;
   const open = current.state === "open" && current.opens.startsWith(month);
+  // Past its close but still open to take.
+  const late = current.state === "late";
   const me = data?.me ?? null;
   const top = data?.rows[0]?.score ?? null;
-  // A month with mocks still to come is not final.
-  const final = !open && !(next && next.opens.startsWith(month));
+  // A month is not final while a mock in it is still to come, or can still be taken.
+  const final = !open && !(late && current.opens.startsWith(month)) && !(next && next.opens.startsWith(month));
 
   const opening = MONTHLY_MOCKS.find((m) => m.opens.startsWith(month))!.opens;
-  const words = locked ? `The next JAMB Prep mocks are in ${monthName(month)}. Get ready:` : open ? `The JAMB Prep ${monthName(month)} mock is on. See the leaderboard and take it:` : `JAMB Prep ${monthName(month)} mock leaderboard:`;
+  const words = locked ? `The next JAMB Prep mocks are in ${monthName(month)}. Get ready:` : open ? `The JAMB Prep ${monthName(month)} mock is on. See the leaderboard and take it:` : late ? `Missed the JAMB Prep ${current.title}? You can still take it:` : `JAMB Prep ${monthName(month)} mock leaderboard:`;
   const advice = me && next ? `${me.score >= 280 ? "Brilliant. Defend your place" : me.score >= 200 ? "Good. Aim higher" : "You can do better"} on ${dayName(next.opens)}.` : null;
 
   const card = me ? { title: `${monthName(month)} mock`, name: me.name, course: me.course, score: me.score, rank: me.rank } : null;
   const action =
-    current.state === "open" ? (
+    current.state === "open" || late ? (
       <Link href={`/quiz/${current.code}`} className={buttonVariants({ variant: "gold", size: "xl", className: "w-full" })}>
-        <Play className="fill-current" aria-hidden /> {locked ? `Take the ${current.title}` : top ? `Beat ${top}: take the mock` : "Take the mock"}
+        <Play className="fill-current" aria-hidden /> {locked || late ? `Take the ${current.title}` : top ? `Beat ${top}: take the mock` : "Take the mock"}
       </Link>
     ) : (
       <Link href="/start" className={buttonVariants({ variant: "gold", size: "xl", className: "w-full" })}>
@@ -108,7 +110,7 @@ export function MockHome({ month: asked }: { month?: string }) {
               <h1 className="text-3xl font-semibold leading-none">Leaderboard</h1>
               <p className="mt-2 flex items-center justify-center gap-2 text-sm font-semibold text-white/85">
                 {open ? <span aria-hidden className="size-2 rounded-full bg-brand-bright motion-safe:animate-pulse" /> : null}
-                {monthName(month)} mock · {locked ? `opens ${dayName(opening)}` : open ? timeLeft(hoursLeft) : final ? "final" : `next ${dayName(next!.opens)}`}
+                {monthName(month)} mock · {locked ? `opens ${dayName(opening)}` : open ? timeLeft(hoursLeft) : final ? "final" : next ? `next ${dayName(next.opens)}` : "open"}
               </p>
             </div>
             <div className="pt-5">
@@ -127,7 +129,7 @@ export function MockHome({ month: asked }: { month?: string }) {
               <NextMock opens={next.opens} />
             </div>
           ) : null}
-          {(current.state === "open" ? current : next)?.oneFree ? (
+          {(current.state === "open" || late ? current : next)?.oneFree ? (
             <p className="px-3 pt-3 text-center text-sm text-muted-foreground lg:px-0">Your first mock is free. After that, get Premium or invite 2 friends.</p>
           ) : null}
         </div>

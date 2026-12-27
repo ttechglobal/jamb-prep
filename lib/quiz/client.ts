@@ -11,6 +11,9 @@ export interface QuizInfo {
   opensAt: string;
   closesAt: string;
   state: "upcoming" | "open" | "closed";
+  /** A monthly mock past its own close: it can still be started, until `until`. */
+  late?: boolean;
+  until?: string;
   /** A monthly mock: anyone may sit it, and it is scored out of 400. */
   openToAll?: boolean;
   /** Set on a mock that uses up the free one, for a student without Premium: friends invited so far. */

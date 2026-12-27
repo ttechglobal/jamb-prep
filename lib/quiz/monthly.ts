@@ -18,18 +18,25 @@ const at = (date: string, time: string) => Date.parse(`${date}T${time}+01:00`);
 const opensAt = (m: { opens: string }) => at(m.opens, "06:00:00");
 const closesAt = (m: { closes: string }) => at(m.closes, "22:00:00");
 
-export type MonthlyMockState = "soon" | "open" | "over";
+/** The last moment a mock can be started: when the next one opens. private.mock_until does the same in the database. */
+const takenUntil = (m: (typeof MONTHLY_MOCKS)[number]) => {
+  const after = MONTHLY_MOCKS.find((n) => opensAt(n) > opensAt(m));
+  return after ? opensAt(after) : opensAt(m) + 21 * DAY;
+};
+
+/** "late" is past its own close but still open to take. */
+export type MonthlyMockState = "soon" | "open" | "late" | "over";
 
 const withState = (mock: (typeof MONTHLY_MOCKS)[number], now: number) => ({
   ...mock,
-  state: (now < opensAt(mock) ? "soon" : now < closesAt(mock) ? "open" : "over") as MonthlyMockState,
+  state: (now < opensAt(mock) ? "soon" : now < closesAt(mock) ? "open" : now < takenUntil(mock) ? "late" : "over") as MonthlyMockState,
 });
 
-/** The mock to point a student to: the open one, then one just closed (for three days), then the next one. */
+/** The mock to point a student to: the open one, then one still open to late entry, then the next one. */
 export function monthlyMock(now = Date.now()) {
   const mock =
     MONTHLY_MOCKS.find((m) => now >= opensAt(m) && now < closesAt(m)) ??
-    MONTHLY_MOCKS.find((m) => now >= closesAt(m) && now < closesAt(m) + 3 * DAY) ??
+    MONTHLY_MOCKS.find((m) => now >= closesAt(m) && now < takenUntil(m)) ??
     MONTHLY_MOCKS.find((m) => now < opensAt(m)) ??
     MONTHLY_MOCKS[MONTHLY_MOCKS.length - 1];
   return withState(mock, now);

@@ -92,7 +92,8 @@ export function QuizResultView({ info, result, board, inApp, onAnother }: Result
   const percent = Math.round((result.correct / result.total) * 100);
   const stars = percent >= 80 ? 3 : percent >= 60 ? 2 : percent >= 40 ? 1 : 0;
   const closes = new Date(result.closesAt).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" });
-  const open = info.state === "open";
+  // A late entry, or a look back after the close, is past the mock's own window.
+  const open = info.state === "open" && !info.late;
   const { profile } = useAppState();
   const premium = usePremium();
   const invite = useInviteCode();
