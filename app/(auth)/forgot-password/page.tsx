@@ -16,7 +16,7 @@ type Step =
   | { name: "emailed" }
   // A phone number has no inbox, so the owner helps. `login` is what they typed on the first step.
   | { name: "help"; login: string }
-  // A phone number goes to WhatsApp first: a chat with the message already typed.
+  // A phone number is recorded for Password help, then offered a WhatsApp chat with the message already typed.
   | { name: "whatsapp"; phone: string }
   | { name: "asked" };
 
@@ -62,7 +62,7 @@ export default function ForgotPasswordPage() {
             onClick={() => setStep({ name: "help", login: step.phone })}
             className="mt-3 text-sm font-medium text-primary hover:underline"
           >
-            Prefer a call or message from us? Send a request
+            Should we reach you on a different number?
           </button>
         </div>
       ) : step.name === "asked" ? (
@@ -130,7 +130,14 @@ export default function ForgotPasswordPage() {
               setError(null);
               // A phone number has no inbox, so those go to the owner instead of an email.
               const number = normalisePhone(typed);
-              if (number) return setStep({ name: "whatsapp", phone: number });
+              if (number) {
+                // Saved first, so it shows under Password help even if the WhatsApp message is never sent.
+                // If saving fails they still get the WhatsApp button.
+                setPending(true);
+                await requestPasswordHelp(number, number).catch(() => {});
+                setPending(false);
+                return setStep({ name: "whatsapp", phone: number });
+              }
               setPending(true);
               // Always shows the same message, so this page can't reveal who has an account.
               if ((await sendResetEmail(typed)) === "fallback") {
