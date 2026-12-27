@@ -127,6 +127,9 @@ export function MockHome({ month: asked }: { month?: string }) {
               <NextMock opens={next.opens} />
             </div>
           ) : null}
+          {(current.state === "open" ? current : next)?.oneFree ? (
+            <p className="px-3 pt-3 text-center text-sm text-muted-foreground lg:px-0">Your first mock is free. After that, get Premium or invite 2 friends.</p>
+          ) : null}
         </div>
       </main>
 

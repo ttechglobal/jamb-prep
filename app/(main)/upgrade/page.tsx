@@ -15,6 +15,7 @@ const date = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "long", y
 
 const GAINS = [
   ["Community quizzes and mocks", "Free joins them in two weeks only"],
+  ["Every monthly mock", "Free gets one, more by inviting friends"],
   ["Thousands of questions", "Free practice repeats a limited set"],
   ["Every Read and Learn topic", "Free opens three per subject"],
   ["The whole JAMB novel", "Free opens chapters 1 and 2"],

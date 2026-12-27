@@ -8,6 +8,8 @@ import { CommunityInvite, ShareQuiz } from "@/components/quiz/invite";
 import { MockBoard } from "@/components/quiz/mock-board";
 import { ShareScoreCard } from "@/components/quiz/score-card";
 import { usePremium } from "@/hooks/use-premium";
+import { MockInvite, useInviteCode } from "@/components/quiz/mock-invite";
+import { PremiumCard } from "@/components/premium/premium-card";
 import { AnswerReview } from "@/components/results/answer-review";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { track, trackOnce } from "@/lib/analytics";
@@ -93,7 +95,10 @@ export function QuizResultView({ info, result, board, inApp, onAnother }: Result
   const open = info.state === "open";
   const { profile } = useAppState();
   const premium = usePremium();
+  const invite = useInviteCode();
   const inside = inApp || !!profile;
+  // A metered mock has its own Premium card below, with the invite.
+  const offer = !!profile && !premium && !info.meter;
   const score = info.openToAll ? (result.score ?? null) : null;
   const shown = score === null ? `${result.correct}/${result.total}` : `${score}/400`;
   const weak = result.weakTopics ?? [];
@@ -154,7 +159,7 @@ export function QuizResultView({ info, result, board, inApp, onAnother }: Result
           <p className="mt-1 text-sm text-white/80">
             {premium
               ? "Well done, keep practising. Your dream score awaits you."
-              : profile
+              : offer
                 ? "Get Premium to practise thousands more questions before the next one."
                 : "Past questions with explanations, topics to study and full CBT mocks on JAMB Prep."}
           </p>
@@ -164,7 +169,7 @@ export function QuizResultView({ info, result, board, inApp, onAnother }: Result
               {inside ? "Practise now" : "Start practising free"}
             </Link>
           )}
-          {profile && !premium ? (
+          {offer ? (
             <Link href="/upgrade" className={buttonVariants({ variant: "outline", size: "xl", className: "mt-2 w-full text-foreground" })}>
               Get Premium
             </Link>
@@ -214,6 +219,13 @@ export function QuizResultView({ info, result, board, inApp, onAnother }: Result
         </section>
       ) : null}
 
+      {info.meter ? (
+        <>
+          <PremiumCard title="Take the next mock too">Premium gives you every monthly mock, the full study plan and thousands of questions.</PremiumCard>
+          <MockInvite code={info.code} friends={info.meter.friends} />
+        </>
+      ) : null}
+
       {onAnother ? (
         <Button size="xl" className="w-full" onClick={onAnother}>
           Take another subject
@@ -230,7 +242,7 @@ export function QuizResultView({ info, result, board, inApp, onAnother }: Result
       {score !== null ? <ShareScoreCard data={{ title: info.title, name: result.name, score, rank: result.rank }} /> : null}
       <ShareQuiz
         message={open ? `I scored ${shown} on ${info.title}${info.openToAll ? ` and came #${result.rank}` : ""}. Can you beat me?` : info.openToAll ? `I scored ${shown} on ${info.title}.` : "Take this week's 300+ Community quiz:"}
-        link={`${window.location.origin}${open || info.openToAll ? `/quiz/${info.code}` : "/quiz"}`}
+        link={`${window.location.origin}${open || info.openToAll ? `/quiz/${info.code}${invite ? `?ref=${invite}` : ""}` : "/quiz"}`}
       />
 
       <section aria-labelledby="board-title" className="game-card p-4">

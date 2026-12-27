@@ -13,6 +13,8 @@ export interface QuizInfo {
   state: "upcoming" | "open" | "closed";
   /** A monthly mock: anyone may sit it, and it is scored out of 400. */
   openToAll?: boolean;
+  /** Set on a mock that uses up the free one, for a student without Premium: friends invited so far. */
+  meter?: { friends: number } | null;
   secondsPerQuestion: number;
   maxSubjects: number;
   subjects: { id: string; name: string; questions: number }[];
@@ -77,6 +79,7 @@ const MESSAGES: Record<string, string> = {
   account_required: "Create an account to take this quiz.",
   plan_required: "Build your study plan first.",
   premium_required: "This quiz is on Premium.",
+  mock_used: "You have used your free mock.",
 };
 
 export const cleanQuizCode = (raw: string) => raw.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
@@ -87,9 +90,9 @@ async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
   throw new Error(MESSAGES[error.message] ?? "Something went wrong. Check your connection and try again.");
 }
 
-export type QuizAccess = "ok" | "account_required" | "plan_required" | "premium_required";
+export type QuizAccess = "ok" | "account_required" | "plan_required" | "premium_required" | "mock_used";
 
-/** Whether this student may start: a weekly quiz needs a study plan, then Premium; a monthly mock needs nothing. */
+/** Whether this student may start: a weekly quiz needs a study plan, then Premium; a monthly mock needs nothing until the free one is used. */
 export const quizAccess = (code: string) => rpc<QuizAccess>("quiz_access", { p_code: code });
 
 export const quizInfo = (code: string) => rpc<QuizInfo>("quiz_info", { p_code: code });

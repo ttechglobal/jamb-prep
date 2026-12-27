@@ -31,6 +31,7 @@ export function LandingMock() {
               : next
                 ? `Four subjects, 2 hours, scored out of 400. Next mock: ${dayName(next.opens)}.`
                 : "Four subjects, 2 hours, scored out of 400."}
+            {(open ? current : next)?.oneFree ? " Your first mock is free. After that, get Premium or invite 2 friends." : ""}
           </p>
           <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:justify-center lg:justify-start">
             {open ? (

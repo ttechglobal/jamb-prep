@@ -17,6 +17,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAppState } from "@/lib/app-state";
 import { type LeaderRow, type QuizAccess, type QuizAttempt, type QuizInfo, type QuizResult, cleanQuizCode, quizAccess, quizInfo, quizLeaderboard, quizResult, setQuizCourse, startQuiz } from "@/lib/quiz/client";
+import { cleanReferralCode, saveReferral, savedReferral } from "@/lib/referral/client";
 import { activeQuiz, topicFor } from "@/lib/quiz/week";
 import { cn } from "@/lib/utils";
 
@@ -45,6 +46,12 @@ export function QuizPage({ inApp = false }: { inApp?: boolean }) {
   const base: Base = inApp ? "/community" : "/quiz";
   const { hydrated, profile } = useAppState();
   const [screen, setScreen] = useState<Screen>({ at: "loading" });
+
+  // A friend's shared mock link carries their invite code. It is kept for when this visitor signs up.
+  useEffect(() => {
+    const ref = cleanReferralCode(new URLSearchParams(window.location.search).get("ref"));
+    if (ref && !savedReferral()) saveReferral(ref);
+  }, []);
 
   // `show` is the subject whose result is wanted.
   const load = useCallback(
@@ -305,6 +312,11 @@ function Join({ info, base, defaultName, defaultCourse, mine, onStart, onResult 
                   {weekly ? "One attempt for each subject" : "You get one attempt"}, and the timer does not pause.
                 </span>
               </p>
+              {info.meter ? (
+                <p className="rounded-2xl border-2 border-gold bg-gold-soft p-3 text-sm text-gold-ink">
+                  Without Premium you get one monthly mock free. Each one after that needs Premium or 2 friends who join with your invite.
+                </p>
+              ) : null}
               <Button size="xl" className="w-full" disabled={busy || (open ? picked.length !== need : !picked.length) || name.trim().length < 2} onClick={open ? () => setRules(true) : start}>
                 {busy ? <Loader2 className="animate-spin" aria-label="Starting" /> : open ? "Start mock" : "Start quiz"}
               </Button>

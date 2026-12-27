@@ -11,7 +11,10 @@
 // Also: "passages": [ ...several of "passage" ]; a section may be { "subject": "physics", "count": 40, "frequent": true }
 // (every topic, the most asked ones getting more) or { "subject": "english", "novel": 10 } (from the set novel);
 // "drop": [ids] leaves bank questions out and draws others; "fix": { id: { "correct": "C", "why": "..." } }.
+// Hand-picked papers: { "subject": "physics", "ids": [bank ids] } and { "subject": "english", "novelIds": ["c01-10"] } take
+// exactly those questions (still never one used before), and "shuffle": true mixes each subject's order.
 // The same file always draws the same questions, and a question used in an earlier quiz or mock is never drawn again.
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import postgres from "postgres";
 
@@ -25,10 +28,10 @@ const base = file.replace(/\.json$/, "");
 const picksFile = `${base}.picked.json`;
 const previewFile = `${base}.preview.md`;
 const publish = flag === "--publish";
-// Only the December mock is free (supabase/migrations/20261218000004). A monthly mock must say, in its file, whether it
-// is Premium, so a forgotten flag can never give a Premium mock away.
-if (spec.kind === "mock" && spec.openToAll && spec.premiumOnly === undefined) {
-  console.error('A monthly mock must say "premiumOnly": true (January onwards) or false (December) in its file.');
+// From January a student without Premium gets one monthly mock free (supabase/migrations/20261227000001). A monthly
+// mock must say in its file whether it counts, so a forgotten line can never give every mock away.
+if (spec.kind === "mock" && spec.openToAll && spec.oneFree === undefined) {
+  console.error('A monthly mock must say "oneFree": true (January onwards) or false (December) in its file.');
   process.exit(1);
 }
 
@@ -67,6 +70,13 @@ function ownQuestion(q, i) {
   };
 }
 
+function novelItem(subject, r) {
+  const item = ownQuestion({ subject, question: r.question, options: r.options, answer: "ABCD"[r.answer], why: r.why }, 0);
+  item.ref = r.id;
+  item.question = { ...item.question, id: `novel-${r.id}`, topicName: "Reading Text: Wounds to Wings" };
+  return item;
+}
+
 const sql = postgres(process.env.SUPABASE_DB_URL, { max: 1, prepare: false, onnotice: () => {} });
 try {
   if (publish) {
@@ -80,7 +90,7 @@ try {
           ${spec.secondsPerQuestion ?? 60}, ${spec.maxSubjects ?? 4}, ${spec.reveal ?? "after_close"})
         returning id`;
       // A monthly mock: anyone may sit it, and it is scored out of 400.
-      if (spec.openToAll) await tx`update public.quizzes set open_to_all = true, premium_only = ${spec.premiumOnly === true} where id = ${id}`;
+      if (spec.openToAll) await tx`update public.quizzes set open_to_all = true, one_free = ${spec.oneFree === true} where id = ${id}`;
       for (const [i, x] of items.entries()) {
         await tx`
           insert into public.quiz_questions (quiz_id, position, subject_id, question, correct_option, solution, source_question_id)
@@ -146,6 +156,27 @@ try {
       };
 
       for (const s of spec.sections ?? []) {
+        if (s.ids) {
+          const rows = await tx`
+            select q.id, q.content_hash, private.public_question(q) as question, a.correct_option, a.solution
+            from public.questions q join public.question_solutions a on a.question_id = q.id
+            where q.id = any (${s.ids}::uuid[]) and q.subject_id = ${s.subject} and q.status = 'published'`;
+          for (const id of s.ids) {
+            const r = rows.find((x) => x.id === id);
+            if (!r || usedHashes.includes(r.content_hash)) notes.push(`${s.subject}: ${id} is missing or was used before.`);
+            else items.push({ subject: s.subject, source: r.id, correct: r.correct_option, solution: r.solution, question: r.question });
+          }
+          continue;
+        }
+        if (s.novelIds) {
+          const rows = await tx`select * from public.novel_questions where id = any (${s.novelIds}::text[])`;
+          for (const id of s.novelIds) {
+            const r = rows.find((x) => x.id === id);
+            if (!r || usedRefs.includes(`novel-${id}`)) notes.push(`novel: ${id} is missing or was used before.`);
+            else items.push(novelItem(s.subject, r));
+          }
+          continue;
+        }
         if (s.novel) {
           // One chapter each before any chapter gives a second.
           const rows = await tx`
@@ -157,12 +188,7 @@ try {
             order by r.turn, md5(r.id || ${spec.code})
             limit ${s.novel}`;
           if (rows.length < s.novel) notes.push(`novel: asked for ${s.novel}, found ${rows.length}.`);
-          for (const r of rows) {
-            const item = ownQuestion({ subject: s.subject, question: r.question, options: r.options, answer: "ABCD"[r.answer], why: r.why }, 0);
-            item.ref = r.id;
-            item.question = { ...item.question, id: `novel-${r.id}`, topicName: "Reading Text: Wounds to Wings" };
-            items.push(item);
-          }
+          for (const r of rows) items.push(novelItem(s.subject, r));
           continue;
         }
         const parts = s.frequent ? await shares(s.subject, s.count) : [{ names: s.subtopics ?? s.topics, count: s.count }];
@@ -188,7 +214,14 @@ try {
       if (f.why) item.solution = { answer: para(f.why) };
     }
     if (!items.length) throw new Error("No questions were picked. Check the subject and topic names.");
-    items.sort((a, b) => a.subject.localeCompare(b.subject));
+    // Questions on one passage stay together and lead their subject; with "shuffle" the rest are mixed.
+    const place = (x) =>
+      x.question.context || x.ref || !spec.shuffle ? "" : createHash("md5").update(spec.code + plain(x.question.stem)).digest("hex");
+    items.sort((a, b) => a.subject.localeCompare(b.subject) || place(a).localeCompare(place(b)));
+    // Each own question needs its own id.
+    items.forEach((x, i) => {
+      if (x.question.id.startsWith("own-")) x.question = { ...x.question, id: `own-${spec.code}-${i + 1}` };
+    });
     writeFileSync(picksFile, JSON.stringify({ specText: JSON.stringify(spec), items }));
     const md = [
       `# ${spec.title} (${spec.code})`,
