@@ -133,6 +133,8 @@ export function QuizResultView({ info, result, board, inApp, onAnother }: Result
         <UnlockAnswers code={info.code} note={info.openToAll && open ? `Every answer, explained, opens ${closes}. Your score stays saved to you.` : undefined} />
       ) : null}
 
+      {score !== null ? <ShareScoreCard challenge data={{ title: info.title, name: result.name, score, rank: result.rank }} /> : null}
+
       {left !== null ? (
         <p className={cn("rounded-2xl p-3 text-sm font-semibold", left ? "bg-danger-soft text-destructive" : "bg-secondary")}>
           {left ? `You left the mock ${left} ${left === 1 ? "time" : "times"} while taking it.` : "You stayed on the mock from start to finish."}
@@ -240,11 +242,13 @@ export function QuizResultView({ info, result, board, inApp, onAnother }: Result
       ) : null}
       {result.locked === "until_close" ? <p className="game-card p-4 text-sm">Answers and explanations open when the quiz closes: {closes}. Come back with the same link.</p> : null}
 
-      {score !== null ? <ShareScoreCard data={{ title: info.title, name: result.name, score, rank: result.rank }} /> : null}
-      <ShareQuiz
-        message={open ? `I scored ${shown} on ${info.title}${info.openToAll ? ` and came #${result.rank}` : ""}. Can you beat me?` : info.openToAll ? `I scored ${shown} on ${info.title}.` : "Take this week's 300+ Community quiz:"}
-        link={`${window.location.origin}${open || info.openToAll ? `/quiz/${info.code}${invite ? `?ref=${invite}` : ""}` : "/quiz"}`}
-      />
+      {/* A mock is shared from the challenge button under the score. */}
+      {score === null ? (
+        <ShareQuiz
+          message={open ? `I scored ${shown} on ${info.title}. Can you beat me?` : "Take this week's 300+ Community quiz:"}
+          link={`${window.location.origin}${open ? `/quiz/${info.code}${invite ? `?ref=${invite}` : ""}` : "/quiz"}`}
+        />
+      ) : null}
 
       <section aria-labelledby="board-title" className="game-card p-4">
         <h2 id="board-title" className="text-lg font-semibold">Leaderboard</h2>

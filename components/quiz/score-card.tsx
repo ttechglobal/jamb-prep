@@ -3,9 +3,11 @@
 import { Copy, Download, ImageDown, MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { mockLink, useInviteCode } from "@/components/quiz/mock-invite";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { whatsappShare } from "@/lib/community/links";
+import { monthlyMock } from "@/lib/quiz/monthly";
 
 export interface ScoreCardData {
   title: string;
@@ -25,6 +27,12 @@ const loadImage = (src: string) =>
     image.onerror = () => done(null);
     image.src = src;
   });
+
+/** Where a friend goes to beat the score: the mock that can be taken now, or the mock page when there is none. */
+function challengeLink(invite: string | null) {
+  const mock = monthlyMock();
+  return mock.state === "open" || mock.state === "late" ? mockLink(mock.code, invite) : `${window.location.origin}/mock`;
+}
 
 /** A tall picture of the score, sized for a WhatsApp status. */
 async function draw({ title, name, course, score, rank }: ScoreCardData) {
@@ -139,7 +147,7 @@ async function draw({ title, name, course, score, rank }: ScoreCardData) {
   box(0, floor, 1080, 1920 - floor, 0, "#FFFFFF");
   text("Think you can beat me?", 540, 1672, 68, GREEN);
   box(140, 1718, 800, 110, 55, GREEN);
-  text(`${window.location.host}/mock`, 540, 1788, 42, "#FFFFFF", { max: 720 });
+  text(challengeLink(null).replace(/^https?:\/\//, ""), 540, 1788, 42, "#FFFFFF", { max: 720 });
   return canvas;
 }
 
@@ -156,8 +164,14 @@ interface ShareProps {
 function ShareBody({ card, message, path = "/mock" }: ShareProps) {
   const [picture, setPicture] = useState<{ url: string; file: File } | null>(null);
   const [failed, setFailed] = useState(false);
-  const url = `${window.location.origin}${path}`;
-  const words = message ?? (card ? `I scored ${card.score} out of 400 in the JAMB Prep mock. Can you beat me?` : "JAMB Prep mock leaderboard:");
+  const invite = useInviteCode();
+  // A score is a challenge, so it leads to the paper itself. Without one, only the leaderboard is shared.
+  const url = card ? challengeLink(invite) : `${window.location.origin}${path}`;
+  const words = message ?? (card ? `I scored ${card.score}/400 in the JAMB Prep mock. Think you can beat me? Take it free:` : "JAMB Prep mock leaderboard:");
+  const caption = `${words} ${url}`;
+
+  /** A status may drop the words that come with a picture, so they are copied to be pasted. */
+  const copyCaption = () => navigator.clipboard?.writeText(caption).then(() => true, () => false) ?? Promise.resolve(false);
 
   useEffect(() => {
     if (!card) return;
@@ -179,16 +193,18 @@ function ShareBody({ card, message, path = "/mock" }: ShareProps) {
   async function whatsapp() {
     // Phones can hand the picture itself to WhatsApp; elsewhere only the words and link go.
     if (picture && navigator.canShare?.({ files: [picture.file] })) {
-      await navigator.share({ files: [picture.file], text: `${words} ${url}` }).catch(() => {});
+      // Not awaited: the share sheet must open from this tap.
+      void copyCaption();
+      await navigator.share({ files: [picture.file], text: caption }).catch(() => {});
     } else {
-      window.open(whatsappShare(`${words} ${url}`), "_blank", "noopener,noreferrer");
+      window.open(whatsappShare(caption), "_blank", "noopener,noreferrer");
     }
   }
 
   function download() {
     if (!picture) return;
+    void copyCaption().then((copied) => toast.success(copied ? "Saved, and the caption is copied. Paste it on your status." : "Scorecard saved."));
     Object.assign(document.createElement("a"), { href: picture.url, download: picture.file.name }).click();
-    toast.success("Scorecard saved.");
   }
 
   async function copy() {
@@ -213,6 +229,7 @@ function ShareBody({ card, message, path = "/mock" }: ShareProps) {
           )}
         </div>
       ) : null}
+      {card ? <p className="rounded-2xl bg-secondary p-3 text-sm wrap-anywhere">{caption}</p> : null}
       <div className="space-y-2">
         <Button type="button" size="xl" className="w-full" disabled={!!card && !picture && !failed} onClick={whatsapp}>
           <MessageCircle aria-hidden /> Share to WhatsApp
@@ -247,16 +264,16 @@ export function ShareSheet({ trigger, ...props }: ShareProps & { trigger: (open:
   );
 }
 
-/** `compact` is the short gold button for a bar. */
-export function ShareScoreCard({ data, compact, path }: { data: ScoreCardData; compact?: boolean; path?: string }) {
+/** `compact` is the short gold button for a bar; `challenge` the gold one under a result. */
+export function ShareScoreCard({ data, compact, challenge, path }: { data: ScoreCardData; compact?: boolean; challenge?: boolean; path?: string }) {
   return (
     <ShareSheet
       card={data}
       path={path}
       trigger={(open) => (
-        <Button type="button" size="xl" variant={compact ? "gold" : "outline"} className={compact ? "shrink-0 px-4" : "w-full"} onClick={open}>
+        <Button type="button" size="xl" variant={compact || challenge ? "gold" : "outline"} className={compact ? "shrink-0 px-4" : "w-full"} onClick={open}>
           <ImageDown aria-hidden />
-          My scorecard
+          {challenge ? "Challenge your friends" : "My scorecard"}
         </Button>
       )}
     />
