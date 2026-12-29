@@ -34,7 +34,7 @@ export type Post = {
   sources: { label: string; url: string }[];
 };
 
-export const SITE = "https://jambprepa1.vercel.app";
+export const SITE = "https://jambprep.examprepa1.online";
 
 export const POSTS: Post[] = [
   {

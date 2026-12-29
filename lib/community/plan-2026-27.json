@@ -15,7 +15,7 @@
    "title": "Study week 1",
    "note": null,
    "mock": null,
-   "english": "Concord, first half (the first 6 levels)",
+   "english": "Concord",
    "subjects": {
     "physics": {
      "label": "Measurements and motion",
@@ -58,11 +58,11 @@
     }
    },
    "messages": {
-    "Science (medical)": "JambPrep 300+ | Week 1 (7 Dec to 13 Dec) | Science (medical)\n\nThis week we focus on two topics:\n1. Physics: Measurements and motion\n2. Chemistry: Atomic structure and bonding\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord, first half (the first 6 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Science (engineering)": "JambPrep 300+ | Week 1 (7 Dec to 13 Dec) | Science (engineering)\n\nThis week we focus on two topics:\n1. Physics: Measurements and motion\n2. Chemistry: Atomic structure and bonding\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord, first half (the first 6 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Commercial": "JambPrep 300+ | Week 1 (7 Dec to 13 Dec) | Commercial\n\nThis week we focus on two topics:\n1. Accounting: Nature of book keeping and accounting\n2. Economics: Economics as a science and its tools\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord, first half (the first 6 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Commercial (with Maths)": "JambPrep 300+ | Week 1 (7 Dec to 13 Dec) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Accounting: Nature of book keeping and accounting\n2. Economics: Economics as a science and its tools\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord, first half (the first 6 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Arts": "JambPrep 300+ | Week 1 (7 Dec to 13 Dec) | Arts\n\nThis week we focus on two topics:\n1. Government: Basic concepts and the constitution\n2. Literature: Poetic devices\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord, first half (the first 6 levels).\nQuiz: https://jambprepa1.vercel.app/quiz"
+    "Science (medical)": "JambPrep 300+ | Week 1 (7 Dec to 13 Dec) | Science (medical)\n\nThis week we focus on two topics:\n1. Mon & Tue: Physics, Measurements and motion\n2. Wed & Thu: Chemistry, Atomic structure and bonding\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Concord).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Science (engineering)": "JambPrep 300+ | Week 1 (7 Dec to 13 Dec) | Science (engineering)\n\nThis week we focus on two topics:\n1. Mon & Tue: Physics, Measurements and motion\n2. Wed & Thu: Chemistry, Atomic structure and bonding\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Concord).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Commercial": "JambPrep 300+ | Week 1 (7 Dec to 13 Dec) | Commercial\n\nThis week we focus on two topics:\n1. Mon & Tue: Accounting, Nature of book keeping and accounting\n2. Wed & Thu: Economics, Economics as a science and its tools\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Concord).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 1 (7 Dec to 13 Dec) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Mon & Tue: Accounting, Nature of book keeping and accounting\n2. Wed & Thu: Economics, Economics as a science and its tools\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Concord).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Arts": "JambPrep 300+ | Week 1 (7 Dec to 13 Dec) | Arts\n\nThis week we focus on two topics:\n1. Mon & Tue: Government, Basic concepts and the constitution\n2. Wed & Thu: Literature, Poetic devices\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Concord).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz"
    }
   },
   {
@@ -72,7 +72,7 @@
    "title": "Study week 2",
    "note": null,
    "mock": null,
-   "english": "Concord, second half (the last 6 levels)",
+   "english": "Concord, harder cases",
    "subjects": {
     "physics": {
      "label": "Work, energy and power",
@@ -121,11 +121,11 @@
     }
    },
    "messages": {
-    "Science (medical)": "JambPrep 300+ | Week 2 (14 Dec to 20 Dec) | Science (medical)\n\nThis week we focus on two topics:\n1. Physics: Work, energy and power\n2. Biology: Cells, living organisms and classification\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord, second half (the last 6 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Science (engineering)": "JambPrep 300+ | Week 2 (14 Dec to 20 Dec) | Science (engineering)\n\nThis week we focus on two topics:\n1. Physics: Work, energy and power\n2. Mathematics: Fractions, percentages, indices and logarithms\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord, second half (the last 6 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Commercial": "JambPrep 300+ | Week 2 (14 Dec to 20 Dec) | Commercial\n\nThis week we focus on two topics:\n1. Accounting: Principles of double entry\n2. Commerce: Production\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord, second half (the last 6 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Commercial (with Maths)": "JambPrep 300+ | Week 2 (14 Dec to 20 Dec) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Accounting: Principles of double entry\n2. Mathematics: Fractions, percentages, indices and logarithms\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord, second half (the last 6 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Arts": "JambPrep 300+ | Week 2 (14 Dec to 20 Dec) | Arts\n\nThis week we focus on two topics:\n1. Government: Arms of government\n2. CRK: Sovereignty of God and the Covenant\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord, second half (the last 6 levels).\nQuiz: https://jambprepa1.vercel.app/quiz"
+    "Science (medical)": "JambPrep 300+ | Week 2 (14 Dec to 20 Dec) | Science (medical)\n\nThis week we focus on two topics:\n1. Mon & Tue: Physics, Work, energy and power\n2. Wed & Thu: Biology, Cells, living organisms and classification\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Concord, harder cases).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Science (engineering)": "JambPrep 300+ | Week 2 (14 Dec to 20 Dec) | Science (engineering)\n\nThis week we focus on two topics:\n1. Mon & Tue: Physics, Work, energy and power\n2. Wed & Thu: Mathematics, Fractions, percentages, indices and logarithms\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Concord, harder cases).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Commercial": "JambPrep 300+ | Week 2 (14 Dec to 20 Dec) | Commercial\n\nThis week we focus on two topics:\n1. Mon & Tue: Accounting, Principles of double entry\n2. Wed & Thu: Commerce, Production\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Concord, harder cases).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 2 (14 Dec to 20 Dec) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Mon & Tue: Accounting, Principles of double entry\n2. Wed & Thu: Mathematics, Fractions, percentages, indices and logarithms\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Concord, harder cases).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Arts": "JambPrep 300+ | Week 2 (14 Dec to 20 Dec) | Arts\n\nThis week we focus on two topics:\n1. Mon & Tue: Government, Arms of government\n2. Wed & Thu: CRK, Sovereignty of God and the Covenant\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Concord, harder cases).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz"
    }
   },
   {
@@ -135,7 +135,7 @@
    "title": "Study week 3",
    "note": "Christmas week. Catch up on anything missed.",
    "mock": null,
-   "english": "Meaning Match (all 4 levels)",
+   "english": "Synonyms",
    "subjects": {
     "chemistry": {
      "label": "Chemical combination",
@@ -184,11 +184,11 @@
     }
    },
    "messages": {
-    "Science (medical)": "JambPrep 300+ | Week 3 (21 Dec to 27 Dec) | Science (medical)\n\nThis week we focus on two topics:\n1. Chemistry: Chemical combination\n2. Biology: Nutrition\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Meaning Match (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz\n\nChristmas week. Catch up on anything missed.",
-    "Science (engineering)": "JambPrep 300+ | Week 3 (21 Dec to 27 Dec) | Science (engineering)\n\nThis week we focus on two topics:\n1. Chemistry: Chemical combination\n2. Mathematics: Polynomials and equations\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Meaning Match (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz\n\nChristmas week. Catch up on anything missed.",
-    "Commercial": "JambPrep 300+ | Week 3 (21 Dec to 27 Dec) | Commercial\n\nThis week we focus on two topics:\n1. Economics: Demand and consumer behaviour\n2. Commerce: Trade, purchase and sale of goods\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Meaning Match (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz\n\nChristmas week. Catch up on anything missed.",
-    "Commercial (with Maths)": "JambPrep 300+ | Week 3 (21 Dec to 27 Dec) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Economics: Demand and consumer behaviour\n2. Mathematics: Polynomials and equations\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Meaning Match (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz\n\nChristmas week. Catch up on anything missed.",
-    "Arts": "JambPrep 300+ | Week 3 (21 Dec to 27 Dec) | Arts\n\nThis week we focus on two topics:\n1. Literature: Types of poetry\n2. CRK: Leadership and David\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Meaning Match (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz\n\nChristmas week. Catch up on anything missed."
+    "Science (medical)": "JambPrep 300+ | Week 3 (21 Dec to 27 Dec) | Science (medical)\n\nThis week we focus on two topics:\n1. Mon & Tue: Chemistry, Chemical combination\n2. Wed & Thu: Biology, Nutrition\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Synonyms).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz\n\nChristmas week. Catch up on anything missed.",
+    "Science (engineering)": "JambPrep 300+ | Week 3 (21 Dec to 27 Dec) | Science (engineering)\n\nThis week we focus on two topics:\n1. Mon & Tue: Chemistry, Chemical combination\n2. Wed & Thu: Mathematics, Polynomials and equations\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Synonyms).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz\n\nChristmas week. Catch up on anything missed.",
+    "Commercial": "JambPrep 300+ | Week 3 (21 Dec to 27 Dec) | Commercial\n\nThis week we focus on two topics:\n1. Mon & Tue: Economics, Demand and consumer behaviour\n2. Wed & Thu: Commerce, Trade, purchase and sale of goods\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Synonyms).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz\n\nChristmas week. Catch up on anything missed.",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 3 (21 Dec to 27 Dec) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Mon & Tue: Economics, Demand and consumer behaviour\n2. Wed & Thu: Mathematics, Polynomials and equations\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Synonyms).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz\n\nChristmas week. Catch up on anything missed.",
+    "Arts": "JambPrep 300+ | Week 3 (21 Dec to 27 Dec) | Arts\n\nThis week we focus on two topics:\n1. Mon & Tue: Literature, Types of poetry\n2. Wed & Thu: CRK, Leadership and David\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Synonyms).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz\n\nChristmas week. Catch up on anything missed."
    }
   },
   {
@@ -198,7 +198,7 @@
    "title": "Study week 4",
    "note": null,
    "mock": null,
-   "english": "Opposite Hunt (all 4 levels)",
+   "english": "Antonyms",
    "subjects": {
     "physics": {
      "label": "Heat and gas laws",
@@ -242,11 +242,11 @@
     }
    },
    "messages": {
-    "Science (medical)": "JambPrep 300+ | Week 4 (28 Dec to 3 Jan) | Science (medical)\n\nThis week we focus on two topics:\n1. Physics: Heat and gas laws\n2. Chemistry: Gas laws and kinetic theory\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Opposite Hunt (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Science (engineering)": "JambPrep 300+ | Week 4 (28 Dec to 3 Jan) | Science (engineering)\n\nThis week we focus on two topics:\n1. Physics: Heat and gas laws\n2. Chemistry: Gas laws and kinetic theory\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Opposite Hunt (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Commercial": "JambPrep 300+ | Week 4 (28 Dec to 3 Jan) | Commercial\n\nThis week we focus on two topics:\n1. Accounting: Cash book and bank reconciliation\n2. Economics: Supply and price\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Opposite Hunt (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Commercial (with Maths)": "JambPrep 300+ | Week 4 (28 Dec to 3 Jan) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Accounting: Cash book and bank reconciliation\n2. Economics: Supply and price\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Opposite Hunt (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Arts": "JambPrep 300+ | Week 4 (28 Dec to 3 Jan) | Arts\n\nThis week we focus on two topics:\n1. Government: Democracy and systems of governance\n2. Literature: Dramatic techniques\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Opposite Hunt (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz"
+    "Science (medical)": "JambPrep 300+ | Week 4 (28 Dec to 3 Jan) | Science (medical)\n\nThis week we focus on two topics:\n1. Mon & Tue: Physics, Heat and gas laws\n2. Wed & Thu: Chemistry, Gas laws and kinetic theory\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Antonyms).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Science (engineering)": "JambPrep 300+ | Week 4 (28 Dec to 3 Jan) | Science (engineering)\n\nThis week we focus on two topics:\n1. Mon & Tue: Physics, Heat and gas laws\n2. Wed & Thu: Chemistry, Gas laws and kinetic theory\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Antonyms).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Commercial": "JambPrep 300+ | Week 4 (28 Dec to 3 Jan) | Commercial\n\nThis week we focus on two topics:\n1. Mon & Tue: Accounting, Cash book and bank reconciliation\n2. Wed & Thu: Economics, Supply and price\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Antonyms).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 4 (28 Dec to 3 Jan) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Mon & Tue: Accounting, Cash book and bank reconciliation\n2. Wed & Thu: Economics, Supply and price\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Antonyms).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Arts": "JambPrep 300+ | Week 4 (28 Dec to 3 Jan) | Arts\n\nThis week we focus on two topics:\n1. Mon & Tue: Government, Democracy and systems of governance\n2. Wed & Thu: Literature, Dramatic techniques\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Antonyms).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz"
    }
   },
   {
@@ -256,7 +256,7 @@
    "title": "Study week 5",
    "note": null,
    "mock": "Community Mock 1",
-   "english": "Sound Detective (all 4 levels)",
+   "english": "Oral English: sounds",
    "subjects": {
     "physics": {
      "label": "Waves and sound",
@@ -308,11 +308,11 @@
     }
    },
    "messages": {
-    "Science (medical)": "JambPrep 300+ | Week 5 (4 Jan to 10 Jan) | Science (medical)\n\nThis week we focus on two topics:\n1. Physics: Waves and sound\n2. Biology: Transport, respiration and excretion\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Sound Detective (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz\n\nAlso this week: Community Mock 1.",
-    "Science (engineering)": "JambPrep 300+ | Week 5 (4 Jan to 10 Jan) | Science (engineering)\n\nThis week we focus on two topics:\n1. Physics: Waves and sound\n2. Mathematics: Progression and inequalities\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Sound Detective (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz\n\nAlso this week: Community Mock 1.",
-    "Commercial": "JambPrep 300+ | Week 5 (4 Jan to 10 Jan) | Commercial\n\nThis week we focus on two topics:\n1. Accounting: Control accounts and stock valuation\n2. Commerce: Aids to trade\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Sound Detective (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz\n\nAlso this week: Community Mock 1.",
-    "Commercial (with Maths)": "JambPrep 300+ | Week 5 (4 Jan to 10 Jan) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Accounting: Control accounts and stock valuation\n2. Mathematics: Progression and inequalities\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Sound Detective (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz\n\nAlso this week: Community Mock 1.",
-    "Arts": "JambPrep 300+ | Week 5 (4 Jan to 10 Jan) | Arts\n\nThis week we focus on two topics:\n1. Government: Political parties and the electoral process\n2. CRK: Obedience and disobedience\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Sound Detective (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz\n\nAlso this week: Community Mock 1."
+    "Science (medical)": "JambPrep 300+ | Week 5 (4 Jan to 10 Jan) | Science (medical)\n\nThis week we focus on two topics:\n1. Mon & Tue: Physics, Waves and sound\n2. Wed & Thu: Biology, Transport, respiration and excretion\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Oral English: sounds).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz\n\nAlso this week: Community Mock 1.",
+    "Science (engineering)": "JambPrep 300+ | Week 5 (4 Jan to 10 Jan) | Science (engineering)\n\nThis week we focus on two topics:\n1. Mon & Tue: Physics, Waves and sound\n2. Wed & Thu: Mathematics, Progression and inequalities\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Oral English: sounds).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz\n\nAlso this week: Community Mock 1.",
+    "Commercial": "JambPrep 300+ | Week 5 (4 Jan to 10 Jan) | Commercial\n\nThis week we focus on two topics:\n1. Mon & Tue: Accounting, Control accounts and stock valuation\n2. Wed & Thu: Commerce, Aids to trade\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Oral English: sounds).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz\n\nAlso this week: Community Mock 1.",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 5 (4 Jan to 10 Jan) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Mon & Tue: Accounting, Control accounts and stock valuation\n2. Wed & Thu: Mathematics, Progression and inequalities\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Oral English: sounds).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz\n\nAlso this week: Community Mock 1.",
+    "Arts": "JambPrep 300+ | Week 5 (4 Jan to 10 Jan) | Arts\n\nThis week we focus on two topics:\n1. Mon & Tue: Government, Political parties and the electoral process\n2. Wed & Thu: CRK, Obedience and disobedience\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Oral English: sounds).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz\n\nAlso this week: Community Mock 1."
    }
   },
   {
@@ -322,7 +322,7 @@
    "title": "Study week 6",
    "note": null,
    "mock": null,
-   "english": "Stress Master (all 4 levels)",
+   "english": "Oral English: stress",
    "subjects": {
     "chemistry": {
      "label": "Acids, bases and salts",
@@ -372,11 +372,11 @@
     }
    },
    "messages": {
-    "Science (medical)": "JambPrep 300+ | Week 6 (11 Jan to 17 Jan) | Science (medical)\n\nThis week we focus on two topics:\n1. Chemistry: Acids, bases and salts\n2. Biology: Support, movement and co-ordination\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Stress Master (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Science (engineering)": "JambPrep 300+ | Week 6 (11 Jan to 17 Jan) | Science (engineering)\n\nThis week we focus on two topics:\n1. Chemistry: Acids, bases and salts\n2. Mathematics: Euclidean and coordinate geometry\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Stress Master (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Commercial": "JambPrep 300+ | Week 6 (11 Jan to 17 Jan) | Commercial\n\nThis week we focus on two topics:\n1. Economics: Production and factors of production\n2. Commerce: Business units\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Stress Master (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Commercial (with Maths)": "JambPrep 300+ | Week 6 (11 Jan to 17 Jan) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Economics: Production and factors of production\n2. Mathematics: Euclidean and coordinate geometry\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Stress Master (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Arts": "JambPrep 300+ | Week 6 (11 Jan to 17 Jan) | Arts\n\nThis week we focus on two topics:\n1. Literature: Prose: theme, plot and setting\n2. CRK: Divine providence and forgiveness\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Stress Master (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz"
+    "Science (medical)": "JambPrep 300+ | Week 6 (11 Jan to 17 Jan) | Science (medical)\n\nThis week we focus on two topics:\n1. Mon & Tue: Chemistry, Acids, bases and salts\n2. Wed & Thu: Biology, Support, movement and co-ordination\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Oral English: stress).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Science (engineering)": "JambPrep 300+ | Week 6 (11 Jan to 17 Jan) | Science (engineering)\n\nThis week we focus on two topics:\n1. Mon & Tue: Chemistry, Acids, bases and salts\n2. Wed & Thu: Mathematics, Euclidean and coordinate geometry\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Oral English: stress).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Commercial": "JambPrep 300+ | Week 6 (11 Jan to 17 Jan) | Commercial\n\nThis week we focus on two topics:\n1. Mon & Tue: Economics, Production and factors of production\n2. Wed & Thu: Commerce, Business units\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Oral English: stress).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 6 (11 Jan to 17 Jan) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Mon & Tue: Economics, Production and factors of production\n2. Wed & Thu: Mathematics, Euclidean and coordinate geometry\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Oral English: stress).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Arts": "JambPrep 300+ | Week 6 (11 Jan to 17 Jan) | Arts\n\nThis week we focus on two topics:\n1. Mon & Tue: Literature, Prose: theme, plot and setting\n2. Wed & Thu: CRK, Divine providence and forgiveness\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Oral English: stress).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz"
    }
   },
   {
@@ -386,7 +386,7 @@
    "title": "Study week 7",
    "note": null,
    "mock": null,
-   "english": "Grammar Quest (all 5 levels)",
+   "english": "Grammar: tenses and mood",
    "subjects": {
     "physics": {
      "label": "Light: reflection and refraction",
@@ -430,11 +430,11 @@
     }
    },
    "messages": {
-    "Science (medical)": "JambPrep 300+ | Week 7 (18 Jan to 24 Jan) | Science (medical)\n\nThis week we focus on two topics:\n1. Physics: Light: reflection and refraction\n2. Chemistry: Redox and electrolysis\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Grammar Quest (all 5 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Science (engineering)": "JambPrep 300+ | Week 7 (18 Jan to 24 Jan) | Science (engineering)\n\nThis week we focus on two topics:\n1. Physics: Light: reflection and refraction\n2. Chemistry: Redox and electrolysis\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Grammar Quest (all 5 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Commercial": "JambPrep 300+ | Week 7 (18 Jan to 24 Jan) | Commercial\n\nThis week we focus on two topics:\n1. Accounting: Final accounts of a sole trader\n2. Economics: Business organisations and market structures\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Grammar Quest (all 5 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Commercial (with Maths)": "JambPrep 300+ | Week 7 (18 Jan to 24 Jan) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Accounting: Final accounts of a sole trader\n2. Economics: Business organisations and market structures\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Grammar Quest (all 5 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Arts": "JambPrep 300+ | Week 7 (18 Jan to 24 Jan) | Arts\n\nThis week we focus on two topics:\n1. Government: Colonial rule and constitutional development\n2. Literature: Set drama text\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Grammar Quest (all 5 levels).\nQuiz: https://jambprepa1.vercel.app/quiz"
+    "Science (medical)": "JambPrep 300+ | Week 7 (18 Jan to 24 Jan) | Science (medical)\n\nThis week we focus on two topics:\n1. Mon & Tue: Physics, Light: reflection and refraction\n2. Wed & Thu: Chemistry, Redox and electrolysis\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Grammar: tenses and mood).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Science (engineering)": "JambPrep 300+ | Week 7 (18 Jan to 24 Jan) | Science (engineering)\n\nThis week we focus on two topics:\n1. Mon & Tue: Physics, Light: reflection and refraction\n2. Wed & Thu: Chemistry, Redox and electrolysis\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Grammar: tenses and mood).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Commercial": "JambPrep 300+ | Week 7 (18 Jan to 24 Jan) | Commercial\n\nThis week we focus on two topics:\n1. Mon & Tue: Accounting, Final accounts of a sole trader\n2. Wed & Thu: Economics, Business organisations and market structures\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Grammar: tenses and mood).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 7 (18 Jan to 24 Jan) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Mon & Tue: Accounting, Final accounts of a sole trader\n2. Wed & Thu: Economics, Business organisations and market structures\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Grammar: tenses and mood).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Arts": "JambPrep 300+ | Week 7 (18 Jan to 24 Jan) | Arts\n\nThis week we focus on two topics:\n1. Mon & Tue: Government, Colonial rule and constitutional development\n2. Wed & Thu: Literature, Set drama text\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Grammar: tenses and mood).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz"
    }
   },
   {
@@ -444,7 +444,7 @@
    "title": "Study week 8",
    "note": null,
    "mock": null,
-   "english": "Idiom Decoder (all 4 levels)",
+   "english": "Idioms and figurative use",
    "subjects": {
     "physics": {
      "label": "Electrostatics and capacitors",
@@ -495,11 +495,11 @@
     }
    },
    "messages": {
-    "Science (medical)": "JambPrep 300+ | Week 8 (25 Jan to 31 Jan) | Science (medical)\n\nThis week we focus on two topics:\n1. Physics: Electrostatics and capacitors\n2. Biology: Reproduction\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Idiom Decoder (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Science (engineering)": "JambPrep 300+ | Week 8 (25 Jan to 31 Jan) | Science (engineering)\n\nThis week we focus on two topics:\n1. Physics: Electrostatics and capacitors\n2. Mathematics: Mensuration\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Idiom Decoder (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Commercial": "JambPrep 300+ | Week 8 (25 Jan to 31 Jan) | Commercial\n\nThis week we focus on two topics:\n1. Accounting: Manufacturing accounts\n2. Commerce: Financing business and the stock exchange\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Idiom Decoder (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Commercial (with Maths)": "JambPrep 300+ | Week 8 (25 Jan to 31 Jan) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Accounting: Manufacturing accounts\n2. Mathematics: Mensuration\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Idiom Decoder (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Arts": "JambPrep 300+ | Week 8 (25 Jan to 31 Jan) | Arts\n\nThis week we focus on two topics:\n1. Government: Decolonisation and post-independence constitutions\n2. CRK: Teaching, miracles and parables of Jesus\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Idiom Decoder (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz"
+    "Science (medical)": "JambPrep 300+ | Week 8 (25 Jan to 31 Jan) | Science (medical)\n\nThis week we focus on two topics:\n1. Mon & Tue: Physics, Electrostatics and capacitors\n2. Wed & Thu: Biology, Reproduction\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Idioms and figurative use).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Science (engineering)": "JambPrep 300+ | Week 8 (25 Jan to 31 Jan) | Science (engineering)\n\nThis week we focus on two topics:\n1. Mon & Tue: Physics, Electrostatics and capacitors\n2. Wed & Thu: Mathematics, Mensuration\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Idioms and figurative use).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Commercial": "JambPrep 300+ | Week 8 (25 Jan to 31 Jan) | Commercial\n\nThis week we focus on two topics:\n1. Mon & Tue: Accounting, Manufacturing accounts\n2. Wed & Thu: Commerce, Financing business and the stock exchange\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Idioms and figurative use).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 8 (25 Jan to 31 Jan) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Mon & Tue: Accounting, Manufacturing accounts\n2. Wed & Thu: Mathematics, Mensuration\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Idioms and figurative use).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Arts": "JambPrep 300+ | Week 8 (25 Jan to 31 Jan) | Arts\n\nThis week we focus on two topics:\n1. Mon & Tue: Government, Decolonisation and post-independence constitutions\n2. Wed & Thu: CRK, Teaching, miracles and parables of Jesus\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Idioms and figurative use).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz"
    }
   },
   {
@@ -509,7 +509,7 @@
    "title": "Study week 9",
    "note": null,
    "mock": "Community Mock 2",
-   "english": "Context Clues (all 4 levels)",
+   "english": "Meaning from context",
    "subjects": {
     "chemistry": {
      "label": "Non-metals and their compounds",
@@ -559,11 +559,11 @@
     }
    },
    "messages": {
-    "Science (medical)": "JambPrep 300+ | Week 9 (1 Feb to 7 Feb) | Science (medical)\n\nThis week we focus on two topics:\n1. Chemistry: Non-metals and their compounds\n2. Biology: Heredity and variation\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Context Clues (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz\n\nAlso this week: Community Mock 2.",
-    "Science (engineering)": "JambPrep 300+ | Week 9 (1 Feb to 7 Feb) | Science (engineering)\n\nThis week we focus on two topics:\n1. Chemistry: Non-metals and their compounds\n2. Mathematics: Trigonometry\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Context Clues (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz\n\nAlso this week: Community Mock 2.",
-    "Commercial": "JambPrep 300+ | Week 9 (1 Feb to 7 Feb) | Commercial\n\nThis week we focus on two topics:\n1. Economics: Money and financial institutions\n2. Commerce: Elements of marketing\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Context Clues (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz\n\nAlso this week: Community Mock 2.",
-    "Commercial (with Maths)": "JambPrep 300+ | Week 9 (1 Feb to 7 Feb) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Economics: Money and financial institutions\n2. Mathematics: Trigonometry\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Context Clues (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz\n\nAlso this week: Community Mock 2.",
-    "Arts": "JambPrep 300+ | Week 9 (1 Feb to 7 Feb) | Arts\n\nThis week we focus on two topics:\n1. Literature: Set prose text\n2. CRK: Death of Jesus, justification, law and grace\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Context Clues (all 4 levels).\nQuiz: https://jambprepa1.vercel.app/quiz\n\nAlso this week: Community Mock 2."
+    "Science (medical)": "JambPrep 300+ | Week 9 (1 Feb to 7 Feb) | Science (medical)\n\nThis week we focus on two topics:\n1. Mon & Tue: Chemistry, Non-metals and their compounds\n2. Wed & Thu: Biology, Heredity and variation\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Meaning from context).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz\n\nAlso this week: Community Mock 2.",
+    "Science (engineering)": "JambPrep 300+ | Week 9 (1 Feb to 7 Feb) | Science (engineering)\n\nThis week we focus on two topics:\n1. Mon & Tue: Chemistry, Non-metals and their compounds\n2. Wed & Thu: Mathematics, Trigonometry\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Meaning from context).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz\n\nAlso this week: Community Mock 2.",
+    "Commercial": "JambPrep 300+ | Week 9 (1 Feb to 7 Feb) | Commercial\n\nThis week we focus on two topics:\n1. Mon & Tue: Economics, Money and financial institutions\n2. Wed & Thu: Commerce, Elements of marketing\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Meaning from context).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz\n\nAlso this week: Community Mock 2.",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 9 (1 Feb to 7 Feb) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Mon & Tue: Economics, Money and financial institutions\n2. Wed & Thu: Mathematics, Trigonometry\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Meaning from context).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz\n\nAlso this week: Community Mock 2.",
+    "Arts": "JambPrep 300+ | Week 9 (1 Feb to 7 Feb) | Arts\n\nThis week we focus on two topics:\n1. Mon & Tue: Literature, Set prose text\n2. Wed & Thu: CRK, Death of Jesus, justification, law and grace\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Meaning from context).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz\n\nAlso this week: Community Mock 2."
    }
   },
   {
@@ -572,7 +572,7 @@
    "dates": "8 Feb to 14 Feb",
    "title": "Study week 10",
    "note": null,
-   "mock": null,
+   "mock": "Community Mock 3 (before JAMB's mock on 20 February)",
    "english": "Concord again",
    "subjects": {
     "physics": {
@@ -616,11 +616,11 @@
     }
    },
    "messages": {
-    "Science (medical)": "JambPrep 300+ | Week 10 (8 Feb to 14 Feb) | Science (medical)\n\nThis week we focus on two topics:\n1. Physics: Current electricity and electrical power\n2. Chemistry: Organic chemistry 1\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord again.\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Science (engineering)": "JambPrep 300+ | Week 10 (8 Feb to 14 Feb) | Science (engineering)\n\nThis week we focus on two topics:\n1. Physics: Current electricity and electrical power\n2. Chemistry: Organic chemistry 1\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord again.\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Commercial": "JambPrep 300+ | Week 10 (8 Feb to 14 Feb) | Commercial\n\nThis week we focus on two topics:\n1. Accounting: Not-for-profit organisations\n2. Economics: National income and public finance\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord again.\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Commercial (with Maths)": "JambPrep 300+ | Week 10 (8 Feb to 14 Feb) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Accounting: Not-for-profit organisations\n2. Economics: National income and public finance\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord again.\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Arts": "JambPrep 300+ | Week 10 (8 Feb to 14 Feb) | Arts\n\nThis week we focus on two topics:\n1. Government: Nigerian federalism and local government\n2. Literature: Set poems (African)\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Concord again.\nQuiz: https://jambprepa1.vercel.app/quiz"
+    "Science (medical)": "JambPrep 300+ | Week 10 (8 Feb to 14 Feb) | Science (medical)\n\nThis week we focus on two topics:\n1. Mon & Tue: Physics, Current electricity and electrical power\n2. Wed & Thu: Chemistry, Organic chemistry 1\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Concord again).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz\n\nAlso this week: Community Mock 3 (before JAMB's mock on 20 February).",
+    "Science (engineering)": "JambPrep 300+ | Week 10 (8 Feb to 14 Feb) | Science (engineering)\n\nThis week we focus on two topics:\n1. Mon & Tue: Physics, Current electricity and electrical power\n2. Wed & Thu: Chemistry, Organic chemistry 1\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Concord again).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz\n\nAlso this week: Community Mock 3 (before JAMB's mock on 20 February).",
+    "Commercial": "JambPrep 300+ | Week 10 (8 Feb to 14 Feb) | Commercial\n\nThis week we focus on two topics:\n1. Mon & Tue: Accounting, Not-for-profit organisations\n2. Wed & Thu: Economics, National income and public finance\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Concord again).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz\n\nAlso this week: Community Mock 3 (before JAMB's mock on 20 February).",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 10 (8 Feb to 14 Feb) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Mon & Tue: Accounting, Not-for-profit organisations\n2. Wed & Thu: Economics, National income and public finance\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Concord again).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz\n\nAlso this week: Community Mock 3 (before JAMB's mock on 20 February).",
+    "Arts": "JambPrep 300+ | Week 10 (8 Feb to 14 Feb) | Arts\n\nThis week we focus on two topics:\n1. Mon & Tue: Government, Nigerian federalism and local government\n2. Wed & Thu: Literature, Set poems (African)\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Concord again).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz\n\nAlso this week: Community Mock 3 (before JAMB's mock on 20 February)."
    }
   },
   {
@@ -629,8 +629,8 @@
    "dates": "15 Feb to 21 Feb",
    "title": "Study week 11",
    "note": null,
-   "mock": "Community Mock 3 (before JAMB's mock on 20 February)",
-   "english": "Grammar Quest again",
+   "mock": null,
+   "english": "Grammar again",
    "subjects": {
     "physics": {
      "label": "Magnetic force and electromagnetic induction",
@@ -683,11 +683,11 @@
     }
    },
    "messages": {
-    "Science (medical)": "JambPrep 300+ | Week 11 (15 Feb to 21 Feb) | Science (medical)\n\nThis week we focus on two topics:\n1. Physics: Magnetic force and electromagnetic induction\n2. Biology: Adaptation and evolution\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Grammar Quest again.\nQuiz: https://jambprepa1.vercel.app/quiz\n\nAlso this week: Community Mock 3 (before JAMB's mock on 20 February).",
-    "Science (engineering)": "JambPrep 300+ | Week 11 (15 Feb to 21 Feb) | Science (engineering)\n\nThis week we focus on two topics:\n1. Physics: Magnetic force and electromagnetic induction\n2. Mathematics: Statistics\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Grammar Quest again.\nQuiz: https://jambprepa1.vercel.app/quiz\n\nAlso this week: Community Mock 3 (before JAMB's mock on 20 February).",
-    "Commercial": "JambPrep 300+ | Week 11 (15 Feb to 21 Feb) | Commercial\n\nThis week we focus on two topics:\n1. Accounting: Partnership accounts\n2. Commerce: Business management\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Grammar Quest again.\nQuiz: https://jambprepa1.vercel.app/quiz\n\nAlso this week: Community Mock 3 (before JAMB's mock on 20 February).",
-    "Commercial (with Maths)": "JambPrep 300+ | Week 11 (15 Feb to 21 Feb) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Accounting: Partnership accounts\n2. Mathematics: Statistics\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Grammar Quest again.\nQuiz: https://jambprepa1.vercel.app/quiz\n\nAlso this week: Community Mock 3 (before JAMB's mock on 20 February).",
-    "Arts": "JambPrep 300+ | Week 11 (15 Feb to 21 Feb) | Arts\n\nThis week we focus on two topics:\n1. Government: The military in Nigerian politics\n2. CRK: The Holy Spirit, the early church and mission\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Grammar Quest again.\nQuiz: https://jambprepa1.vercel.app/quiz\n\nAlso this week: Community Mock 3 (before JAMB's mock on 20 February)."
+    "Science (medical)": "JambPrep 300+ | Week 11 (15 Feb to 21 Feb) | Science (medical)\n\nThis week we focus on two topics:\n1. Mon & Tue: Physics, Magnetic force and electromagnetic induction\n2. Wed & Thu: Biology, Adaptation and evolution\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Grammar again).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Science (engineering)": "JambPrep 300+ | Week 11 (15 Feb to 21 Feb) | Science (engineering)\n\nThis week we focus on two topics:\n1. Mon & Tue: Physics, Magnetic force and electromagnetic induction\n2. Wed & Thu: Mathematics, Statistics\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Grammar again).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Commercial": "JambPrep 300+ | Week 11 (15 Feb to 21 Feb) | Commercial\n\nThis week we focus on two topics:\n1. Mon & Tue: Accounting, Partnership accounts\n2. Wed & Thu: Commerce, Business management\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Grammar again).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 11 (15 Feb to 21 Feb) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Mon & Tue: Accounting, Partnership accounts\n2. Wed & Thu: Mathematics, Statistics\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Grammar again).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Arts": "JambPrep 300+ | Week 11 (15 Feb to 21 Feb) | Arts\n\nThis week we focus on two topics:\n1. Mon & Tue: Government, The military in Nigerian politics\n2. Wed & Thu: CRK, The Holy Spirit, the early church and mission\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Grammar again).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz"
    }
   },
   {
@@ -697,7 +697,7 @@
    "title": "Study week 12",
    "note": null,
    "mock": null,
-   "english": "Sound Detective and its sounds again",
+   "english": "Oral English again",
    "subjects": {
     "chemistry": {
      "label": "Organic chemistry 2",
@@ -750,11 +750,11 @@
     }
    },
    "messages": {
-    "Science (medical)": "JambPrep 300+ | Week 12 (22 Feb to 28 Feb) | Science (medical)\n\nThis week we focus on two topics:\n1. Chemistry: Organic chemistry 2\n2. Biology: Ecology and habitats\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Sound Detective and its sounds again.\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Science (engineering)": "JambPrep 300+ | Week 12 (22 Feb to 28 Feb) | Science (engineering)\n\nThis week we focus on two topics:\n1. Chemistry: Organic chemistry 2\n2. Mathematics: Probability and counting\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Sound Detective and its sounds again.\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Commercial": "JambPrep 300+ | Week 12 (22 Feb to 28 Feb) | Commercial\n\nThis week we focus on two topics:\n1. Economics: Population, growth and development\n2. Commerce: Legal aspects and business environment\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Sound Detective and its sounds again.\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Commercial (with Maths)": "JambPrep 300+ | Week 12 (22 Feb to 28 Feb) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Economics: Population, growth and development\n2. Mathematics: Probability and counting\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Sound Detective and its sounds again.\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Arts": "JambPrep 300+ | Week 12 (22 Feb to 28 Feb) | Arts\n\nThis week we focus on two topics:\n1. Literature: Set poems (non-African)\n2. CRK: Christian living, social justice and the second coming\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Sound Detective and its sounds again.\nQuiz: https://jambprepa1.vercel.app/quiz"
+    "Science (medical)": "JambPrep 300+ | Week 12 (22 Feb to 28 Feb) | Science (medical)\n\nThis week we focus on two topics:\n1. Mon & Tue: Chemistry, Organic chemistry 2\n2. Wed & Thu: Biology, Ecology and habitats\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Oral English again).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Science (engineering)": "JambPrep 300+ | Week 12 (22 Feb to 28 Feb) | Science (engineering)\n\nThis week we focus on two topics:\n1. Mon & Tue: Chemistry, Organic chemistry 2\n2. Wed & Thu: Mathematics, Probability and counting\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Oral English again).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Commercial": "JambPrep 300+ | Week 12 (22 Feb to 28 Feb) | Commercial\n\nThis week we focus on two topics:\n1. Mon & Tue: Economics, Population, growth and development\n2. Wed & Thu: Commerce, Legal aspects and business environment\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Oral English again).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 12 (22 Feb to 28 Feb) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Mon & Tue: Economics, Population, growth and development\n2. Wed & Thu: Mathematics, Probability and counting\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Oral English again).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Arts": "JambPrep 300+ | Week 12 (22 Feb to 28 Feb) | Arts\n\nThis week we focus on two topics:\n1. Mon & Tue: Literature, Set poems (non-African)\n2. Wed & Thu: CRK, Christian living, social justice and the second coming\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Oral English again).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz"
    }
   },
   {
@@ -764,7 +764,7 @@
    "title": "Study week 13",
    "note": null,
    "mock": null,
-   "english": "Your weakest English game again",
+   "english": "Your weakest English area",
    "subjects": {
     "physics": {
      "label": "Modern physics",
@@ -808,11 +808,11 @@
     }
    },
    "messages": {
-    "Science (medical)": "JambPrep 300+ | Week 13 (1 Mar to 7 Mar) | Science (medical)\n\nThis week we focus on two topics:\n1. Physics: Modern physics\n2. Chemistry: Metals and their compounds\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Your weakest English game again.\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Science (engineering)": "JambPrep 300+ | Week 13 (1 Mar to 7 Mar) | Science (engineering)\n\nThis week we focus on two topics:\n1. Physics: Modern physics\n2. Chemistry: Metals and their compounds\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Your weakest English game again.\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Commercial": "JambPrep 300+ | Week 13 (1 Mar to 7 Mar) | Commercial\n\nThis week we focus on two topics:\n1. Accounting: Company accounts\n2. Economics: International trade and organisations\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Your weakest English game again.\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Commercial (with Maths)": "JambPrep 300+ | Week 13 (1 Mar to 7 Mar) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Accounting: Company accounts\n2. Economics: International trade and organisations\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Your weakest English game again.\nQuiz: https://jambprepa1.vercel.app/quiz",
-    "Arts": "JambPrep 300+ | Week 13 (1 Mar to 7 Mar) | Arts\n\nThis week we focus on two topics:\n1. Government: Nigeria and international organisations\n2. Literature: Unseen poetry, prose and drama\n\nMonday to Friday: study and practise these two in JambPrep.\nWeekend: community quiz, and English with Your weakest English game again.\nQuiz: https://jambprepa1.vercel.app/quiz"
+    "Science (medical)": "JambPrep 300+ | Week 13 (1 Mar to 7 Mar) | Science (medical)\n\nThis week we focus on two topics:\n1. Mon & Tue: Physics, Modern physics\n2. Wed & Thu: Chemistry, Metals and their compounds\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Your weakest English area).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Science (engineering)": "JambPrep 300+ | Week 13 (1 Mar to 7 Mar) | Science (engineering)\n\nThis week we focus on two topics:\n1. Mon & Tue: Physics, Modern physics\n2. Wed & Thu: Chemistry, Metals and their compounds\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Your weakest English area).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Commercial": "JambPrep 300+ | Week 13 (1 Mar to 7 Mar) | Commercial\n\nThis week we focus on two topics:\n1. Mon & Tue: Accounting, Company accounts\n2. Wed & Thu: Economics, International trade and organisations\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Your weakest English area).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Commercial (with Maths)": "JambPrep 300+ | Week 13 (1 Mar to 7 Mar) | Commercial (with Maths)\n\nThis week we focus on two topics:\n1. Mon & Tue: Accounting, Company accounts\n2. Wed & Thu: Economics, International trade and organisations\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Your weakest English area).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz",
+    "Arts": "JambPrep 300+ | Week 13 (1 Mar to 7 Mar) | Arts\n\nThis week we focus on two topics:\n1. Mon & Tue: Government, Nigeria and international organisations\n2. Wed & Thu: Literature, Unseen poetry, prose and drama\n\nFriday: practise both of your topics.\nSaturday: community quiz, and English (Your weakest English area).\n\nStudy each topic, practise it in JambPrep, or play a game on it.\nQuiz: https://jambprep.examprepa1.online/quiz"
    }
   },
   {

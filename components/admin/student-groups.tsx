@@ -148,7 +148,7 @@ function GroupList({ title, rule, start, students, today, ago, onClose }: { titl
   /** Opens the chat or the email with the message filled in. Nothing is sent until the admin sends it. */
   function write(s: Student) {
     // A message written from a computer running the app locally must still carry the live address.
-    const site = window.location.hostname === "localhost" ? "https://jambprepa1.vercel.app" : window.location.origin;
+    const site = window.location.hostname === "localhost" ? "https://jambprep.examprepa1.online" : window.location.origin;
     const text = message.replaceAll("[name]", s.name?.split(" ")[0] ?? "there").replaceAll("[link]", site);
     const url = isPhoneEmail(s.email!)
       ? `https://wa.me/${s.email!.split("@")[0]}?text=${encodeURIComponent(text)}`

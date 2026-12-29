@@ -11,7 +11,7 @@ export type Faq = {
   answer: Answer;
 };
 
-const SITE = "https://jambprepa1.vercel.app/blog";
+const SITE = "https://jambprep.examprepa1.online/blog";
 const guide = (slug: string, title: string): Source => ({ title, url: `${SITE}/${slug}` });
 const REGISTER = guide("how-to-register-for-jamb-utme-2027", "Our registration guide");
 const SUBJECTS = guide("jamb-subject-combination", "Our subject guide");
