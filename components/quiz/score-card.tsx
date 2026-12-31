@@ -264,16 +264,16 @@ export function ShareSheet({ trigger, ...props }: ShareProps & { trigger: (open:
   );
 }
 
-/** `compact` is the short gold button for a bar; `challenge` the gold one under a result. */
-export function ShareScoreCard({ data, compact, challenge, path }: { data: ScoreCardData; compact?: boolean; challenge?: boolean; path?: string }) {
+/** `compact` is the short gold button for a bar; `download` the one under a result, `quiet` when it is not the main action. */
+export function ShareScoreCard({ data, compact, download, quiet, path }: { data: ScoreCardData; compact?: boolean; download?: boolean; quiet?: boolean; path?: string }) {
   return (
     <ShareSheet
       card={data}
       path={path}
       trigger={(open) => (
-        <Button type="button" size="xl" variant={compact || challenge ? "gold" : "outline"} className={compact ? "shrink-0 px-4" : "w-full"} onClick={open}>
+        <Button type="button" size="xl" variant={compact || (download && !quiet) ? "gold" : "outline"} className={compact ? "shrink-0 px-4" : "w-full"} onClick={open}>
           <ImageDown aria-hidden />
-          {challenge ? "Challenge your friends" : "My scorecard"}
+          {download ? "Download your scorecard" : "My scorecard"}
         </Button>
       )}
     />

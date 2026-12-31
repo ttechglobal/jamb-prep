@@ -66,17 +66,22 @@ function Mine({ mocks }: { mocks: MyMock[] }) {
         <ol className="space-y-2.5">
           {mocks.map((m) => (
             <li key={m.code}>
-              <div className="flex justify-between gap-2 text-sm">
-                <span className="font-semibold">{m.title}</span>
-                <span className="font-display font-semibold tabular-nums">{m.score}</span>
-              </div>
-              <div aria-hidden className="mt-1 h-2.5 overflow-hidden rounded-full bg-muted">
-                <div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(m.score / 4, 2)}%` }} />
-              </div>
-              <p className="mt-1 text-xs text-muted-foreground">
-                #{m.rank} of {m.finishers} · {m.correct} of {m.total} right · {Math.round(m.durationSec / 60)} min
-                {m.left ? ` · left the page ${m.left} ${m.left === 1 ? "time" : "times"}` : ""}
-              </p>
+              <Link href={`/community/${m.code}`} className="block rounded-2xl border p-3 hover:bg-muted">
+                <span className="flex justify-between gap-2 text-sm">
+                  <span className="font-semibold">{m.title}</span>
+                  <span className="font-display font-semibold tabular-nums">{m.score}</span>
+                </span>
+                <span aria-hidden className="mt-1 block h-2.5 overflow-hidden rounded-full bg-muted">
+                  <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.max(m.score / 4, 2)}%` }} />
+                </span>
+                <span className="mt-1 block text-xs text-muted-foreground">
+                  #{m.rank} of {m.finishers} · {m.correct} of {m.total} right · {Math.round(m.durationSec / 60)} min
+                  {m.left ? ` · left the page ${m.left} ${m.left === 1 ? "time" : "times"}` : ""}
+                </span>
+                <span className="mt-2 flex items-center gap-1 text-sm font-semibold text-primary">
+                  See answers <ChevronRight className="size-4" aria-hidden />
+                </span>
+              </Link>
             </li>
           ))}
         </ol>

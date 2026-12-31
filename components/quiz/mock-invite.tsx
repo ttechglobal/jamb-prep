@@ -33,10 +33,33 @@ export function useInviteCode() {
 /** A mock's link. With an invite code in it, a friend who signs up counts for the student who sent it. */
 export const mockLink = (code: string, invite: string | null) => `${window.location.origin}/quiz/${code}${invite ? `?ref=${invite}` : ""}`;
 
+const message = (code: string, invite: string) => `Take the JAMB mock on JAMB Prep with me and see who scores higher: ${mockLink(code, invite)}`;
+
 /** The other way to the next mock: 2 friends who create accounts. `friends` is how many have since the rule began. */
-export function MockInvite({ code, friends }: { code: string; friends: number }) {
+export function MockInvite({ code, friends, compact }: { code: string; friends: number; compact?: boolean }) {
   const { isGuest } = useAppState();
   const invite = useInviteCode();
+
+  // One line inside another card, for a signed-in student.
+  if (compact) {
+    const line = "mt-2 flex min-h-11 items-center justify-center text-center text-sm font-semibold text-gold-ink underline underline-offset-4";
+    const label = `Or invite 2 friends (${friends % 2} of 2 joined)`;
+    return invite ? (
+      <a
+        href={whatsappShare(message(code, invite))}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => track("invite_shared", { via: "mock" })}
+        className={line}
+      >
+        {label}
+      </a>
+    ) : (
+      <Link href="/invite" className={line}>
+        {label}
+      </Link>
+    );
+  }
 
   return (
     <section aria-label="Invite friends" className="game-card p-4">
@@ -59,7 +82,7 @@ export function MockInvite({ code, friends }: { code: string; friends: number })
           {invite ? (
             <>
               <a
-                href={whatsappShare(`Take the JAMB mock on JAMB Prep with me and see who scores higher: ${mockLink(code, invite)}`)}
+                href={whatsappShare(message(code, invite))}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => track("invite_shared", { via: "mock" })}

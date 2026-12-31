@@ -5,7 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /** The gold card that offers Premium: what it opens here, the price, one button. Client screens only (reads the clock). */
-export function PremiumCard({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
+export function PremiumCard({ title, children, footer, className }: { title: string; children: React.ReactNode; footer?: React.ReactNode; className?: string }) {
   return (
     <section aria-label="Premium" className={cn("game-card border-gold bg-gold-soft p-4", className)}>
       <p className="flex items-center gap-2.5 font-display text-lg font-semibold text-gold-ink">
@@ -16,6 +16,7 @@ export function PremiumCard({ title, children, className }: { title: string; chi
       <Link href="/upgrade" className={buttonVariants({ size: "xl", className: "mt-2.5 w-full" })}>
         Get Premium
       </Link>
+      {footer}
     </section>
   );
 }
