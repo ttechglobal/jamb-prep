@@ -43,7 +43,7 @@ try {
     // The dated price: the default amount, then one given by hand.
     await tx`select public.admin_grant_premium(${PAID})`;
     const [pay] = await tx`select amount_kobo from public.payments where user_id = ${PAID}`;
-    const [{ due }] = await tx`select case when now() < timestamptz '2027-01-01 00:00:00+01' then 150000 else 250000 end as due`;
+    const [{ due }] = await tx`select case when now() < timestamptz '2027-01-04 00:00:00+01' then 150000 else 250000 end as due`;
     check("the default amount follows the date", pay.amount_kobo === due, pay);
 
     const question = { question: "q", options: ["a", "b"], answer: 0, why: "w" };

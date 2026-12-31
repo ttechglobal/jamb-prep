@@ -1,12 +1,12 @@
 /**
  * Premium: six months of access, paid over WhatsApp and switched on by hand in the admin.
  * The price changes by itself on the date, so everything that names it asks `premiumPrice()`.
- * The database holds the same rule for the admin's default amount (20261207000001_price_by_date.sql).
+ * The database holds the same rule for the admin's default amount (20261231000001_christmas_price_to_3_january.sql).
  */
 export const FULL_PRICE_NAIRA = 2500;
 export const CHRISTMAS_PRICE_NAIRA = 1500;
-/** The Christmas price runs until 31 December 2026, 11:59pm in Lagos. */
-export const CHRISTMAS_ENDS = Date.parse("2027-01-01T00:00:00+01:00");
+/** The Christmas price runs until 3 January 2027, 11:59pm in Lagos. */
+export const CHRISTMAS_ENDS = Date.parse("2027-01-04T00:00:00+01:00");
 
 export const isChristmasPrice = (now = Date.now()) => now < CHRISTMAS_ENDS;
 export const premiumPrice = (now = Date.now()) => (isChristmasPrice(now) ? CHRISTMAS_PRICE_NAIRA : FULL_PRICE_NAIRA);

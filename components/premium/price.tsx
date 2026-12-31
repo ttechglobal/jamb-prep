@@ -41,7 +41,7 @@ export function PriceLine({ large = false }: { large?: boolean }) {
         ) : null}
         {nairaText(premiumPrice())} <span className="text-sm">for {PREMIUM_LENGTH}</span>
       </p>
-      {offer ? <p className="mt-0.5 text-xs font-bold">Christmas price, ends 31 December</p> : null}
+      {offer ? <p className="mt-0.5 text-xs font-bold">Christmas price, ends 3 January</p> : null}
     </div>
   );
 }
