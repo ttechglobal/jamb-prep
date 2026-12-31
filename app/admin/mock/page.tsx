@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { AdminCard, Headline } from "@/components/admin/card";
 import { AdminPage } from "@/components/admin/gate";
 import { Th } from "@/components/admin/period-nav";
 import { RefreshButton } from "@/components/admin/refresh-button";
 import { TakingNow } from "@/components/admin/taking-now";
+import { buttonVariants } from "@/components/ui/button";
 import { adminRpc } from "@/lib/admin/data";
 
 interface Entry {
@@ -60,6 +62,9 @@ async function Mocks() {
           <h1 className="text-3xl font-semibold">Monthly mock</h1>
           <p className="text-muted-foreground">New means first seen within 15 minutes before starting the mock.</p>
         </div>
+        <Link href="/admin/mock/all" className={buttonVariants({ variant: "outline", size: "lg" })}>
+          All mocks together
+        </Link>
         <RefreshButton at={result?.at} />
       </header>
 
@@ -70,7 +75,12 @@ async function Mocks() {
 
       {mocks?.map((m) => (
         <section key={m.code} className="space-y-3" aria-label={m.title}>
-          <h2 className="text-2xl font-semibold">{m.title}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-2xl font-semibold">{m.title}</h2>
+            <Link href={`/admin/mock/${m.code}`} className={buttonVariants({ variant: "outline", size: "lg" })}>
+              How they performed
+            </Link>
+          </div>
           <Headline
             title={`${m.newStarted} of ${m.started} were new to JAMB Prep`}
             text={`Of the new ones: ${m.newFinished} finished, ${m.newAccounts} now have an account, ${m.newCameBack} came back after the mock.`}
