@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { loadAmbassadorPanel, payPayout, recordPayout } from "@/app/admin/actions";
 import { Drawer } from "@/components/admin/drawer";
@@ -32,8 +33,7 @@ const owed = (r: AmbassadorRow) => Math.max(r.earned_kobo - r.paid_out_kobo, 0);
 const share = (n: number, of: number) => (of > 0 ? `${n} (${Math.round((n / of) * 100)}%)` : `${n}`);
 
 /**
- * Payout requests first, then each ambassador as one row. Opening one loads the people they brought in and their
- * payouts, in one call.
+ * Each ambassador as one row. Opening one loads the people they brought in and their payouts, in one call.
  */
 export function AmbassadorsView({ rows }: { rows: AmbassadorRow[] }) {
   const [list, setList] = useState(rows);
@@ -45,7 +45,7 @@ export function AmbassadorsView({ rows }: { rows: AmbassadorRow[] }) {
   }
   const [openId, setOpenId] = useState<string | null>(null);
   const open = list.find((r) => r.id === openId);
-  const requests = list.filter((r) => r.requested_kobo > 0);
+  const requests = list.filter((r) => r.requested_kobo > 0).length;
   const total = list.reduce((n, r) => n + owed(r), 0);
 
   return (
@@ -86,26 +86,16 @@ export function AmbassadorsView({ rows }: { rows: AmbassadorRow[] }) {
         </table>
       </section>
 
-      <section className="game-card p-4" aria-labelledby="req-t">
-        <h2 id="req-t" className="text-lg font-semibold">
-          Payouts
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          {requests.length ? "Waiting to be paid. Open one to mark it paid." : "No requests waiting."} Owed in all: {naira(total)}.
-        </p>
-        {requests.length ? (
-          <ul className="mt-1 divide-y text-sm">
-            {requests.map((r) => (
-              <li key={r.id} className="flex items-center justify-between gap-3 py-2">
-                <button type="button" onClick={() => setOpenId(r.id)} className="text-left font-semibold text-primary underline-offset-2 hover:underline">
-                  {r.name}
-                </button>
-                <span className="font-semibold">{naira(r.requested_kobo)}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </section>
+      <p className="text-sm text-muted-foreground">
+        Owed in all: {naira(total)}.{" "}
+        {requests ? (
+          <Link href="/admin/money" className="font-semibold text-primary hover:underline">
+            {requests} {requests === 1 ? "payout is" : "payouts are"} waiting under Money
+          </Link>
+        ) : (
+          "No payout has been asked for."
+        )}
+      </p>
 
       {open ? (
         <Drawer title={open.name} onClose={() => setOpenId(null)}>

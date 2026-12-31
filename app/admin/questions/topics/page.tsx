@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AdminPage } from "@/components/admin/gate";
-import { QuestionTabs } from "@/components/admin/question-tabs";
+import { PageHead } from "@/components/admin/page-head";
 import { adminDb } from "@/lib/admin/auth";
 import { cn } from "@/lib/utils";
 
@@ -51,8 +51,7 @@ async function Frequency({ searchParams }: { searchParams: Promise<{ subject?: s
 
   return (
     <div className="space-y-5">
-      <h1 className="text-3xl font-semibold">Questions</h1>
-      <QuestionTabs current="/admin/questions/topics" />
+      <PageHead title="Questions" question="Which topics does JAMB ask most?" section="questions" path="/admin/questions/topics" />
       <p className="text-sm text-muted-foreground">How often each topic has appeared in past papers, counting only questions already tagged with a topic.</p>
 
       <nav aria-label="Subject" className="flex flex-wrap gap-1 rounded-xl bg-muted p-1">

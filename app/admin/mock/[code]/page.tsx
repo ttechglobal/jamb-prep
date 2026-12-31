@@ -28,8 +28,8 @@ async function Report({ params }: { params: Promise<{ code: string }> }) {
   }
   return (
     <div className="space-y-4">
-      <Link href="/admin/mock" className="text-sm font-semibold text-primary hover:underline">
-        Monthly mock
+      <Link href={`/admin/mock?mock=${code}`} className="text-sm font-semibold text-primary hover:underline">
+        Back to {result.data.title}
       </Link>
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-3xl font-semibold">{result.data.title}: performance</h1>

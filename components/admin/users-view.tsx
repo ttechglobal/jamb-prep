@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Drawer } from "@/components/admin/drawer";
 import { ago, formatDate, Th } from "@/components/admin/period-nav";
 import { UserPanelBody } from "@/components/admin/user-panel";
+import { cameFrom, type Source } from "@/lib/admin/source";
 import { accountLabel } from "@/lib/auth/phone";
 import { isPremium } from "@/lib/premium";
 import { cn } from "@/lib/utils";
@@ -25,7 +26,24 @@ const SORTS = { recent: "Last active", rounds: "Most rounds", newest: "Newest" }
  * The whole list arrives in one call and is searched, sorted and filtered here in the browser, so none of
  * that costs the database anything. Opening a student loads just that one person.
  */
-export function UsersView({ rows, rounds }: { rows: UserRow[]; rounds: string }) {
+export function UsersView({
+  rows,
+  total,
+  active,
+  joined,
+  sources,
+  season,
+  when,
+}: {
+  rows: UserRow[];
+  total: number;
+  active: string[];
+  joined: string[];
+  sources: Record<string, { source: Source; by: string | null }>;
+  season: number;
+  /** "in the last 30 days" */
+  when: string;
+}) {
   const [list, setList] = useState(rows);
   // A refresh hands down new rows. Search, sort and anything open stay as they were.
   const [from, setFrom] = useState(rows);
@@ -35,25 +53,43 @@ export function UsersView({ rows, rounds }: { rows: UserRow[]; rounds: string })
   }
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<keyof typeof SORTS>("recent");
-  const [premiumOnly, setPremiumOnly] = useState(false);
+  const [group, setGroup] = useState<"all" | "active" | "joined" | "premium">("all");
   const [openId, setOpenId] = useState<string | null>(null);
+
+  const groups = useMemo(() => ({ active: new Set(active), joined: new Set(joined) }), [active, joined]);
+  const tiles = [
+    { key: "all", label: "All students", n: total, note: `in ${season}` },
+    { key: "active", label: "Active", n: active.length, note: `practised ${when}` },
+    { key: "joined", label: "New", n: joined.length, note: `joined ${when}` },
+    { key: "premium", label: "Premium", n: list.filter((u) => isPremium(u.premium_until)).length, note: "right now" },
+  ] as const;
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return list
-      .filter((u) => !premiumOnly || isPremium(u.premium_until))
+      .filter((u) => (group === "all" ? true : group === "premium" ? isPremium(u.premium_until) : groups[group].has(u.id)))
       .filter((u) => !needle || `${u.name ?? ""} ${u.email ? accountLabel(u.email) : ""} ${u.email ?? ""}`.toLowerCase().includes(needle))
       .sort((a, b) => {
         if (sort === "rounds") return b.rounds - a.rounds;
         if (sort === "newest") return +new Date(b.joined) - +new Date(a.joined);
         return +new Date(b.last_active ?? 0) - +new Date(a.last_active ?? 0);
       });
-  }, [list, q, sort, premiumOnly]);
+  }, [list, q, sort, group, groups]);
 
   const open = list.find((u) => u.id === openId);
 
   return (
     <>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4" role="group" aria-label="Show">
+        {tiles.map((t) => (
+          <button key={t.key} type="button" aria-pressed={group === t.key} onClick={() => setGroup(t.key)} className="game-card p-3 text-left aria-pressed:border-primary aria-pressed:bg-secondary">
+            <span className="block text-sm font-semibold leading-tight text-muted-foreground">{t.label}</span>
+            <span className="mt-1 block font-display text-3xl font-semibold leading-none tabular-nums">{t.n}</span>
+            <span className="mt-1.5 block text-xs text-muted-foreground">{t.note}</span>
+          </button>
+        ))}
+      </div>
+
       <div className="flex flex-wrap items-center gap-2" role="search">
         <label className="relative min-w-0 flex-1 basis-60">
           <span className="sr-only">Search by name, phone or email</span>
@@ -73,26 +109,19 @@ export function UsersView({ rows, rounds }: { rows: UserRow[]; rounds: string })
             </button>
           ))}
         </div>
-        <button
-          type="button"
-          aria-pressed={premiumOnly}
-          onClick={() => setPremiumOnly((v) => !v)}
-          className="inline-flex h-11 items-center rounded-xl border-2 px-3 text-sm font-semibold aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-primary"
-        >
-          Premium only
-        </button>
       </div>
 
       <section className="game-card overflow-x-auto">
         {shown.length ? (
-          <table className="w-full min-w-[36rem] text-left text-sm">
+          <table className="w-full min-w-[44rem] text-left text-sm">
             <thead className="border-b text-muted-foreground">
               <tr>
                 <Th>Student</Th>
                 <Th>Plan</Th>
                 <Th>Joined</Th>
                 <Th>Last active</Th>
-                <Th right>Rounds ({rounds})</Th>
+                <Th>Came from</Th>
+                <Th right>Rounds</Th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -106,13 +135,14 @@ export function UsersView({ rows, rounds }: { rows: UserRow[]; rounds: string })
                   </td>
                   <td className="px-3 py-2">
                     {isPremium(u.premium_until) ? (
-                      <span className="rounded-lg bg-gold-soft px-2 py-0.5 text-xs font-semibold text-gold-ink">Premium · to {formatDate(u.premium_until)}</span>
+                      <span className="whitespace-nowrap rounded-lg bg-gold-soft px-2 py-0.5 text-xs font-semibold text-gold-ink">Premium to {formatDate(u.premium_until)}</span>
                     ) : (
                       <span className="text-muted-foreground">{u.premium_until ? "Expired" : "Free"}</span>
                     )}
                   </td>
-                  <td className="px-3 py-2">{formatDate(u.joined)}</td>
+                  <td className="whitespace-nowrap px-3 py-2">{formatDate(u.joined)}</td>
                   <td className="px-3 py-2">{ago(u.last_active)}</td>
+                  <td className="px-3 py-2">{cameFrom(sources[u.id]?.source, sources[u.id]?.by)}</td>
                   <td className="px-3 py-2 text-right font-semibold">{u.rounds}</td>
                 </tr>
               ))}
@@ -122,6 +152,9 @@ export function UsersView({ rows, rounds }: { rows: UserRow[]; rounds: string })
           <p className="p-4 text-muted-foreground">{list.length ? "Nobody matches that." : "Nobody has signed up yet."}</p>
         )}
       </section>
+      <p className="text-xs text-muted-foreground">
+        Showing {shown.length}. Rounds are the ones started {when}.
+      </p>
 
       {open ? (
         <Drawer title={open.name ?? "Student"} onClose={() => setOpenId(null)}>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AdminPage } from "@/components/admin/gate";
 import { CopyForWhatsApp } from "@/components/admin/leaderboard";
+import { PageHead } from "@/components/admin/page-head";
 import { QuizLinks } from "@/components/admin/quiz-links";
 import plan from "@/lib/community/plan-2026-27.json";
 import { weekMessage } from "@/lib/community/week-message";
@@ -42,8 +43,7 @@ async function Plan({ searchParams }: { searchParams: Params }) {
 
   return (
     <div>
-      <h1 className="text-3xl font-semibold">300+ Community {plan.season}</h1>
-      <p className="mt-1 text-muted-foreground">Two topics Monday to Friday. Quiz and English at the weekend.</p>
+      <PageHead title="Messages" question={`What does the 300+ community (${plan.season}) get this week?`} section="messages" path="/admin/community" />
 
       <QuizLinks />
 
@@ -93,7 +93,8 @@ async function Plan({ searchParams }: { searchParams: Params }) {
         </>
       )}
 
-      <h2 className="mt-8 text-2xl font-semibold">The whole season</h2>
+      <details className="game-card mt-8 p-4">
+      <summary className="cursor-pointer text-lg font-semibold">The whole season</summary>
       <ol className="mt-3 divide-y-2">
         {plan.weeks.map((w) => (
           <li key={w.week} className="py-3">
@@ -109,6 +110,7 @@ async function Plan({ searchParams }: { searchParams: Params }) {
           </li>
         ))}
       </ol>
+      </details>
     </div>
   );
 }

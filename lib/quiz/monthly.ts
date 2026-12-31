@@ -27,10 +27,10 @@ const takenUntil = (m: (typeof MONTHLY_MOCKS)[number]) => {
 /** "late" is past its own close but still open to take. */
 export type MonthlyMockState = "soon" | "open" | "late" | "over";
 
-const withState = (mock: (typeof MONTHLY_MOCKS)[number], now: number) => ({
-  ...mock,
-  state: (now < opensAt(mock) ? "soon" : now < closesAt(mock) ? "open" : now < takenUntil(mock) ? "late" : "over") as MonthlyMockState,
-});
+export const mockState = (mock: (typeof MONTHLY_MOCKS)[number], now = Date.now()): MonthlyMockState =>
+  now < opensAt(mock) ? "soon" : now < closesAt(mock) ? "open" : now < takenUntil(mock) ? "late" : "over";
+
+const withState = (mock: (typeof MONTHLY_MOCKS)[number], now: number) => ({ ...mock, state: mockState(mock, now) });
 
 /** The mock to point a student to: the open one, then one still open to late entry, then the next one. */
 export function monthlyMock(now = Date.now()) {

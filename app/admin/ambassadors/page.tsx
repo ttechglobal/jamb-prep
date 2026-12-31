@@ -1,7 +1,7 @@
 import { AdminCard, Headline } from "@/components/admin/card";
 import { AdminPage } from "@/components/admin/gate";
 import { AmbassadorsView, type AmbassadorRow } from "@/components/admin/ambassadors-view";
-import { RefreshButton } from "@/components/admin/refresh-button";
+import { LoadFailed, PageHead } from "@/components/admin/page-head";
 import { TopAmbassadors, type Referral } from "@/components/admin/top-ambassadors";
 import { adminRpc } from "@/lib/admin/data";
 
@@ -32,24 +32,21 @@ function standsOut(rows: AmbassadorRow[]) {
 async function Data() {
   // One call for the list and the boards. The people behind each ambassador load when one is opened.
   const result = await adminRpc<{ rows: AmbassadorRow[]; referrals: Referral[] }>("admin_ambassadors_page");
-  if (!result) return (
-      <div className="space-y-3">
-        <p role="alert">Couldn&apos;t load the ambassadors. Press Refresh to try again.</p>
-        <RefreshButton />
+  const head = <PageHead title="Growth" question="Which ambassadors bring students who stay?" at={result?.at ?? null} section="growth" path="/admin/ambassadors" />;
+  if (!result) {
+    return (
+      <div className="space-y-5">
+        {head}
+        <LoadFailed what="the ambassadors" />
       </div>
     );
+  }
   const { rows, referrals } = result.data;
   const top = standsOut(rows);
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <div>
-          <h1 className="text-3xl font-semibold">Ambassadors</h1>
-          <p className="text-muted-foreground">Who brings students who stay?</p>
-        </div>
-        <RefreshButton at={result.at} />
-      </div>
+      {head}
       {rows.length ? (
         <>
           {top ? <Headline {...top} /> : null}

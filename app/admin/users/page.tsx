@@ -1,75 +1,36 @@
 import { AdminPage } from "@/components/admin/gate";
-import { RefreshButton } from "@/components/admin/refresh-button";
-import { StudentGroups, type Activity } from "@/components/admin/student-groups";
-import { TopStudents, type Board } from "@/components/admin/top-students";
-import { UsersView, type UserRow } from "@/components/admin/users-view";
-import { WindowNav } from "@/components/admin/window-nav";
-import { adminRpc } from "@/lib/admin/data";
-import { readWindow, windowArgs, type WindowParams } from "@/lib/admin/window";
+import { LoadFailed, PageHead } from "@/components/admin/page-head";
+import { UsersView } from "@/components/admin/users-view";
+import { pickWindow } from "@/lib/admin/pick-window";
+import { studentsPage } from "@/lib/admin/students";
+import { inWindow, type WindowParams } from "@/lib/admin/window";
 
-interface Users {
-  total: number;
-  users: UserRow[];
-  boards: Board[];
-  activity: Activity[];
-}
-
-type Params = WindowParams;
-
-export default function AdminUsersPage({ searchParams }: { searchParams: Params }) {
+export default function AdminUsersPage({ searchParams }: { searchParams: WindowParams }) {
   return (
     <AdminPage>
-      <UsersData searchParams={searchParams} />
+      <Everyone searchParams={searchParams} />
     </AdminPage>
   );
 }
 
-async function UsersData({ searchParams }: { searchParams: Params }) {
-  const w = readWindow(await searchParams, "30d");
-  // One call for the groups, the list and the leaderboards. Grouping and searching happen in the browser.
-  const result = await adminRpc<Users>("admin_students_window", windowArgs(w));
-  if (!result) return (
-      <div className="space-y-3">
-        <p role="alert">Couldn&apos;t load the students. Press Refresh to try again.</p>
-        <RefreshButton />
-      </div>
-    );
-  const o = result.data;
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date(result.at));
-
+async function Everyone({ searchParams }: { searchParams: WindowParams }) {
+  const w = await pickWindow(searchParams, "30d");
+  const result = await studentsPage(w);
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <div>
-          <h1 className="text-3xl font-semibold">Students</h1>
-          <p className="text-muted-foreground">Who should I message today?</p>
-        </div>
-        <p className="game-card ml-auto px-4 py-2 text-sm font-semibold text-muted-foreground">
-          <span className="mr-2 font-display text-2xl font-semibold text-foreground">{o.total}</span>
-          students in {w.season}
-        </p>
-        <RefreshButton at={result.at} />
-        <WindowNav path="/admin/users" window={w} />
-      </div>
-
-      <StudentGroups users={o.users} activity={o.activity} today={today} />
-
-      <div className="flex flex-wrap items-center gap-3 pt-3">
-        <h2 className="text-2xl font-semibold">Everyone ({o.total})</h2>
-      </div>
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="min-w-0 space-y-3">
-          <UsersView rows={o.users} rounds={w.range === "all" ? String(w.season) : w.range} />
-          {o.total > o.users.length ? (
+      <PageHead title="Students" question="Who are our students?" at={result?.at ?? null} section="students" path="/admin/users" window={w} />
+      {result ? (
+        <>
+          <UsersView rows={result.data.users} total={result.data.total} active={result.data.active} joined={result.data.joined} sources={result.data.sources} season={w.season} when={inWindow(w)} />
+          {result.data.total > result.data.users.length ? (
             <p className="text-sm text-muted-foreground">
-              Showing the {o.users.length} most recently active of {o.total} members.
+              The list holds the {result.data.users.length} most recently active of {result.data.total} members. Find a student searches everyone.
             </p>
           ) : null}
-        </div>
-        <aside className="xl:sticky xl:top-4">
-          <TopStudents boards={o.boards} />
-        </aside>
-      </div>
+        </>
+      ) : (
+        <LoadFailed what="the students" />
+      )}
     </div>
   );
 }

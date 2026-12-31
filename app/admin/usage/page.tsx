@@ -1,11 +1,11 @@
 import { AdminCard, Headline } from "@/components/admin/card";
 import { AdminPage } from "@/components/admin/gate";
 import { Th } from "@/components/admin/period-nav";
-import { WindowNav } from "@/components/admin/window-nav";
-import { RefreshButton } from "@/components/admin/refresh-button";
+import { LoadFailed, PageHead } from "@/components/admin/page-head";
 import { adminRpc } from "@/lib/admin/data";
 import type { Feature, Home, Install } from "@/lib/admin/home";
-import { inWindow, readWindow, windowArgs, type WindowParams } from "@/lib/admin/window";
+import { pickWindow } from "@/lib/admin/pick-window";
+import { inWindow, windowArgs, type WindowParams } from "@/lib/admin/window";
 
 /** Below this many students, a part is only listed by name and a percentage is not worth reading. */
 const ENOUGH = 10;
@@ -41,27 +41,18 @@ export default function AdminUsagePage({ searchParams }: { searchParams: Params 
 }
 
 async function UsageData({ searchParams }: { searchParams: Params }) {
-  const w = readWindow(await searchParams, "7d");
+  const w = await pickWindow(searchParams, "7d");
   const result = await adminRpc<Home>("admin_home_window", windowArgs(w));
-  const header = (
-    <div className="flex flex-wrap items-center gap-3">
-      <div>
-        <h1 className="text-3xl font-semibold">Usage</h1>
-        <p className="text-muted-foreground">What do students use, and where do they drop?</p>
-      </div>
-      <RefreshButton at={result?.at} />
-      <WindowNav path="/admin/usage" window={w} />
-    </div>
-  );
+  const header = <PageHead title="Usage" question="What do students use, and where do they drop?" at={result?.at ?? null} section="usage" path="/admin/usage" window={w} />;
   if (!result) {
     return (
       <div className="space-y-5">
         {header}
-        <p role="alert">Couldn&apos;t load the numbers. Press Refresh to try again. If this is new, the database change may not be applied yet.</p>
+        <LoadFailed what="the numbers" />
       </div>
     );
   }
-  const { funnel, install } = result.data;
+  const { install } = result.data;
   // The study plan is hidden from students, so its old rounds would only mislead here.
   const features = result.data.features.filter((f) => f.feature !== "plan");
   const when = inWindow(w);
@@ -71,7 +62,6 @@ async function UsageData({ searchParams }: { searchParams: Params }) {
       {header}
       <TopLine features={features} when={when} />
       <Parts features={features} when={when} />
-      <SignUp steps={funnel} when={when} />
       <InstallAndReminders data={install} />
     </div>
   );
@@ -139,37 +129,6 @@ function Parts({ features, when }: { features: Feature[]; when: string }) {
           Under {ENOUGH} people: {few.map((f) => `${name(f.feature)} ${f.people}`).join(", ")}.
         </p>
       ) : null}
-    </AdminCard>
-  );
-}
-
-function SignUp({ steps, when }: { steps: Home["funnel"]; when: string }) {
-  const carry = steps.map((s, i) => (i && steps[i - 1].visitors ? pct(s.visitors, steps[i - 1].visitors) : null));
-  const worst = carry.reduce<number>((w, c, i) => (c !== null && (w < 0 || c < carry[w]!) ? i : w), -1);
-
-  return (
-    <AdminCard
-      title="Where sign-up loses people"
-      sub={`Visitors ${when}.${worst > 0 ? ` The biggest drop is before "${steps[worst].step}".` : ""}`}
-    >
-      <table className="mt-2 w-full text-left text-sm">
-        <thead className="border-b text-muted-foreground">
-          <tr>
-            <Th>Step</Th>
-            <Th right>People</Th>
-            <Th right>Carry on</Th>
-          </tr>
-        </thead>
-        <tbody className="divide-y">
-          {steps.map((s, i) => (
-            <tr key={s.step}>
-              <td className="px-3 py-2">{s.step}</td>
-              <td className="px-3 py-2 text-right font-display text-lg font-semibold">{s.visitors}</td>
-              <td className={i === worst ? "px-3 py-2 text-right font-bold text-gold-ink" : "px-3 py-2 text-right"}>{carry[i] === null ? "–" : `${carry[i]}%`}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
     </AdminCard>
   );
 }

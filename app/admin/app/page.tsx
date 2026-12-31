@@ -1,10 +1,12 @@
 import { AdminCard } from "@/components/admin/card";
 import { AdminPage } from "@/components/admin/gate";
 import { ago, Stat, Th } from "@/components/admin/period-nav";
-import { RefreshButton } from "@/components/admin/refresh-button";
-import { WindowNav } from "@/components/admin/window-nav";
+import { LoadFailed, PageHead } from "@/components/admin/page-head";
+import { Person } from "@/components/admin/person";
+import { Funnel } from "@/components/admin/stat";
 import { adminRpc } from "@/lib/admin/data";
-import { inWindow, readWindow, windowArgs, type WindowParams } from "@/lib/admin/window";
+import { pickWindow } from "@/lib/admin/pick-window";
+import { inWindow, windowArgs, type WindowParams } from "@/lib/admin/window";
 import { accountLabel } from "@/lib/auth/phone";
 
 interface Usage {
@@ -73,23 +75,14 @@ const MODE: Record<string, string> = { quick_five: "Quick Five", subject: "Subje
 const byVersion = (a: { version: string }, b: { version: string }) => b.version.localeCompare(a.version, undefined, { numeric: true });
 
 async function AppData({ searchParams }: { searchParams: WindowParams }) {
-  const w = readWindow(await searchParams, "30d");
+  const w = await pickWindow(searchParams, "30d");
   const result = await adminRpc<Usage>("admin_app_window", windowArgs(w));
-  const header = (
-    <div className="flex flex-wrap items-center gap-3">
-      <div>
-        <h1 className="text-3xl font-semibold">Phone app</h1>
-        <p className="text-muted-foreground">Who has the app, and do they use it?</p>
-      </div>
-      <RefreshButton at={result?.at} />
-      <WindowNav path="/admin/app" window={w} />
-    </div>
-  );
+  const header = <PageHead title="Usage" question="Who has the phone app, and do they use it?" at={result?.at ?? null} section="usage" path="/admin/app" window={w} />;
   if (!result) {
     return (
       <div className="space-y-5">
         {header}
-        <p role="alert">Couldn&apos;t load the app numbers. Press Refresh to try again. If this is new, the database change may not be applied yet.</p>
+        <LoadFailed what="the app numbers" />
       </div>
     );
   }
@@ -140,7 +133,7 @@ async function AppData({ searchParams }: { searchParams: WindowParams }) {
               {u.people.map((p) => (
                 <tr key={p.id}>
                   <td className="px-3 py-2">
-                    <span className="font-semibold">{p.name ?? "No name"}</span>
+                    <Person id={p.id} name={p.name} />
                     <span className="block text-xs text-muted-foreground">{p.email ? accountLabel(p.email) : "No contact"}</span>
                   </td>
                   <td className="px-3 py-2 text-right font-semibold">{p.days}</td>
@@ -160,14 +153,7 @@ async function AppData({ searchParams }: { searchParams: WindowParams }) {
 
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <AdminCard title="Where phones drop off" sub={`Phones ${when}.`}>
-          <ul className="mt-2 divide-y text-sm">
-            {steps.map(([label, n]) => (
-              <li key={label} className="flex items-baseline justify-between gap-3 py-2">
-                <span>{label}</span>
-                <span className="font-display text-lg font-semibold">{n}</span>
-              </li>
-            ))}
-          </ul>
+          <Funnel steps={steps.map(([label, value]) => ({ label, value }))} />
         </AdminCard>
 
         <AdminCard title="Ways of practising" sub="Rounds on the app.">

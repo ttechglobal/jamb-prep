@@ -4,7 +4,7 @@
  */
 export const FIRST_SEASON = 2027;
 export const RANGES = [
-  { id: "24h", label: "24 hours" },
+  { id: "today", label: "Today" },
   { id: "7d", label: "7 days" },
   { id: "30d", label: "30 days" },
   { id: "all", label: "Whole year" },
@@ -20,7 +20,11 @@ export function currentSeason(now = new Date()) {
 
 export const seasons = () => Array.from({ length: currentSeason() - FIRST_SEASON + 1 }, (_, i) => FIRST_SEASON + i);
 
-/** A year that has ended has no "past 24 hours", so it is always shown whole. */
+/** The year and range last picked, kept in the browser so they hold from page to page. Written by WindowNav. */
+export const YEAR_COOKIE = "jp_admin_year";
+export const RANGE_COOKIE = "jp_admin_range";
+
+/** A year that has ended has no "today", so it is always shown whole. */
 export function readWindow(params: { year?: string; range?: string }, fallback: Range) {
   const current = currentSeason();
   const season = seasons().includes(Number(params.year)) ? Number(params.year) : current;
@@ -31,6 +35,9 @@ export function readWindow(params: { year?: string; range?: string }, fallback: 
 export type Window = ReturnType<typeof readWindow>;
 
 /** "in the last 7 days", or "in 2027" for the whole year. */
-export const inWindow = (w: Window) => (w.range === "all" ? `in ${w.season}` : w.range === "24h" ? "in the last 24 hours" : `in the last ${w.range === "7d" ? 7 : 30} days`);
+export const inWindow = (w: Window) => (w.range === "all" ? `in ${w.season}` : w.range === "today" ? "today" : `in the last ${w.range === "7d" ? 7 : 30} days`);
+
+/** What the period before is called, beside its number. */
+export const beforeWindow = (w: Window) => (w.range === "today" ? "Yesterday" : w.range === "7d" ? "7 days before" : "30 days before");
 
 export const windowArgs = (w: Window) => ({ p_season: w.season, p_range: w.range });

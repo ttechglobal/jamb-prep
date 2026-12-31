@@ -102,13 +102,12 @@ export function StudentGroups({ users, activity, today }: { users: UserRow[]; ac
   const order = (a: Student, b: Student) => (b.last ?? "").localeCompare(a.last ?? "") || b.joined.localeCompare(a.joined);
   const groups = GROUPS.map((g) => ({ ...g, students: students.filter((s) => g.has(s, ago(s))).sort(order) }));
   const wanted = students.filter((s) => s.tapped && !s.paid).sort(order);
+  // The likeliest to pay come first, and the first group with anyone in it is open.
   const all = [
-    ...groups,
     ...(wanted.length ? [{ key: "wanted", name: "Wanted Premium, has not paid", rule: "Tapped Subscribe. Worth a personal message.", message: UPGRADE, students: wanted }] : []),
+    ...groups,
   ];
-
-  // Every group starts closed, so the full list of students below is in view.
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(() => all.find((g) => g.students.length)?.key ?? null);
   const group = all.find((g) => g.key === picked);
 
   return (

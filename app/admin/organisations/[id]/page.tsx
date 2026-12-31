@@ -8,6 +8,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { adminCached, adminRpc } from "@/lib/admin/data";
 import { accountLabel } from "@/lib/auth/phone";
 import { accuracy, day, type Organisation, type SponsoredStudent } from "@/lib/organisations/admin";
+import { cn } from "@/lib/utils";
 
 export default function AdminOrganisationPage({ params }: PageProps<"/admin/organisations/[id]">) {
   return (
@@ -48,7 +49,7 @@ async function Data({ params }: { params: Promise<{ id: string }> }) {
         </div>
         <RefreshButton at={students.at} />
         {/* A plain link: this is a file to download, not a page. */}
-        <a href={`/admin/organisations/${id}/download`} className={buttonVariants({ variant: "outline", size: "lg" })}>
+        <a href={`/admin/organisations/${id}/download`} className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
           Download sheet
         </a>
       </div>

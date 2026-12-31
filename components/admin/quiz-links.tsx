@@ -6,6 +6,7 @@ import { CopyButton } from "@/components/quiz/invite";
 import { buttonVariants } from "@/components/ui/button";
 import { type LeaderRow, type QuizInfo, quizInfo, quizLeaderboard } from "@/lib/quiz/client";
 import { activeQuiz } from "@/lib/quiz/week";
+import { cn } from "@/lib/utils";
 
 type Loaded = { code: string; origin: string; active: boolean; info: QuizInfo | null; board: LeaderRow[]; error: string };
 
@@ -65,7 +66,7 @@ export function QuizLinks({ code }: { code?: string }) {
       <div className="mt-3 flex flex-wrap gap-2">
         <CopyButton text={link} label="Copy link" variant="default" />
         <CopyButton text={message} label="Copy message" />
-        <a href={link} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", size: "lg" })}>
+        <a href={link} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
           <ExternalLink aria-hidden />
           Open
         </a>

@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { EmailPreviews } from "@/components/admin/email-previews";
 import { AdminPage } from "@/components/admin/gate";
+import { PageHead } from "@/components/admin/page-head";
 import { siteUrl } from "@/lib/email/resend";
 import { samples } from "@/lib/email/templates";
 
@@ -18,9 +19,9 @@ async function Previews() {
   const host = h.get("x-forwarded-host") ?? h.get("host");
   const site = siteUrl(`${h.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https")}://${host}`);
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Emails</h1>
-      <p className="text-sm text-muted-foreground">What each email looks like. The details are made up. Nothing goes to students from here.</p>
+    <div className="space-y-5">
+      <PageHead title="Messages" question="What does each email look like?" section="messages" path="/admin/emails" />
+      <p className="text-sm text-muted-foreground">The details are made up. Nothing goes to students from here.</p>
       <EmailPreviews previews={samples(site).map(({ name, email }) => ({ name, subject: email.subject, html: email.html }))} />
     </div>
   );

@@ -1,5 +1,5 @@
 import { AdminPage } from "@/components/admin/gate";
-import { QuestionTabs } from "@/components/admin/question-tabs";
+import { PageHead } from "@/components/admin/page-head";
 import { RefreshButton } from "@/components/admin/refresh-button";
 import { adminCached, adminRpc } from "@/lib/admin/data";
 import { JAMB_FIRST_YEAR, JAMB_LAST_YEAR, MYQUEST_SUBJECTS } from "@/lib/myquest/subjects";
@@ -52,11 +52,7 @@ async function Coverage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl font-semibold">Questions</h1>
-        <RefreshButton at={coverage.at} />
-      </div>
-      <QuestionTabs current="/admin/questions" />
+      <PageHead title="Questions" question="Which years and subjects are in the bank?" at={coverage.at} section="questions" path="/admin/questions" />
       <section aria-label="Legend" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
         <Key className="bg-primary/15 text-foreground" label="In the bank" />
         <Key className="bg-gold-soft text-gold-ink" label="Fetched, not in the bank yet" />

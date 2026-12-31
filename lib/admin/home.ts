@@ -1,3 +1,5 @@
+import type { Source } from "@/lib/admin/source";
+
 /** What admin_home_window returns that the Overview and Usage pages read. */
 
 export interface Feature {
@@ -43,4 +45,17 @@ export interface Home {
     reminder_members: number;
     reminder_last_sent: string | null;
   };
+}
+
+/** What admin_today_page adds for the Today page. */
+export interface TodayPage extends Home {
+  /** Members who opened any page or did anything. */
+  used: number;
+  used_before: number | null;
+  on_app: number;
+  /** People who practised without being members. */
+  guests: number;
+  revenue_before: number | null;
+  practised: { id: string; name: string | null; email: string | null; answered: number; marked: number; correct: number; last: string; is_new: boolean }[];
+  newcomers: { id: string; name: string | null; email: string | null; joined: string; source: Source; by_name: string | null; practised: boolean }[];
 }

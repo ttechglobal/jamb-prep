@@ -1,6 +1,14 @@
+import Link from "next/link";
 import { AdminPage } from "@/components/admin/gate";
 import { PasswordForm } from "@/components/admin/forms";
 import { usingEnvPassword } from "@/lib/admin/auth";
+
+/** Pages used too rarely for the menu. */
+const OTHER = [
+  { href: "/admin/schools", label: "Schools", text: "Computers in schools, and approving them" },
+  { href: "/admin/organisations", label: "Organisations", text: "Sponsors and the students they brought" },
+  { href: "/admin/ask", label: "Admission questions", text: "What people asked on the Ask page" },
+];
 
 export default function AdminSettingsPage() {
   return (
@@ -23,6 +31,19 @@ export default function AdminSettingsPage() {
             </>
           )}
           <p className="mt-3 text-xs text-muted-foreground">You stay signed in for 30 days on each browser.</p>
+        </section>
+        <section className="game-card mt-5 p-4">
+          <h2 className="text-lg font-semibold">Other pages</h2>
+          <ul className="mt-1 divide-y">
+            {OTHER.map((o) => (
+              <li key={o.href} className="py-2.5">
+                <Link href={o.href} className="font-semibold text-primary hover:underline">
+                  {o.label}
+                </Link>
+                <p className="text-sm text-muted-foreground">{o.text}</p>
+              </li>
+            ))}
+          </ul>
         </section>
       </div>
     </AdminPage>

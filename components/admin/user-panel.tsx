@@ -6,10 +6,12 @@ import { grantPremium, loadUserPanel, revokePremium } from "@/app/admin/actions"
 import { ago, formatDate } from "@/components/admin/period-nav";
 import { naira } from "@/lib/admin/premium";
 import type { PanelResult, UserPanel } from "@/lib/admin/types";
-import { accountLabel } from "@/lib/auth/phone";
+import { buttonVariants } from "@/components/ui/button";
+import { accountLabel, isPhoneEmail } from "@/lib/auth/phone";
 import { SUBJECTS } from "@/lib/catalog";
 import { MODE_LABEL } from "@/lib/engine/presets";
 import { isPremium, premiumPrice } from "@/lib/premium";
+import { cn } from "@/lib/utils";
 
 const subjectName = (id: string) => SUBJECTS.find((s) => s.id === id)?.shortName ?? id;
 const STATUS: Record<string, string> = { in_progress: "Not finished", submitted: "Finished", expired: "Timed out", abandoned: "Left" };
@@ -65,6 +67,16 @@ export function UserPanelBody({ id, onPremiumChange }: { id: string; onPremiumCh
         <p className="text-sm text-muted-foreground">
           Joined {formatDate(u.joined)} · last signed in {ago(u.last_sign_in)}
         </p>
+        {u.email ? (
+          <a
+            href={isPhoneEmail(u.email) ? `https://wa.me/${u.email.split("@")[0]}` : `mailto:${u.email}`}
+            target="_blank"
+            rel="noreferrer"
+            className={cn(buttonVariants({ variant: "outline", size: "lg", className: "mt-3" }))}
+          >
+            {isPhoneEmail(u.email) ? "Message on WhatsApp" : "Send an email"}
+          </a>
+        ) : null}
       </div>
 
       <section className="game-card p-4" aria-labelledby="plan-t">

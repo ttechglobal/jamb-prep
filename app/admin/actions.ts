@@ -74,7 +74,7 @@ export async function setExamDate(_: FormState, form: FormData): Promise<FormSta
   if (raw && !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return { error: "Pick a valid date." };
   const { error } = await adminDb().from("app_settings").update({ exam_date: raw || null }).eq("id", 1);
   if (error) return { error: "Couldn't save." };
-  revalidatePath("/admin/notifications");
+  revalidatePath("/admin/notifications", "layout");
   return { ok: raw ? "Saved. Countdown messages switch on within 60 days of this date." : "Cleared. Countdown messages are off." };
 }
 
@@ -93,26 +93,26 @@ export async function saveTemplate(_: FormState, form: FormData): Promise<FormSt
     ? await db.from("reminder_templates").update({ title, body, active }).eq("id", id)
     : await db.from("reminder_templates").insert({ kind, title, body, active: true });
   if (error) return { error: "Couldn't save." };
-  revalidatePath("/admin/notifications");
+  revalidatePath("/admin/notifications", "layout");
   return { ok: id ? "Saved." : "Added." };
 }
 
 export async function deleteTemplate(form: FormData) {
   if (!(await isAdmin())) return;
   await adminDb().from("reminder_templates").delete().eq("id", String(form.get("id") ?? ""));
-  revalidatePath("/admin/notifications");
+  revalidatePath("/admin/notifications", "layout");
 }
 
 export async function setRemindersEnabled(form: FormData) {
   if (!(await isAdmin())) return;
   await adminDb().from("app_settings").update({ reminders_enabled: form.get("enabled") === "true" }).eq("id", 1);
-  revalidatePath("/admin/notifications");
+  revalidatePath("/admin/notifications", "layout");
 }
 
 export async function setEmailsEnabled(form: FormData) {
   if (!(await isAdmin())) return;
   await adminDb().from("app_settings").update({ emails_enabled: form.get("enabled") === "true" }).eq("id", 1);
-  revalidatePath("/admin/notifications");
+  revalidatePath("/admin/notifications", "layout");
 }
 
 interface Recipient {
@@ -190,12 +190,26 @@ export async function sendNow(_: FormState, form: FormData): Promise<FormState> 
   failed += app.failed;
   const removed = gone.length + app.gone.length;
   await db.from("reminder_log").insert({ slot: "manual", devices, sent, skipped: 0, removed, failed });
-  revalidatePath("/admin/notifications");
+  revalidatePath("/admin/notifications", "layout");
   return { ok: `Sent to ${sent} of ${devices} devices.${removed ? ` ${removed} had removed the app and were cleared.` : ""}${failed ? ` ${failed} failed.` : ""}` };
 }
 
 const UUID = /^[0-9a-f-]{36}$/;
 const SIGN_IN: { error: string } = { error: "Sign in again." };
+
+export interface Found {
+  id: string;
+  name: string | null;
+  email: string | null;
+}
+
+/** Up to 12 students whose name, email or phone number holds what was typed. */
+export async function findStudents(query: string): Promise<PanelResult<Found[]>> {
+  if (!(await isAdmin())) return SIGN_IN;
+  const { data, error } = await adminDb().rpc("admin_find_student", { p_query: String(query).slice(0, 60) });
+  if (error) return { error: "Couldn't search. Try again." };
+  return { data: data as Found[] };
+}
 
 async function userPanel(id: string): Promise<PanelResult<UserPanel>> {
   const { data, error } = await adminDb().rpc("admin_user_panel", { p_user: id });
@@ -275,6 +289,16 @@ export async function payPayout(ambassadorId: string, requestId: string): Promis
   return ambassadorPanel(ambassadorId);
 }
 
+/** Marks an ambassador's request as paid from the Money page. */
+export async function settlePayout(form: FormData) {
+  if (!(await isAdmin())) return;
+  const id = String(form.get("id") ?? "");
+  if (!UUID.test(id)) return;
+  const { error } = await adminDb().rpc("admin_pay_payout", { p_request: id });
+  if (error) throw new Error("Couldn't save. Try again.");
+  updateTag(ADMIN_TAG);
+}
+
 /** A payout made without a request. It can't be more than the balance, or sit beside an open request. */
 export async function recordPayout(ambassadorId: string, naira: number): Promise<PanelResult<AmbassadorPanel>> {
   if (!(await isAdmin())) return SIGN_IN;
@@ -291,11 +315,22 @@ export async function recordPayout(ambassadorId: string, naira: number): Promise
 /** A student's report, once looked at: the question was put right, or it was fine all along. */
 export async function closeReport(form: FormData) {
   if (!(await isAdmin())) return;
-  const id = String(form.get("id") ?? "");
+  // Every open report on the same question closes together.
+  const ids = form.getAll("id").map(String).filter((id) => UUID.test(id));
   const status = form.get("status") === "dismissed" ? "dismissed" : "resolved";
-  if (!/^[0-9a-f-]{36}$/.test(id)) return;
-  const { error } = await adminDb().from("question_reports").update({ status }).eq("id", id);
+  if (!ids.length) return;
+  const { error } = await adminDb().from("question_reports").update({ status }).in("id", ids);
   if (error) throw new Error("Couldn't close the report. Try again.");
+  updateTag(ADMIN_TAG);
+}
+
+/** The owner looked at a doubtful answer key and it is right, so it is not asked about again. */
+export async function keyIsRight(form: FormData) {
+  if (!(await isAdmin())) return;
+  const id = String(form.get("id") ?? "");
+  if (!UUID.test(id)) return;
+  const { error } = await adminDb().from("checked_keys").upsert({ question_id: id, checked_at: new Date().toISOString() });
+  if (error) throw new Error("Couldn't save. Try again.");
   updateTag(ADMIN_TAG);
 }
 
@@ -353,6 +388,7 @@ export async function finishResetRequest(form: FormData) {
     .from("password_reset_requests")
     .update({ status: "done", handled_at: new Date().toISOString() })
     .eq("id", String(form.get("id") ?? ""));
+  updateTag(ADMIN_TAG);
   revalidatePath("/admin/password-resets");
 }
 

@@ -1,5 +1,6 @@
 import { AdminCard } from "@/components/admin/card";
 import { AdminPage } from "@/components/admin/gate";
+import { PageHead } from "@/components/admin/page-head";
 import { ResetRequests, type ResetRequest } from "@/components/admin/reset-requests";
 import { adminDb } from "@/lib/admin/auth";
 import { accountLabel } from "@/lib/auth/phone";
@@ -19,8 +20,14 @@ async function Requests() {
     .eq("status", "open")
     .order("created_at", { ascending: true });
 
+  const head = <PageHead title="Students" question="Who is locked out?" section="students" path="/admin/password-resets" />;
   if (error) {
-    return <p role="alert">Couldn&apos;t load the requests. The database change may not be applied yet (npm run db:push).</p>;
+    return (
+      <div className="space-y-5">
+        {head}
+        <p role="alert">Couldn&apos;t load the requests. The database change may not be applied yet (npm run db:push).</p>
+      </div>
+    );
   }
 
   const when = new Intl.DateTimeFormat("en-NG", { timeZone: "Africa/Lagos", dateStyle: "medium", timeStyle: "short" });
@@ -33,8 +40,8 @@ async function Requests() {
   }));
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Password help</h1>
+    <div className="space-y-5">
+      {head}
       <AdminCard
         title={`Waiting for help (${requests.length})`}
         sub="Students who forgot their password and can't use email. Check it is really them, then create a link and send it on WhatsApp."

@@ -1,5 +1,5 @@
 import { AdminPage } from "@/components/admin/gate";
-import { QuestionTabs } from "@/components/admin/question-tabs";
+import { PageHead } from "@/components/admin/page-head";
 import { adminDb } from "@/lib/admin/auth";
 import { CURRENT_SET_TEXTS, MYQUEST_SUBJECTS } from "@/lib/myquest/subjects";
 import { ImportFlow } from "./import-flow";
@@ -22,8 +22,7 @@ async function ImportData() {
   ]);
   return (
     <div className="space-y-5">
-      <h1 className="text-3xl font-semibold">Questions</h1>
-      <QuestionTabs current="/admin/questions/import" />
+      <PageHead title="Questions" question="Bring in a new paper." section="questions" path="/admin/questions/import" />
       <p className="text-sm text-muted-foreground">Pick a subject, fetch one paper, check it adds up, and review what would be imported before anything touches the bank.</p>
       <ImportFlow subjects={options} />
     </div>
