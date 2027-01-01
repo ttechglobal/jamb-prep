@@ -20,7 +20,7 @@ export function BookMark({ className }: { className?: string }) {
   );
 }
 
-/** The novel's card on the Read page, above the subjects. */
+/** The novel's card on the Study page, under the subjects. */
 export function NovelCard({ chapters, premium }: { chapters: NovelChapterRow[] | null; premium: boolean }) {
   const total = chapters?.length ?? 0;
   const finished = chapters?.filter((c) => c.best !== null).length ?? 0;

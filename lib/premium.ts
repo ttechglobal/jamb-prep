@@ -1,27 +1,53 @@
 /**
- * Premium: six months of access, paid over WhatsApp and switched on by hand in the admin.
- * The price changes by itself on the date, so everything that names it asks `premiumPrice()`.
- * The database holds the same rule for the admin's default amount (20261231000001_christmas_price_to_3_january.sql).
+ * Premium: paid over WhatsApp and switched on by hand in the admin.
+ * Until the Christmas offer ends there is one plan; after it there are two. What is on sale changes by itself on the
+ * date, so everything that names a price asks `premiumPlans()`.
+ * The database holds the same rule for the admin's default amount (20270101000001_plans_and_free_days.sql).
  */
-export const FULL_PRICE_NAIRA = 2500;
+export type PlanMonths = 2 | 6;
+export type Plan = { months: PlanMonths; price: number; /** The price it is usually, shown struck through. */ was?: number };
+
+export const TWO_MONTH_PRICE_NAIRA = 1500;
+export const SIX_MONTH_PRICE_NAIRA = 2500;
 export const CHRISTMAS_PRICE_NAIRA = 1500;
-/** The Christmas price runs until 3 January 2027, 11:59pm in Lagos. */
+/** The Christmas price (6 months) runs until 3 January 2027, 11:59pm in Lagos. */
 export const CHRISTMAS_ENDS = Date.parse("2027-01-04T00:00:00+01:00");
 
 export const isChristmasPrice = (now = Date.now()) => now < CHRISTMAS_ENDS;
-export const premiumPrice = (now = Date.now()) => (isChristmasPrice(now) ? CHRISTMAS_PRICE_NAIRA : FULL_PRICE_NAIRA);
+
+/** The plans on sale, the one picked at first in front. */
+export const premiumPlans = (now = Date.now()): Plan[] =>
+  isChristmasPrice(now)
+    ? [{ months: 6, price: CHRISTMAS_PRICE_NAIRA, was: SIX_MONTH_PRICE_NAIRA }]
+    : [
+        { months: 2, price: TWO_MONTH_PRICE_NAIRA },
+        { months: 6, price: SIX_MONTH_PRICE_NAIRA },
+      ];
+
+/** What the admin is paid for a plan today. */
+export const planPrice = (months: PlanMonths, now = Date.now()) =>
+  months === 2 ? TWO_MONTH_PRICE_NAIRA : isChristmasPrice(now) ? CHRISTMAS_PRICE_NAIRA : SIX_MONTH_PRICE_NAIRA;
+
 export const nairaText = (amount: number) => `₦${amount.toLocaleString("en-NG")}`;
-export const PREMIUM_LENGTH = "6 months";
+export const planLength = (months: PlanMonths) => `${months} months`;
+
+/** How long a new account has Premium free. The database gives it; this is for the words. */
+export const FREE_DAYS = 3;
+
 /** The smallest balance an ambassador can ask to be paid out. */
 export const MIN_PAYOUT_NAIRA = 1000;
 export const WHATSAPP = "2348163037314";
 
 export const isPremium = (until: string | null | undefined) => !!until && new Date(until).getTime() > Date.now();
 
+/** Premium that is only the free days of a new account: nothing has been paid or given on top of them. */
+export const onFreeDays = (until: string | null | undefined, freeUntil: string | null | undefined) =>
+  isPremium(until) && !!freeUntil && new Date(until!).getTime() === new Date(freeUntil).getTime();
+
 /** A WhatsApp chat with the message already typed, naming the account so it can be found and upgraded. */
-export function subscribeLink(who: { name: string; account: string }) {
+export function subscribeLink(who: { name: string; account: string }, plan: Plan) {
   const text = [
-    `Hello JAMB Prep, I would like to subscribe to Premium (${nairaText(premiumPrice())} for ${PREMIUM_LENGTH}).`,
+    `Hello JAMB Prep, I would like to subscribe to Premium (${nairaText(plan.price)} for ${planLength(plan.months)}).`,
     "",
     `Name: ${who.name}`,
     `Account: ${who.account}`,

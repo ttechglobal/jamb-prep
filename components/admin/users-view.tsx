@@ -17,6 +17,8 @@ export interface UserRow {
   joined: string;
   last_active: string | null;
   premium_until: string | null;
+  /** Premium only because the account is new. */
+  free_days?: boolean;
   rounds: number;
 }
 
@@ -61,13 +63,13 @@ export function UsersView({
     { key: "all", label: "All students", n: total, note: `in ${season}` },
     { key: "active", label: "Active", n: active.length, note: `practised ${when}` },
     { key: "joined", label: "New", n: joined.length, note: `joined ${when}` },
-    { key: "premium", label: "Premium", n: list.filter((u) => isPremium(u.premium_until)).length, note: "right now" },
+    { key: "premium", label: "Premium", n: list.filter((u) => !u.free_days && isPremium(u.premium_until)).length, note: "right now" },
   ] as const;
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return list
-      .filter((u) => (group === "all" ? true : group === "premium" ? isPremium(u.premium_until) : groups[group].has(u.id)))
+      .filter((u) => (group === "all" ? true : group === "premium" ? !u.free_days && isPremium(u.premium_until) : groups[group].has(u.id)))
       .filter((u) => !needle || `${u.name ?? ""} ${u.email ? accountLabel(u.email) : ""} ${u.email ?? ""}`.toLowerCase().includes(needle))
       .sort((a, b) => {
         if (sort === "rounds") return b.rounds - a.rounds;
@@ -135,7 +137,7 @@ export function UsersView({
                   </td>
                   <td className="px-3 py-2">
                     {isPremium(u.premium_until) ? (
-                      <span className="whitespace-nowrap rounded-lg bg-gold-soft px-2 py-0.5 text-xs font-semibold text-gold-ink">Premium to {formatDate(u.premium_until)}</span>
+                      <span className="whitespace-nowrap rounded-lg bg-gold-soft px-2 py-0.5 text-xs font-semibold text-gold-ink">{u.free_days ? "Free days" : "Premium"} to {formatDate(u.premium_until)}</span>
                     ) : (
                       <span className="text-muted-foreground">{u.premium_until ? "Expired" : "Free"}</span>
                     )}
@@ -158,7 +160,7 @@ export function UsersView({
 
       {open ? (
         <Drawer title={open.name ?? "Student"} onClose={() => setOpenId(null)}>
-          <UserPanelBody id={open.id} onPremiumChange={(id, until) => setList((l) => l.map((u) => (u.id === id ? { ...u, premium_until: until } : u)))} />
+          <UserPanelBody id={open.id} onPremiumChange={(id, until) => setList((l) => l.map((u) => (u.id === id ? { ...u, premium_until: until, free_days: false } : u)))} />
         </Drawer>
       ) : null}
     </>

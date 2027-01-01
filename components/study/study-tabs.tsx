@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 const VIEWS = [
-  { id: "read", label: "Read", href: "/read" },
+  { id: "read", label: "Study", href: "/read" },
   { id: "games", label: "Games", href: "/games" },
   { id: "plan", label: "Study plan", href: "/plan" },
 ];

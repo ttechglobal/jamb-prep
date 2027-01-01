@@ -145,8 +145,9 @@ export function confirmEmailChange(link: string, site: string): Email {
   };
 }
 
-export function welcomeStudent(name: string | null, site: string): Email {
+export function welcomeStudent(name: string | null, site: string, freeUntil?: string): Email {
   const practise = `${site}/practice`;
+  const free = freeUntil ? `Premium is free for you until ${freeUntil}. Try everything.` : "";
   return {
     subject: "You're in. Start with five questions",
     html: layout({
@@ -156,11 +157,12 @@ export function welcomeStudent(name: string | null, site: string): Email {
       body:
         p("Your account is ready. The best way to begin is one short round: five questions, with the answer and a clear explanation after each.") +
         button("Practise now", practise) +
+        (free ? callout("green", esc(free)) : "") +
         callout("gold", "Little and often wins. A streak of short rounds beats one long night before the exam.") +
         small("Pick your subjects, set a target score and see your progress in the app any time."),
       why: "You got this because you created a JAMB Prep account.",
     }),
-    text: `${name ? `Welcome, ${name}` : "Welcome to JAMB Prep"}.\n\nYour account is ready. Start with one short round of five questions:\n${practise}\n\nLittle and often wins: a streak of short rounds beats one long night before the exam.\n\nJAMB Prep: ${site}`,
+    text: `${name ? `Welcome, ${name}` : "Welcome to JAMB Prep"}.\n\nYour account is ready. Start with one short round of five questions:\n${practise}\n\n${free ? `${free}\n\n` : ""}Little and often wins: a streak of short rounds beats one long night before the exam.\n\nJAMB Prep: ${site}`,
   };
 }
 
@@ -194,7 +196,7 @@ export function premiumOn(name: string | null, until: string, site: string): Ema
         p("Thank you. We've confirmed your payment, and everything is unlocked: every mock exam and subject.") +
         callout("gold", `Premium runs until ${esc(until)}`) +
         button("Keep practising", `${site}/practice`) +
-        small("Paying again before it ends adds six more months."),
+        small("Paying again before it ends adds the new months on top."),
       why: "You got this because your JAMB Prep payment was confirmed.",
     }),
     text: `${name ? `You're Premium, ${name}` : "You're Premium"}.\n\nWe've confirmed your payment. Premium runs until ${until}, with every mock exam and subject unlocked.\n${site}/practice\n\nJAMB Prep: ${site}`,

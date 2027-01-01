@@ -15,6 +15,7 @@ import { inviterName, savedInvite } from "@/lib/partners/client";
 import { cleanQuizCode } from "@/lib/quiz/client";
 import { cleanReferralCode, clearReferral, referralOwner, savedReferral } from "@/lib/referral/client";
 import { HOME_HREF } from "@/lib/path/flag";
+import { FREE_DAYS } from "@/lib/premium";
 
 type Mode = "login" | "register";
 
@@ -22,7 +23,7 @@ const COPY = {
   login: { title: "Welcome back", sub: "Sign in to continue practising.", cta: "Sign in" },
   register: {
     title: "Create your free account",
-    sub: "Save your XP and streak, and unlock full mock exams.",
+    sub: `Premium is free for your first ${FREE_DAYS} days. Your XP and streak are saved.`,
     cta: "Create account",
   },
 } as const;

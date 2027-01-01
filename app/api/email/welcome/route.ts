@@ -3,6 +3,8 @@ import { adminDb } from "@/lib/admin/auth";
 import { isPhoneEmail } from "@/lib/auth/phone";
 import { emailConfigured, sendEmail, siteUrl } from "@/lib/email/resend";
 import { welcomeStudent } from "@/lib/email/templates";
+import { onFreeDays } from "@/lib/premium";
+import { freeDaysEnd } from "@/lib/premium-dates";
 
 /**
  * Sends the welcome email once, when a student finishes setting up. The browser only says "I'm done": who the student
@@ -23,9 +25,9 @@ export async function POST(request: Request) {
   const claim = await db.from("email_log").insert({ user_id: user.id, kind: "welcome" });
   if (claim.error) return Response.json({ sent: false });
 
-  const { data: profile } = await db.from("profiles").select("display_name").eq("id", user.id).maybeSingle();
+  const { data: profile } = await db.from("profiles").select("display_name, premium_until, trial_until").eq("id", user.id).maybeSingle();
   const base = siteUrl(new URL(request.url).origin);
-  const ok = await sendEmail(user.email, welcomeStudent(profile?.display_name?.split(" ")[0] ?? null, base));
+  const ok = await sendEmail(user.email, welcomeStudent(profile?.display_name?.split(" ")[0] ?? null, base, onFreeDays(profile?.premium_until, profile?.trial_until) ? freeDaysEnd(profile!.premium_until) : undefined));
   if (!ok) await db.from("email_log").delete().eq("user_id", user.id).eq("kind", "welcome"); // let a later try send it
   return Response.json({ sent: ok });
 }

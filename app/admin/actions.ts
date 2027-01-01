@@ -225,13 +225,13 @@ export async function loadUserPanel(id: string): Promise<PanelResult<UserPanel>>
 }
 
 /**
- * Marks a student as Premium for a year after they paid over WhatsApp. It records the payment (which counts
- * toward their ambassador's 20%) and moves their end date six months on; paying again before it ends adds six more.
+ * Marks a student as Premium after they paid over WhatsApp. It records the payment (which counts toward their
+ * ambassador's 20%) and moves their end date 2 or 6 months on; paying again before it ends adds to it.
  */
-export async function grantPremium(id: string, naira: number): Promise<PanelResult<UserPanel>> {
+export async function grantPremium(id: string, naira: number, months: 2 | 6): Promise<PanelResult<UserPanel>> {
   if (!(await isAdmin())) return SIGN_IN;
-  if (!UUID.test(id) || !Number.isFinite(naira) || naira <= 0 || naira > 1_000_000) return { error: "Enter a valid amount." };
-  const { error } = await adminDb().rpc("admin_grant_premium", { p_user: id, p_amount_kobo: Math.round(naira * 100) });
+  if (!UUID.test(id) || !Number.isFinite(naira) || naira <= 0 || naira > 1_000_000 || (months !== 2 && months !== 6)) return { error: "Enter a valid amount." };
+  const { error } = await adminDb().rpc("admin_grant_premium", { p_user: id, p_amount_kobo: Math.round(naira * 100), p_months: months });
   if (error) return { error: "Couldn't save. Try again." };
   await emailPremiumOn(id);
   updateTag(ADMIN_TAG);

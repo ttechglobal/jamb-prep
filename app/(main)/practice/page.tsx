@@ -9,6 +9,7 @@ import { MonthlyMockCard } from "@/components/practice/monthly-mock-card";
 import { StudyingNowPill } from "@/components/practice/studying-now";
 import { QuickFiveSheet } from "@/components/practice/quick-five-sheet";
 import { FreeNotice } from "@/components/premium/free-notice";
+import { FreeDaysLine } from "@/components/premium/free-days-line";
 import { FreePlanLine } from "@/components/premium/free-line";
 import { InstallBanner } from "@/components/pwa/install-banner";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,7 @@ export default function PracticePage() {
 
       <div className="flex flex-col gap-4">
         <FreeNotice />
+        <FreeDaysLine />
         <FreePlanLine />
         <InstallBanner />
         <QuickFiveBlock />

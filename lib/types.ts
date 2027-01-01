@@ -117,6 +117,8 @@ export interface Profile {
   subjectTargets: Record<string, number>;
   /** When Premium ends. Null for a free account. */
   premiumUntil?: string | null;
+  /** When the free Premium days of a new account end. Null for accounts made before they began. */
+  trialUntil?: string | null;
   /** The course they want to study at university. Shown on the monthly mock board. */
   desiredCourse?: string | null;
 }

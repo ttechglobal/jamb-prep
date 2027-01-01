@@ -1,47 +1,47 @@
 "use client";
 
-import { FULL_PRICE_NAIRA, isChristmasPrice, nairaText, PREMIUM_LENGTH, premiumPrice } from "@/lib/premium";
+import { Fragment } from "react";
+import { isChristmasPrice, nairaText, planLength, premiumPlans, type Plan } from "@/lib/premium";
 
 /*
  * The price as students see it. It reads the clock, so use it only on screens drawn in the browser
  * (after the account has loaded, or in a dialog the student opened).
  */
 
-/** One line: "₦2,500 ₦1,500 for 6 months", with the old price struck through while the Christmas price runs. */
-export function PriceText() {
-  const offer = isChristmasPrice();
-  return (
+/** The usual price, struck through, while an offer runs. */
+export function Was({ plan }: { plan: Plan }) {
+  return plan.was ? (
     <>
-      {offer ? (
-        <>
-          <s className="opacity-60">
-            <span className="sr-only">Usually </span>
-            {nairaText(FULL_PRICE_NAIRA)}
-          </s>{" "}
-        </>
-      ) : null}
-      {nairaText(premiumPrice())} for {PREMIUM_LENGTH}
+      <s className="text-[0.75em] opacity-65">
+        <span className="sr-only">Usually </span>
+        {nairaText(plan.was)}
+      </s>{" "}
     </>
-  );
+  ) : null;
 }
 
-/** The price on gold: in the Premium card, and large and centred on the Premium page. */
-export function PriceLine({ large = false }: { large?: boolean }) {
-  const offer = isChristmasPrice();
+/** One line: "₦2,500 ₦1,500 for 6 months", or "₦1,500 for 2 months or ₦2,500 for 6 months". */
+export function PriceText() {
+  return premiumPlans().map((plan, i) => (
+    <Fragment key={plan.months}>
+      {i ? " or " : null}
+      <Was plan={plan} />
+      {nairaText(plan.price)} for {planLength(plan.months)}
+    </Fragment>
+  ));
+}
+
+/** The price on gold, in the Premium card and prompt. */
+export function PriceLine() {
   return (
-    <div className={large ? "text-center text-gold-ink" : "text-gold-ink"}>
-      <p className={`font-display font-semibold ${large ? "text-4xl" : "text-2xl"}`}>
-        {offer ? (
-          <>
-            <s className="text-[0.65em] opacity-70">
-              <span className="sr-only">Usually </span>
-              {nairaText(FULL_PRICE_NAIRA)}
-            </s>{" "}
-          </>
-        ) : null}
-        {nairaText(premiumPrice())} <span className="text-sm">for {PREMIUM_LENGTH}</span>
-      </p>
-      {offer ? <p className="mt-0.5 text-xs font-bold">Christmas price, ends 3 January</p> : null}
+    <div className="text-gold-ink">
+      {premiumPlans().map((plan) => (
+        <p key={plan.months} className="font-display text-2xl font-semibold">
+          <Was plan={plan} />
+          {nairaText(plan.price)} <span className="text-sm">for {planLength(plan.months)}</span>
+        </p>
+      ))}
+      {isChristmasPrice() ? <p className="mt-0.5 text-xs font-bold">Christmas price, ends 3 January</p> : null}
     </div>
   );
 }

@@ -74,15 +74,9 @@ export default function ReadPage() {
       <TrackView name="read_view" />
       <StudyTabs active="read" />
       <header>
-        <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">Read</h1>
-        <p className="mt-0.5 text-muted-foreground">Read on a topic, then practise it.</p>
+        <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">Study</h1>
+        <p className="mt-0.5 text-muted-foreground">Study a topic, then practise it.</p>
       </header>
-
-      {q ? null : (
-        <div className="mt-4">
-          <NovelCard chapters={novel} premium={premium} />
-        </div>
-      )}
 
       {catalogue === null && !failed ? (
         <div className="mt-5 space-y-3">
@@ -179,7 +173,7 @@ export default function ReadPage() {
               ) : null}
 
               {yours.length > 0 || comingSoon.length > 0 ? (
-                <section aria-label="Your subjects" className="order-2">
+                <section aria-label="Your subjects">
                   <h2 className="mb-2.5 font-display text-lg font-semibold">Your subjects</h2>
                   <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                     {yours.map((s) => (
@@ -207,10 +201,9 @@ export default function ReadPage() {
                 </section>
               ) : null}
 
-              {/* On a phone it comes before the subjects; from the sm breakpoint up it sits after them. */}
               {suggestions && suggestions.length > 0 ? (
-                <section aria-label="What to read next" className="order-1 sm:order-3">
-                  <h2 className="mb-2.5 font-display text-lg font-semibold">What to read next</h2>
+                <section aria-label="What to study next">
+                  <h2 className="mb-2.5 font-display text-lg font-semibold">What to study next</h2>
                   <ul className="game-card divide-y-2 overflow-hidden lg:max-w-2xl">
                     {suggestions.map((r) => (
                       <li key={r.lessonId}>
@@ -237,6 +230,12 @@ export default function ReadPage() {
           )}
         </div>
       ) : null}
+
+      {q ? null : (
+        <div className="mt-5">
+          <NovelCard chapters={novel} premium={premium} />
+        </div>
+      )}
     </div>
   );
 }

@@ -10,7 +10,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { accountLabel, isPhoneEmail } from "@/lib/auth/phone";
 import { SUBJECTS } from "@/lib/catalog";
 import { MODE_LABEL } from "@/lib/engine/presets";
-import { isPremium, premiumPrice } from "@/lib/premium";
+import { isPremium, planPrice, premiumPlans, type PlanMonths } from "@/lib/premium";
 import { cn } from "@/lib/utils";
 
 const subjectName = (id: string) => SUBJECTS.find((s) => s.id === id)?.shortName ?? id;
@@ -20,7 +20,8 @@ const STATUS: Record<string, string> = { in_progress: "Not finished", submitted:
 export function UserPanelBody({ id, onPremiumChange }: { id: string; onPremiumChange: (id: string, until: string | null) => void }) {
   const [panel, setPanel] = useState<UserPanel | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [amount, setAmount] = useState(() => String(premiumPrice()));
+  const [months, setMonths] = useState<PlanMonths>(() => premiumPlans()[0].months);
+  const [amount, setAmount] = useState(() => String(planPrice(premiumPlans()[0].months)));
   const [pending, start] = useTransition();
 
   useEffect(() => {
@@ -95,6 +96,22 @@ export function UserPanelBody({ id, onPremiumChange }: { id: string; onPremiumCh
           )}
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
+          <label className="sr-only" htmlFor="months">
+            Plan
+          </label>
+          <select
+            id="months"
+            value={months}
+            onChange={(e) => {
+              const next = Number(e.target.value) as PlanMonths;
+              setMonths(next);
+              setAmount(String(planPrice(next)));
+            }}
+            className="h-11 rounded-xl border-2 bg-card px-3"
+          >
+            <option value={2}>2 months</option>
+            <option value={6}>6 months</option>
+          </select>
           <label className="sr-only" htmlFor="amount">
             Amount in naira
           </label>
@@ -102,11 +119,11 @@ export function UserPanelBody({ id, onPremiumChange }: { id: string; onPremiumCh
           <button
             type="button"
             disabled={pending}
-            onClick={() => run(() => grantPremium(id, Number(amount)))}
+            onClick={() => run(() => grantPremium(id, Number(amount), months))}
             className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-60"
           >
             {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-            {active ? "Add 6 more months" : "Mark as paid, 6 months"}
+            {active ? `Add ${months} more months` : `Mark as paid, ${months} months`}
           </button>
         </div>
         {error ? (

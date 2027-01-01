@@ -28,6 +28,7 @@
     "db:test:mock-signup": "node --env-file=.env.local supabase/tests/mock-signup.test.mjs",
     "db:test:mock-late": "node --env-file=.env.local supabase/tests/mock-late.test.mjs",
     "db:test:mock-limit": "node --env-file=.env.local supabase/tests/mock-limit.test.mjs",
+    "db:test:free-days": "node --env-file=.env.local supabase/tests/free-days.test.mjs",
     "db:test:games": "node --env-file=.env.local supabase/tests/games.test.mjs",
     "db:test:path": "node --env-file=.env.local supabase/tests/path.test.mjs",
     "db:test:offline": "node --env-file=.env.local supabase/tests/offline.test.mjs",
