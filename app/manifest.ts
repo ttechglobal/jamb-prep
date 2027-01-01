@@ -11,7 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#F6F8F5",
+    // The same green as the splash, so the installed app opens into it with no white flash.
+    background_color: "#14532D",
     theme_color: "#14532D",
     categories: ["education"],
     icons: [

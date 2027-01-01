@@ -6,6 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { toast } from "sonner";
 import { clearUserCache } from "@/lib/cache";
 import { data } from "@/lib/data";
+import { clearSaved, readSaved, storedMember, writeSaved } from "@/lib/offline/saved";
 import { emptyProgress } from "@/lib/game/rules";
 import { releaseReminders } from "@/lib/pwa/push";
 import { orgPath, savedOrg } from "@/lib/organisations/client";
@@ -19,6 +20,13 @@ interface Account {
 }
 
 export type RegisterResult = "ready" | "confirm_email";
+
+/** What is kept on the device so a student's app opens at once, with or without internet. */
+interface Kept {
+  account: Account;
+  profile: Profile;
+  progress: PlayerProgress;
+}
 
 interface AppState {
   hydrated: boolean;
@@ -57,12 +65,19 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const loaded = useRef<string | null | undefined>(undefined);
 
   const load = useCallback(async (session: Session | null) => {
+    // No session but a sign-in still stored means it could not be refreshed for lack of network. A real
+    // sign-out, or a rejected sign-in, removes it. Keep the student where they are.
+    if (!session && storedMember()) {
+      loaded.current = undefined;
+      return;
+    }
     const key = session ? `${session.user.id}:${session.user.is_anonymous}` : null;
     if (loaded.current === key) return;
     loaded.current = key;
 
     const member = session && !session.user.is_anonymous ? session.user : null;
     setAccount(member ? { email: member.email ?? "" } : null);
+    if (!session) clearSaved();
 
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
@@ -70,6 +85,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         setProgress(nextProgress);
         setProfile(nextProfile);
         setHydrated(true);
+        if (member && nextProfile) writeSaved("account", { account: { email: member.email ?? "" }, profile: nextProfile, progress: nextProgress } satisfies Kept);
         return;
       } catch {
         await new Promise((r) => setTimeout(r, 1200));
@@ -77,11 +93,29 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     }
     // Stay unhydrated rather than sending a returning student back through setup.
     loaded.current = undefined;
-    toast.error("Couldn't load your account. Check your connection and refresh.");
+    // With the kept copy already on screen there is nothing to tell them: the offline line says it.
+    if (!readSaved("account")) toast.error("Couldn't load your account. Check your connection and refresh.");
   }, []);
 
   useEffect(() => {
     let cancelled = false;
+    // The kept copy goes on screen first; the server's answer replaces it when it arrives.
+    const kept = readSaved<Kept>("account")?.value;
+    if (kept) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the copy is kept in the browser
+      setAccount(kept.account);
+      setProfile(kept.profile);
+      setProgress(kept.progress);
+      setHydrated(true);
+    }
+    const reload = () =>
+      void currentSession().then((session) => {
+        if (cancelled) return;
+        clearUserCache();
+        loaded.current = undefined;
+        void load(session);
+      });
+    window.addEventListener("online", reload);
     currentSession().then((session) => {
       if (!cancelled) void load(session);
     });
@@ -93,6 +127,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     });
     return () => {
       cancelled = true;
+      window.removeEventListener("online", reload);
       listener.subscription.unsubscribe();
     };
   }, [load]);
@@ -151,6 +186,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       async signOut() {
         await releaseReminders();
         await supabase().auth.signOut({ scope: "local" });
+        clearSaved();
         clearUserCache();
         await load(null);
         setProfile(null);

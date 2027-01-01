@@ -4,11 +4,13 @@ import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Loader2, Minus, RefreshC
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { LastUpdated } from "@/components/offline/notes";
 import { InviteCard } from "@/components/practice/invite-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { MINUTE, cached } from "@/lib/cache";
 import { useAppState } from "@/lib/app-state";
 import { levelFor } from "@/lib/game/rules";
+import { remembered } from "@/lib/offline/saved";
 import { supabase } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -104,7 +106,7 @@ function Leaderboard() {
     setLoading(true);
     setFailed(false);
     try {
-      const data = await cached(`user:leaderboard:${p}:${n}`, MINUTE, () => loadBoard(p, n));
+      const data = await cached(`user:leaderboard:${p}:${n}`, MINUTE, () => remembered(`leaderboard:${p}:${n}`, () => loadBoard(p, n)));
       setBoards((b) => ({ ...b, [`${p}:${n}`]: parse(data) }));
     } catch {
       setFailed(true);
@@ -164,6 +166,8 @@ function Leaderboard() {
           </button>
         ))}
       </div>
+
+      <LastUpdated name={`leaderboard:${period}:${page}`} className="mb-4" />
 
       {account && first ? <YourPlace board={first} period={period} /> : null}
 

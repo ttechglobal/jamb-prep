@@ -1,21 +1,28 @@
-// JAMB Prep service worker. It shows reminders and keeps the app quick on a poor connection.
+// JAMB Prep service worker. It shows reminders, keeps the app quick on a poor connection and opens it with none.
 //
 // What it keeps, and what it never does:
 //  - Built files (/_next/static) and fonts and icons never change under the same address, so they come from the
 //    device first. Opening the app on a weak network no longer waits for them.
 //  - Notes (/api/read) are answered from the device at once and refreshed behind the scenes.
-//  - Questions, answers, progress and pages are never kept here, so a student never sees a stale question bank.
+//  - The app's own screens are kept, to open with no internet. They hold no student's data. The network is
+//    always tried first, so a new release shows as soon as there is a connection.
+//  - Questions and answers are never kept here, so a student never sees a stale question bank.
 
 const STATIC = "jp-static-v2";
 const NOTES = "jp-notes-v1";
-const KEEP = [STATIC, NOTES];
+const PAGES = "jp-pages-v1";
+const KEEP = [STATIC, NOTES, PAGES];
+const APP_PAGES = ["/practice", "/practice/subject", "/practice/timed", "/practice/mock", "/read", "/progress", "/leaderboard", "/settings"];
+const NO_INTERNET = "/offline.html";
+// With a copy in hand, a network that does not answer is not waited for longer than this.
+const PATIENCE = 4000;
 // A dev server rebuilds files under the same address, so it is left alone.
 const DEV = ["localhost", "127.0.0.1"].includes(self.location.hostname);
 
 // The novel's cover is kept from the first visit, so the Read page never waits for it.
 const COVER = "/novel/wounds-to-wings.jpg";
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(STATIC).then((c) => c.add(COVER)).catch(() => {}));
+  event.waitUntil(caches.open(STATIC).then((c) => c.addAll([COVER, NO_INTERNET, "/icons/v2/icon-192.png"])).catch(() => {}));
   self.skipWaiting();
 });
 self.addEventListener("activate", (event) =>
@@ -52,12 +59,65 @@ async function staleWhileRevalidate(event) {
   return (await refresh) || Response.error();
 }
 
+const isAppPage = (path) => APP_PAGES.includes(path) || path.startsWith("/progress/");
+
+/** Keeps a page with the built files it names, so the copy still works after a new release. */
+async function keepPage(path, res) {
+  const pages = await caches.open(PAGES);
+  const files = await caches.open(STATIC);
+  const html = await res.clone().text();
+  const named = [...new Set(html.match(/\/_next\/static\/[^"'\\\s)<>]+/g) || [])];
+  await Promise.all(
+    named.map(async (url) => {
+      if (await files.match(url)) return;
+      const file = await fetch(url);
+      if (file.ok) await files.put(url, file);
+    }),
+  );
+  await pages.put(path, res);
+}
+
+/** The network first. With none, the kept copy; with no copy, the page that says internet is needed. */
+async function page(event, path) {
+  const pages = await caches.open(PAGES);
+  const kept = await pages.match(path);
+  const fresh = fetch(event.request).then((res) => {
+    // A redirected answer may not be handed to a later page load, so it is not kept.
+    if (isAppPage(path) && res.ok && !res.redirected) event.waitUntil(keepPage(path, res.clone()).catch(() => {}));
+    return res;
+  });
+  try {
+    if (!kept) return await fresh;
+    const slow = new Promise((resolve) => setTimeout(() => resolve(kept), PATIENCE));
+    event.waitUntil(fresh.catch(() => {}));
+    return await Promise.race([fresh, slow]);
+  } catch {
+    return kept || (await caches.match(NO_INTERNET)) || Response.error();
+  }
+}
+
+// A signed-in student's app asks for its screens to be kept, including ones not opened yet.
+self.addEventListener("message", (event) => {
+  if (DEV || event.data?.type !== "keep-app") return;
+  event.waitUntil(
+    Promise.all(
+      APP_PAGES.map(async (path) => {
+        const res = await fetch(path);
+        if (res.ok && !res.redirected) await keepPage(path, res);
+      }),
+    ).catch(() => {}),
+  );
+});
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (DEV || request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || /\.(woff2?|png|jpg|svg)$/.test(url.pathname)) {
+  if (request.mode === "navigate") {
+    // Admin and the rest of the site are left to the browser.
+    if (!url.pathname.startsWith("/admin") && !url.pathname.startsWith("/api/")) event.respondWith(page(event, url.pathname));
+  } else if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || /\.(woff2?|png|jpg|svg)$/.test(url.pathname)) {
     event.respondWith(cacheFirst(request));
   } else if (url.pathname.startsWith("/api/read/") && !url.pathname.startsWith("/api/read/complete")) {
     event.respondWith(staleWhileRevalidate(event));

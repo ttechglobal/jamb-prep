@@ -65,6 +65,12 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // Once a student is signed in, the app's screens are kept so it can open with no internet.
+  useEffect(() => {
+    if (!account || !("serviceWorker" in navigator) || !navigator.onLine) return;
+    navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ type: "keep-app" })).catch(() => {});
+  }, [account]);
+
   // Works out whether this device already has reminders on, and relinks it to whoever is signed in.
   useEffect(() => {
     let cancelled = false;

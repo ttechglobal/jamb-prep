@@ -10,6 +10,7 @@ import { useAppState } from "@/lib/app-state";
 import { MINUTE, cached } from "@/lib/cache";
 import { SUBJECTS } from "@/lib/catalog";
 import { subjectPractice } from "@/lib/engine/presets";
+import { remembered } from "@/lib/offline/saved";
 import { supabase } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -45,11 +46,13 @@ export const BAR = { strong: "bg-primary", middle: "bg-gold", weak: "bg-destruct
 
 /** The student's numbers for the last 7, 14 and 30 days. Cached, so every screen that shows them shares one request. */
 export function loadAnalytics() {
-  return cached("user:analytics", 5 * MINUTE, async () => {
-    const { data, error } = await supabase().rpc("get_my_analytics");
-    if (error) throw error;
-    return data as Analytics;
-  });
+  return cached("user:analytics", 5 * MINUTE, () =>
+    remembered("analytics", async () => {
+      const { data, error } = await supabase().rpc("get_my_analytics");
+      if (error) throw error;
+      return data as Analytics;
+    }),
+  );
 }
 
 /** Percent correct over the last 7, 14 or 30 days, by subject and by topic. One request covers all three. */
@@ -61,11 +64,7 @@ export function Accuracy() {
 
   const load = useCallback(() => {
     setFailed(false);
-    cached("user:analytics", 5 * MINUTE, async () => {
-      const { data, error } = await supabase().rpc("get_my_analytics");
-      if (error) throw error;
-      return data as Analytics;
-    })
+    loadAnalytics()
       .then(setData)
       .catch(() => setFailed(true));
   }, []);

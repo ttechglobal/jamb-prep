@@ -12,6 +12,7 @@ import { useAppState } from "@/lib/app-state";
 import { SUBJECTS } from "@/lib/catalog";
 import { MINUTE, cached } from "@/lib/cache";
 import { data as source } from "@/lib/data";
+import { remembered } from "@/lib/offline/saved";
 import { supabase } from "@/lib/supabase/client";
 import { subjectPractice, quickFive } from "@/lib/engine/presets";
 import { matchTopic } from "@/lib/read/match";
@@ -44,11 +45,13 @@ export function SubjectProgress() {
     loadAnalytics()
       .then((d) => live && setAnalytics(d))
       .catch(() => live && setFailed(true));
-    cached(`user:weekly:${subject.id}`, 5 * MINUTE, async () => {
-      const { data, error } = await supabase().rpc("get_my_weekly", { p_subject: subject.id });
-      if (error || !Array.isArray(data)) throw error ?? new Error("weekly");
-      return data as Tally[];
-    })
+    cached(`user:weekly:${subject.id}`, 5 * MINUTE, () =>
+      remembered(`weekly:${subject.id}`, async () => {
+        const { data, error } = await supabase().rpc("get_my_weekly", { p_subject: subject.id });
+        if (error || !Array.isArray(data)) throw error ?? new Error("weekly");
+        return data as Tally[];
+      }),
+    )
       .then((w) => live && setWeeks(w))
       .catch(() => {});
     source

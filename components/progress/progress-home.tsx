@@ -5,6 +5,7 @@ import { ArrowRight, Check, ChevronRight, Loader2, Minus, TrendingDown, Trending
 import { useEffect, useMemo, useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { Accuracy, BAR, RANGES, SUBJECT_MIN, WEAK, level, loadAnalytics, percent, type Analytics, type Days, type Range, type Tally, type Topic } from "@/components/progress/accuracy";
+import { LastUpdated } from "@/components/offline/notes";
 import { FreePlanLine } from "@/components/premium/free-line";
 import { StudyTimeCard } from "@/components/progress/study-time";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -16,6 +17,7 @@ import { MINUTE, cached } from "@/lib/cache";
 import { SUBJECTS } from "@/lib/catalog";
 import { subjectPractice, quickFive } from "@/lib/engine/presets";
 import { liveStreak } from "@/lib/game/rules";
+import { remembered } from "@/lib/offline/saved";
 import { getLastRead, type LastRead } from "@/lib/read/last";
 import { supabase } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -48,11 +50,13 @@ export function ProgressHome() {
     loadAnalytics()
       .then((d) => live && setData(d))
       .catch(() => live && setFailed(true));
-    cached("user:activity", 5 * MINUTE, async () => {
-      const { data, error } = await supabase().rpc("get_activity", { p_days: 30 });
-      if (error || !Array.isArray(data)) throw error ?? new Error("activity");
-      return data as Day[];
-    })
+    cached("user:activity", 5 * MINUTE, () =>
+      remembered("activity", async () => {
+        const { data, error } = await supabase().rpc("get_activity", { p_days: 30 });
+        if (error || !Array.isArray(data)) throw error ?? new Error("activity");
+        return data as Day[];
+      }),
+    )
       .then((d) => live && setActivity(d))
       .catch(() => {});
     return () => {
@@ -66,6 +70,7 @@ export function ProgressHome() {
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-4">
       <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">My progress</h1>
+      <LastUpdated name="analytics" />
 
       <div role="group" aria-label="Time range" className="flex gap-2">
         {RANGES.map((r) => (

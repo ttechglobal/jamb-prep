@@ -16,6 +16,11 @@ export function useStartSession() {
 
   async function start(config: SessionConfig) {
     if (starting) return;
+    // Rounds still come from the server. Say so now, before a sign-in check that can take half a minute offline.
+    if (!navigator.onLine) {
+      toast.error("You're offline. Connect to the internet to start a round.");
+      return;
+    }
     setStarting(true);
     try {
       const session = await data.startSession(config);

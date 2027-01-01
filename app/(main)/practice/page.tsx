@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BookOpenCheck, ChevronRight, Clock, Trophy, Zap } from "lucide-react";
 import { useState } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
+import { OfflineLine } from "@/components/offline/notes";
 import { PartnerCard } from "@/components/partners/partner-card";
 import { MonthlyMockCard } from "@/components/practice/monthly-mock-card";
 import { StudyingNowPill } from "@/components/practice/studying-now";
@@ -35,6 +36,7 @@ export default function PracticePage() {
       </div>
 
       <div className="flex flex-col gap-4">
+        <OfflineLine />
         <FreeNotice />
         <FreeDaysLine />
         <FreePlanLine />
