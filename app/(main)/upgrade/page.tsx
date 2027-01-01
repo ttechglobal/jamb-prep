@@ -8,10 +8,9 @@ import { track } from "@/lib/analytics";
 import { useAppState } from "@/lib/app-state";
 import { accountLabel } from "@/lib/auth/phone";
 import { myOrganisation } from "@/lib/organisations/client";
-import { isPremium, nairaText, onFreeDays, planLength, premiumPlans, subscribeLink, type PlanMonths } from "@/lib/premium";
+import { isPremium, nairaText, onFreeDays, PREMIUM_LENGTH, premiumPrice, subscribeLink } from "@/lib/premium";
 import { freeDaysEnd } from "@/lib/premium-dates";
 import { supabase } from "@/lib/supabase/client";
-import { cn } from "@/lib/utils";
 
 const date = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" });
 
@@ -26,12 +25,11 @@ const GAINS = [
   ["Every game", "Free opens a few in each subject"],
 ];
 
-/** The plans, what Premium adds, and one button that opens WhatsApp. We switch the account on by hand. */
+/** The price, what Premium adds, and one button that opens WhatsApp. We switch the account on by hand. */
 export default function UpgradePage() {
   const { account, profile } = useAppState();
   const [until, setUntil] = useState<string | null | undefined>(undefined);
   const [freeUntil, setFreeUntil] = useState<string | null>(null);
-  const [months, setMonths] = useState<PlanMonths | null>(null);
 
   const [sponsor, setSponsor] = useState<string | null>(null);
   useEffect(() => {
@@ -50,9 +48,7 @@ export default function UpgradePage() {
   if (!account || !profile) return null;
   const active = isPremium(until);
   const free = onFreeDays(until, freeUntil);
-  const plans = premiumPlans();
-  const plan = plans.find((p) => p.months === months) ?? plans[0];
-  const link = subscribeLink({ name: profile.displayName, account: accountLabel(account.email) }, plan);
+  const link = subscribeLink({ name: profile.displayName, account: accountLabel(account.email) });
 
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-3">
@@ -73,23 +69,13 @@ export default function UpgradePage() {
         </section>
       ) : null}
 
-      <fieldset className="flex flex-col gap-2.5">
-        <legend className="sr-only">Choose a plan</legend>
-        {plans.map((p) => (
-          <label
-            key={p.months}
-            className={cn("game-card flex items-center gap-3 px-4 py-3.5", p.months === plan.months ? "border-gold bg-gold-soft text-gold-ink" : "", plans.length > 1 && "cursor-pointer")}
-          >
-            <input type="radio" name="plan" className={cn("size-5 accent-primary", plans.length === 1 && "sr-only")} checked={p.months === plan.months} onChange={() => setMonths(p.months)} />
-            <span className="flex-1 font-display text-lg font-semibold">{planLength(p.months)}</span>
-            <span className="font-display text-2xl font-semibold">
-              <Was plan={p} />
-              {nairaText(p.price)}
-            </span>
-          </label>
-        ))}
-        <OfferNote className="text-center text-gold-ink" />
-      </fieldset>
+      <section className="game-card border-gold bg-gold-soft px-3.5 py-4 text-center text-gold-ink">
+        <p className="font-display text-4xl font-semibold">
+          <Was />
+          {nairaText(premiumPrice())} <span className="text-sm">for {PREMIUM_LENGTH}</span>
+        </p>
+        <OfferNote className="mt-1" />
+      </section>
 
       <ul className="game-card flex flex-col gap-2.5 p-3.5">
         {GAINS.map(([title, text]) => (
@@ -110,7 +96,7 @@ export default function UpgradePage() {
         onClick={() => void track("subscribe_tap")}
         className="mt-2 flex h-14 items-center justify-center gap-2 rounded-2xl border-b-[5px] border-primary-edge bg-primary px-4 font-display text-lg font-semibold text-primary-foreground"
       >
-        <MessageCircle className="size-5" aria-hidden /> {active && !free ? "Add more months" : "Get Premium"}
+        <MessageCircle className="size-5" aria-hidden /> {active && !free ? "Add 6 more months" : "Get Premium"}
       </a>
       <p className="text-center text-xs text-muted-foreground">This opens WhatsApp. We switch your account on once we confirm your payment.</p>
     </div>
