@@ -14,6 +14,7 @@ const ASKED = 20;
 
 const LABEL: Record<string, string> = {
   quick_five: "Quick Five",
+  shorts: "Shorts",
   topics: "All topics",
   subject: "Subject practice",
   timed: "Timed practice",

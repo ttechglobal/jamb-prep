@@ -4,6 +4,7 @@ import { AppNudges } from "@/components/pwa/app-nudges";
 import { PremiumPrompt } from "@/components/premium/premium-prompt";
 import { InviteRedeemer } from "@/components/partners/invite-redeemer";
 import { AccountGate } from "@/components/layout/account-gate";
+import { ShortsButton } from "@/components/shorts/shorts-button";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { AppShell } from "@/components/layout/app-shell";
 import { AppHeader } from "@/components/layout/app-header";
@@ -20,6 +21,7 @@ export default function MainLayout({ children }: LayoutProps<"/">) {
         <InviteRedeemer />
         <PremiumPrompt />
         <BottomNav />
+      <ShortsButton />
       </AppShell>
     </AccountGate>
   );

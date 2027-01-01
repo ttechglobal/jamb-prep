@@ -216,3 +216,22 @@
 .kp-figure svg text {
   font-family: var(--font-display), system-ui, sans-serif !important;
 }
+
+/* Shorts: white words on a subject's colour, and a sideways step from one screen to the next. */
+.shorts-dots {
+  background-image: radial-gradient(circle at 20px 20px, rgb(255 255 255 / 0.07) 2px, transparent 3px), radial-gradient(circle at 60px 56px, rgb(255 255 255 / 0.07) 2px, transparent 3px);
+  background-size: 80px 80px;
+}
+.shorts-ink table { background: #fff; color: #17231c; }
+.shorts-ink [role="heading"] .katex { font-size: 0.95em; }
+.shorts-in { animation: shorts-in 0.3s ease both; }
+@keyframes shorts-in { from { translate: 40% 0; opacity: 0; } }
+.shorts-hop { animation: shorts-hop 3.4s ease-in-out infinite; }
+@keyframes shorts-hop {
+  0%, 68%, 92%, 100% { transform: none; }
+  74% { transform: translateY(-10px) rotate(-8deg); }
+  80% { transform: translateY(0) rotate(7deg); }
+  86% { transform: translateY(-5px) rotate(-3deg); }
+}
+.shorts-bit { animation: shorts-bit 1.8s ease-in-out infinite alternate; }
+@keyframes shorts-bit { to { translate: 0 14px; } }

@@ -22,6 +22,7 @@ export const TABS = {
   ],
   usage: [
     { href: "/admin/usage", label: "Parts of the app" },
+    { href: "/admin/usage/shorts", label: "Shorts" },
     { href: "/admin/app", label: "Phone app" },
     { href: "/admin/usage/reading", label: "Reading" },
   ],
