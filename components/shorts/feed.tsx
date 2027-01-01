@@ -11,14 +11,20 @@ import { QuestionSlide, type Answered } from "@/components/shorts/question-slide
 import { ShareSheet } from "@/components/shorts/share-sheet";
 import { trackDaily } from "@/lib/analytics";
 import { useAppState } from "@/lib/app-state";
+import { SUBJECTS } from "@/lib/catalog";
 import { data } from "@/lib/data";
 import { dayKey, liveStreak } from "@/lib/game/rules";
 import { isPremium } from "@/lib/premium";
 import { closeSet, nextSet, SHORTS_BG, ShortsError, skipQuestion, toggleSaved, type ShortsSet } from "@/lib/shorts/client";
 import { dayKey as localDay } from "@/lib/study/focus-log";
 import type { OptionKey } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 const MILESTONES = [10, 20, 50];
+/** Set once the student has changed subject, so the hint stops showing. */
+const SWIPED = "jp:shorts:swiped";
+/** How far a finger travels before it means "another subject" rather than a tap or a scroll. */
+const SWIPE_PX = 70;
 /** The same key the Premium popup reads, so a student is asked once a day, not twice. */
 const PROMPT_DAY = "jp:premium-prompt-day";
 
@@ -73,6 +79,13 @@ export function ShortsFeed() {
   /** Earned by an answer, and shown only after Continue so the result is seen first. */
   const milestone = useRef<number | null>(null);
   const premiumDue = useRef(false);
+  /** Subjects swiped away from, so swiping down goes back the way the student came. */
+  const history = useRef<string[]>([]);
+  const switching = useRef(false);
+  const touch = useRef<{ x: number; y: number; top: boolean; bottom: boolean } | null>(null);
+  /** Which way the last swipe went, so the new question comes in from that side. */
+  const [way, setWay] = useState<"up" | "down" | null>(null);
+  const [hint, setHint] = useState(() => !read(SWIPED));
 
   const show = useCallback(
     (next: ShortsSet) => {
@@ -143,6 +156,65 @@ export function ShortsFeed() {
     [refreshProgress],
   );
 
+  /** Up goes to the student's next subject, down back to the one before. */
+  const changeSubject = async (direction: "up" | "down") => {
+    if (!set || busy || switching.current) return;
+    const mine = profile?.subjectIds.length ? profile.subjectIds : ["english", "physics", "chemistry", "biology"];
+    const order = SUBJECTS.map((s) => s.id).filter((id) => mine.includes(id));
+    const at = order.indexOf(set.subjectId);
+    const back = direction === "down" ? history.current.pop() : undefined;
+    const target = back ?? order[(at + (direction === "up" ? 1 : order.length - 1)) % order.length];
+    if (!target || target === set.subjectId) return;
+    if (direction === "up") history.current.push(set.subjectId);
+
+    switching.current = true;
+    write(SWIPED, "1");
+    setHint(false);
+    setSheet(null);
+    setWay(direction);
+    setSet(null);
+    setDone(false);
+    setError(null);
+    try {
+      // A set being fetched in the background finishes first, or the two would trip over each other.
+      await fetching.current;
+      // Asking for a set closes the one left behind, so what was answered in it still counts.
+      show(await nextSet(target));
+      refreshProgress();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't get more questions.");
+    } finally {
+      switching.current = false;
+    }
+  };
+
+  const touchStart = (e: React.TouchEvent) => {
+    const scroll = e.currentTarget.querySelector("[data-scroll]");
+    touch.current =
+      e.touches.length === 1 && scroll
+        ? { x: e.touches[0].clientX, y: e.touches[0].clientY, top: scroll.scrollTop <= 0, bottom: scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 2 }
+        : null;
+  };
+
+  // A long question scrolls first: the swipe only counts when it started with nothing left to scroll that way.
+  const touchEnd = (e: React.TouchEvent) => {
+    const from = touch.current;
+    touch.current = null;
+    if (!from) return;
+    const dx = e.changedTouches[0].clientX - from.x;
+    const dy = e.changedTouches[0].clientY - from.y;
+    if (Math.abs(dy) < SWIPE_PX || Math.abs(dy) < Math.abs(dx) * 1.5) return;
+    if (dy < 0 && from.bottom) void changeSubject("up");
+    else if (dy > 0 && from.top) void changeSubject("down");
+  };
+
+  // Pulling down must not reload the page while Shorts is open.
+  useEffect(() => {
+    const roots = [document.documentElement, document.body];
+    roots.forEach((el) => (el.style.overscrollBehaviorY = "none"));
+    return () => roots.forEach((el) => (el.style.overscrollBehaviorY = ""));
+  }, []);
+
   const settle = (answer: Answered) => {
     if (!set) return;
     const nextAnswers = answers.map((a, i) => (i === index ? answer : a));
@@ -189,6 +261,7 @@ export function ShortsFeed() {
   const advance = () => {
     if (!set) return;
     setSheet(null);
+    setWay(null);
     if (milestone.current) {
       setCards([{ type: "milestone", count: milestone.current }]);
       milestone.current = null;
@@ -295,7 +368,13 @@ export function ShortsFeed() {
           onContinue={goOn}
         />
       ) : item && set ? (
-        <div key={`${set.sessionId}:${index}`} className="shorts-in relative flex min-h-0 flex-1 flex-col">
+        <div
+          key={`${set.sessionId}:${index}`}
+          onTouchStart={touchStart}
+          onTouchEnd={touchEnd}
+          className={cn("relative flex min-h-0 flex-1 flex-col", index === 0 && way === "up" ? "shorts-up" : index === 0 && way === "down" ? "shorts-down" : "shorts-in")}
+        >
+          {hint ? <p className="pt-2 text-center text-xs font-semibold opacity-80">Swipe up for another subject</p> : null}
           <QuestionSlide
             question={item.question}
             why={item.why}
@@ -310,6 +389,7 @@ export function ShortsFeed() {
             onSave={save}
             onShare={() => setSheet("share")}
             onReport={report}
+            onChangeSubject={() => changeSubject("up")}
           />
         </div>
       ) : (

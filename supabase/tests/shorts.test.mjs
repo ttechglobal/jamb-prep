@@ -25,6 +25,9 @@ try {
     const [{ applied }] = await tx`select to_regclass('public.shorts_skips') is not null as applied`;
     if (!applied) await tx.unsafe(readFileSync(new URL("../migrations/20270101000002_shorts.sql", import.meta.url), "utf8"));
 
+    const [{ args }] = await tx`select pronargs::int as args from pg_proc where proname = 'shorts_next' and pronamespace = 'public'::regnamespace`;
+    if (args === 0) await tx.unsafe(readFileSync(new URL("../migrations/20270101000003_shorts_subject.sql", import.meta.url), "utf8"));
+
     const owner = () => tx.unsafe("reset role");
     const as = async (user) => {
       await owner();
@@ -77,6 +80,10 @@ try {
     check("the left set is scored on what was answered", done.status === "submitted" && done.question_count === 1 && done.correct_count === 1, done);
     await as(ME);
     await rpc("shorts_close", second.sessionId);
+    const asked = await rpc("shorts_next", first.subjectId);
+    check("a subject can be asked for", asked.subjectId === first.subjectId, [asked.subjectId, first.subjectId]);
+    await rejects("only one of your own subjects", "onboarding_required", (t) => t`select public.shorts_next('government')`);
+    await rpc("shorts_close", asked.sessionId);
     await owner();
     check("a set nobody answered is removed", (await row(second.sessionId)) === undefined);
 

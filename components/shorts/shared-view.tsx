@@ -12,6 +12,7 @@ import { useAppState } from "@/lib/app-state";
 import { SUBJECTS } from "@/lib/catalog";
 import { liftExcerpt } from "@/lib/content/excerpt";
 import { MASCOT, SHORTS_BG, sharedAnswer, sharedQuestion } from "@/lib/shorts/client";
+import { splitLead } from "@/lib/shorts/lead";
 import type { OptionKey, PublicQuestion, QuestionReveal } from "@/lib/types";
 
 /** One question from a friend's link. No account is needed to answer it. */
@@ -42,6 +43,7 @@ function Loader() {
 
   const subject = SUBJECTS.find((s) => s.id === question?.subjectId)?.shortName;
   const right = !!reveal && picked === reveal.correctOption;
+  const { lead, body } = splitLead(liftExcerpt(question?.stem ?? []));
 
   return (
     <div className="relative mx-auto flex h-full w-full max-w-md flex-col overflow-hidden text-white" style={{ background: SHORTS_BG[question?.subjectId ?? ""] ?? "#14532D" }}>
@@ -55,7 +57,7 @@ function Loader() {
 
       <div className="shorts-ink relative min-h-0 flex-1 overflow-y-auto px-4 py-3">
         {question ? (
-          <div className="flex min-h-full flex-col justify-end gap-3">
+          <div className="flex flex-col gap-3">
             <div className="flex items-end justify-between gap-3">
               <p role="status" className="font-display text-[1.875rem] leading-tight font-semibold text-[#FBBF24]">
                 {!reveal ? "Can you get this one?" : right ? "Yes! You got it" : "Not quite"}
@@ -63,14 +65,15 @@ function Loader() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={reveal && right ? MASCOT.cheering : MASCOT.thinking} alt="" className="w-20 shrink-0" />
             </div>
-            {question.instruction?.length ? <Blocks blocks={question.instruction} className="text-sm font-medium italic opacity-85" /> : null}
+            {question.instruction?.length ? <Blocks blocks={question.instruction} className="text-[0.9375rem] font-medium opacity-80" /> : null}
             {question.context ? (
               <div className="text-[#17231C]">
                 <SharedContextPanel context={question.context} />
               </div>
             ) : null}
+            {lead.length ? <Blocks blocks={lead} className="text-[0.9375rem] font-medium opacity-80" /> : null}
             <div role="heading" aria-level={1} className="font-display text-[1.5rem] leading-snug font-semibold">
-              <Blocks blocks={liftExcerpt(question.stem)} />
+              <Blocks blocks={body} />
             </div>
             <Options question={question} picked={picked} reveal={reveal} disabled={!!picked} onPick={pick} />
             {reveal?.solution?.answer ? <Blocks blocks={reveal.solution.answer} className="text-sm font-semibold" /> : null}

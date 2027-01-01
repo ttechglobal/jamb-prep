@@ -226,6 +226,11 @@
 .shorts-ink [role="heading"] .katex { font-size: 0.95em; }
 .shorts-in { animation: shorts-in 0.3s ease both; }
 @keyframes shorts-in { from { translate: 40% 0; opacity: 0; } }
+/* Changing subject moves up or down, the way the finger went. */
+.shorts-up { animation: shorts-up 0.3s ease both; }
+@keyframes shorts-up { from { translate: 0 35%; opacity: 0; } }
+.shorts-down { animation: shorts-down 0.3s ease both; }
+@keyframes shorts-down { from { translate: 0 -35%; opacity: 0; } }
 .shorts-hop { animation: shorts-hop 3.4s ease-in-out infinite; }
 @keyframes shorts-hop {
   0%, 68%, 92%, 100% { transform: none; }

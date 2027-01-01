@@ -63,7 +63,8 @@ async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> 
   return data as T;
 }
 
-export const nextSet = () => rpc<ShortsSet>("shorts_next");
+/** With no subject the database chooses: never the last one, weaker ones more often. */
+export const nextSet = (subjectId?: string) => rpc<ShortsSet>("shorts_next", subjectId ? { p_subject: subjectId } : undefined);
 export const skipQuestion = (sessionId: string, questionId: string) => rpc<QuestionReveal>("shorts_skip", { p_session_id: sessionId, p_question_id: questionId });
 export const toggleSaved = (questionId: string) => rpc<boolean>("toggle_saved_question", { p_question_id: questionId });
 export const savedQuestions = () => rpc<{ question: PublicQuestion; reveal: QuestionReveal | null }[]>("saved_question_list");
