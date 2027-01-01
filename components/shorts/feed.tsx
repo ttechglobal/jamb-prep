@@ -5,16 +5,20 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { SolutionView } from "@/components/content/solution-view";
-import { MilestoneCard, PremiumCard, RepeatsCard, SetDoneCard } from "@/components/shorts/cards";
+import { GameCard, MilestoneCard, PremiumCard, RepeatsCard, SetDoneCard } from "@/components/shorts/cards";
+import { GameBreak } from "@/components/shorts/game-break";
 import { Sheet, chunky } from "@/components/shorts/parts";
 import { QuestionSlide, type Answered } from "@/components/shorts/question-slide";
 import { ShareSheet } from "@/components/shorts/share-sheet";
+import { useGames } from "@/hooks/use-games";
 import { trackDaily } from "@/lib/analytics";
 import { useAppState } from "@/lib/app-state";
 import { SUBJECTS } from "@/lib/catalog";
 import { data } from "@/lib/data";
 import { dayKey, liveStreak } from "@/lib/game/rules";
+import type { ExlGame } from "@/lib/games/types";
 import { isPremium } from "@/lib/premium";
+import { pickGames, SETS_PER_BREAK } from "@/lib/shorts/games";
 import { closeSet, nextSet, SHORTS_BG, ShortsError, skipQuestion, type ShortsSet } from "@/lib/shorts/client";
 import { dayKey as localDay } from "@/lib/study/focus-log";
 import type { OptionKey } from "@/lib/types";
@@ -49,7 +53,7 @@ function countSet() {
   return count;
 }
 
-type Card = { type: "milestone"; count: number } | { type: "premium" } | { type: "repeats"; subjectId: string };
+type Card = { type: "game"; games: ExlGame[] } | { type: "milestone"; count: number } | { type: "premium" } | { type: "repeats"; subjectId: string };
 
 export function ShortsFeed() {
   const router = useRouter();
@@ -69,6 +73,12 @@ export function ShortsFeed() {
   const [error, setError] = useState<string | null>(null);
   /** Today's numbers: read once from the database, then counted here. */
   const [today, setToday] = useState({ answered: 0, right: 0, yesterday: 0 });
+
+  /** The games being played in a break, over the questions. */
+  const [playing, setPlaying] = useState<ExlGame[] | null>(null);
+  const catalogue = useGames().data;
+  /** Subjects of the sets finished since the last game break, newest first. */
+  const sinceBreak = useRef<string[]>([]);
 
   const open = useRef<string | null>(null);
   const started = useRef(false);
@@ -261,16 +271,30 @@ export function ShortsFeed() {
     }
     if (index + 1 < set.questions.length) return setIndex(index + 1);
     premiumDue.current = countSet() >= 2;
+    sinceBreak.current = [set.subjectId, ...sinceBreak.current];
     setDone(true);
   };
 
   const goOn = () => {
-    // The Premium card comes after the 2nd set, once a day, and never during the free days.
+    // A game break, every couple of sets. It goes first: 10 questions is where students tend to stop.
+    if (sinceBreak.current.length >= SETS_PER_BREAK && catalogue) {
+      const subjects = [...new Set([...sinceBreak.current, ...(profile?.subjectIds ?? [])])];
+      const games = pickGames(catalogue.games, subjects, !free);
+      if (games.length) {
+        sinceBreak.current = [];
+        return setCards([{ type: "game", games }]);
+      }
+    }
+    // The Premium card comes after the 2nd set (following any game), once a day, and never during the free days.
     if (premiumDue.current && free && read(PROMPT_DAY) !== localDay()) {
       premiumDue.current = false;
       write(PROMPT_DAY, localDay());
       return setCards([{ type: "premium" }]);
     }
+    nextScreen();
+  };
+
+  const nextScreen = () => {
     if (upcoming) return show(upcoming);
     // Still on its way: the button says so. If it failed, ask again.
     if (fetching.current) return;
@@ -328,7 +352,20 @@ export function ShortsFeed() {
         </div>
       </header>
 
-      {card?.type === "milestone" ? (
+      {card?.type === "game" ? (
+        <GameCard
+          title={card.games[0].title}
+          count={card.games.length}
+          onPlay={() => {
+            trackDaily("shorts_game_play", {});
+            setPlaying(card.games);
+          }}
+          onSkip={() => {
+            setCards([]);
+            goOn();
+          }}
+        />
+      ) : card?.type === "milestone" ? (
         <MilestoneCard
           key="milestone"
           count={card.count}
@@ -395,6 +432,16 @@ export function ShortsFeed() {
         </div>
       )}
 
+      {playing ? (
+        <GameBreak
+          games={playing}
+          onDone={() => {
+            setPlaying(null);
+            setCards([]);
+            goOn();
+          }}
+        />
+      ) : null}
       {sheet === "explain" && item && answers[index] ? (
         <Sheet title="Explanation" onClose={() => setSheet(null)}>
           {answers[index].reveal.solution ? (

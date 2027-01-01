@@ -17,6 +17,8 @@ export interface ShortsNumbers {
   compared: { before?: Compared; now?: Compared };
   launchedAt: string | null;
   weekPassed: boolean;
+  gameShown?: number;
+  gamePlayed?: number;
   shares: number;
   linkOpens: number;
   linkSignups: number;
@@ -180,10 +182,12 @@ export function ShortsView({ d, when }: { d: ShortsNumbers; when: string }) {
         <AdminCard title="Where questions are answered" sub={`Members, ${when}.`}>
           <Bars rows={d.byFeature.map((x) => ({ label: LABEL[x.feature] ?? x.feature, value: x.answered, strong: x.feature === "shorts" }))} />
         </AdminCard>
-        <AdminCard title="Sharing and Premium" sub={`${capital(when)}.`}>
+        <AdminCard title="Games, sharing and Premium" sub={`${capital(when)}.`}>
           <Rows
             head={["", "Count"]}
             rows={[
+              ["Students offered a game", d.gameShown ?? 0],
+              ["Students who played", d.gamePlayed ?? 0],
               ["Questions shared (new links)", d.shares],
               ["People who opened a link", d.linkOpens],
               ["Of those, signed up", d.linkSignups],

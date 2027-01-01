@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { SubjectIcon } from "@/components/game/game-ui";
 import { chunky } from "@/components/shorts/parts";
-import { track } from "@/lib/analytics";
+import { track, trackDaily } from "@/lib/analytics";
 import { useAppState } from "@/lib/app-state";
 import { SUBJECTS } from "@/lib/catalog";
 import { nairaText, PREMIUM_LENGTH, premiumPrice, subscribeLink } from "@/lib/premium";
@@ -150,6 +150,32 @@ export function PremiumCard({ onContinue }: { onContinue: () => void }) {
       <p className="text-[1.0625rem] font-semibold">You&apos;re practising with a limited set. Premium gives you thousands more.</p>
       <p className="mt-2 font-display text-2xl font-semibold text-[#FBBF24]">
         {nairaText(premiumPrice())} for {PREMIUM_LENGTH}
+      </p>
+    </Card>
+  );
+}
+
+export function GameCard({ title, count, onPlay, onSkip }: { title: string; count: number; onPlay: () => void; onSkip: () => void }) {
+  useEffect(() => trackDaily("shorts_game_shown", {}), []);
+  return (
+    <Card
+      bg="#15803D"
+      label="Game break"
+      foot={
+        <>
+          <button type="button" autoFocus onClick={onPlay} className={chunky("gold")}>
+            Play
+          </button>
+          <button type="button" onClick={onSkip} className={chunky("quiet")}>
+            Skip
+          </button>
+        </>
+      }
+    >
+      <Mascot pose="cheering" className="w-52" />
+      <p className="font-display text-[2.125rem] leading-tight font-semibold">Game break!</p>
+      <p className="text-[1.0625rem] font-semibold">
+        {count > 1 ? `${count} quick games, starting with ${title}.` : `A quick game: ${title}.`}
       </p>
     </Card>
   );
