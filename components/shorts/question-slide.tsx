@@ -4,7 +4,7 @@ import { ChevronUp, MessageCircle, Send } from "lucide-react";
 import { Blocks } from "@/components/content/blocks";
 import { Options, chunky } from "@/components/shorts/parts";
 import { liftExcerpt } from "@/lib/content/excerpt";
-import { MASCOT, type Why } from "@/lib/shorts/client";
+import { MASCOT } from "@/lib/shorts/client";
 import { splitLead } from "@/lib/shorts/lead";
 import type { OptionKey, PublicQuestion, QuestionReveal } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -27,7 +27,6 @@ function Word({ label, onClick, children }: { label: string; onClick: () => void
 
 export function QuestionSlide({
   question,
-  why,
   answer,
   pending,
   busy,
@@ -39,7 +38,6 @@ export function QuestionSlide({
   onChangeSubject,
 }: {
   question: PublicQuestion;
-  why: Why;
   answer: Answered | null;
   pending: OptionKey | null;
   busy: boolean;
@@ -61,9 +59,6 @@ export function QuestionSlide({
     <div className="flex min-h-0 flex-1 flex-col">
       {/* Top-aligned, short or long. The feed reads data-scroll to know when a swipe is not a scroll. */}
       <div data-scroll className="shorts-ink min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 pt-3 pb-3">
-        {/* Only the question. The one note kept says something the question cannot: they have met it and missed it. */}
-        {why === "missed" && !answer ? <p className="text-[0.8125rem] font-bold text-[#FDE68A]">You missed this before</p> : null}
-
         {answer ? (
           <div className="flex items-end justify-between gap-3">
             <p role="status" className={cn("font-display text-[1.875rem] leading-none font-semibold", right ? "text-[#FBBF24]" : skipped ? "text-white" : "text-[#FCA5A5]")}>
@@ -86,7 +81,6 @@ export function QuestionSlide({
         </div>
         <Options question={question} picked={answer ? answer.picked : pending} reveal={answer?.reveal ?? null} disabled={busy} onPick={onPick} />
         {answer && line?.length ? <Blocks blocks={line} className="px-0.5 text-sm font-semibold" /> : null}
-        {answer && !right ? <p className="px-0.5 text-[0.8125rem] font-bold text-[#FDE68A]">We&apos;ll bring this one back.</p> : null}
       </div>
 
       <div className="shrink-0 px-4 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))]">

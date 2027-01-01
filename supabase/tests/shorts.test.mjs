@@ -28,6 +28,9 @@ try {
     const [{ args }] = await tx`select pronargs::int as args from pg_proc where proname = 'shorts_next' and pronamespace = 'public'::regnamespace`;
     if (args === 0) await tx.unsafe(readFileSync(new URL("../migrations/20270101000003_shorts_subject.sql", import.meta.url), "utf8"));
 
+    const [{ insights }] = await tx`select prosrc like '%funnel%' as insights from pg_proc where proname = 'admin_shorts' and pronamespace = 'public'::regnamespace`;
+    if (!insights) await tx.unsafe(readFileSync(new URL("../migrations/20270101000004_shorts_insights.sql", import.meta.url), "utf8"));
+
     const owner = () => tx.unsafe("reset role");
     const as = async (user) => {
       await owner();
@@ -106,7 +109,10 @@ try {
 
     await owner();
     const [{ r: admin }] = await tx`select public.admin_shorts(null, '7d') as r`;
-    check("the admin numbers read", admin.shares >= 1 && "users" in admin && "compared" in admin, admin);
+    check("the admin numbers read", admin.shares >= 1 && "compared" in admin && "learning" in admin, admin);
+    check("the steps only get smaller", ["used", "opened", "one", "five", "ten", "twenty"].every((k, i, all) => !i || admin.funnel[all[i - 1]] >= admin.funnel[k]), admin.funnel);
+    const ended = Object.values(admin.ends).reduce((a, b) => a + b, 0);
+    check("every visit ends somewhere", ended === admin.visits, [admin.ends, admin.visits]);
     const [{ r: home }] = await tx`select public.admin_home_window(null, 'today') as r`;
     check("usage still reads", !!home.features, Object.keys(home));
 

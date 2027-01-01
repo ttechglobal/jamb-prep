@@ -365,7 +365,6 @@ export function ShortsFeed() {
         >
           <QuestionSlide
             question={item.question}
-            why={item.why}
             answer={answers[index]}
             pending={pending}
             busy={busy}

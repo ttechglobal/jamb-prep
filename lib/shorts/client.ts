@@ -3,14 +3,8 @@ import { supabase } from "@/lib/supabase/client";
 import type { PublicQuestion, QuestionReveal } from "@/lib/types";
 
 /** Shorts: sets of 5 the app chooses. Rules: ../jambprep-design/shorts/SPEC.md. Answers are saved like any round's. */
+/** Why the database chose a question. Never shown: it is for the choosing, not the student. */
 export type Why = "plan" | "weak" | "missed" | "often" | null;
-
-export const WHY_LABEL: Record<Exclude<Why, null>, string> = {
-  plan: "From your study plan · this week",
-  weak: "Needs practice",
-  missed: "You missed this before",
-  often: "Often asked",
-};
 
 export interface ShortsSet {
   sessionId: string;
