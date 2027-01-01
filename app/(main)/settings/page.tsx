@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { PriceText } from "@/components/premium/price";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Bookmark, ChevronRight, Crown, Gift, Pencil } from "lucide-react";
+import { ChevronRight, Crown, Gift, Pencil } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { LevelBar, SubjectIcon } from "@/components/game/game-ui";
@@ -182,7 +182,6 @@ function ProfileForm({ email, profile, startWith, editStudy }: { email: string; 
 
       <nav aria-label="Account" className="game-card divide-y-2 px-4">
         <RowLink href="/upgrade" icon={Crown} title="Premium" description={<PriceText />} />
-        <RowLink href="/saved" icon={Bookmark} title="Saved questions" description="Kept from Shorts" />
         <RowLink href="/invite" icon={Gift} title="Invite friends" description="Earn rewards" />
       </nav>
 

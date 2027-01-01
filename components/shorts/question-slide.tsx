@@ -1,13 +1,10 @@
 "use client";
 
-import { Bookmark, ChevronsUpDown, Flag, MessageCircle, Send } from "lucide-react";
-import { toast } from "sonner";
+import { ChevronUp, MessageCircle, Send } from "lucide-react";
 import { Blocks } from "@/components/content/blocks";
-import { SubjectIcon } from "@/components/game/game-ui";
 import { Options, chunky } from "@/components/shorts/parts";
-import { SUBJECTS } from "@/lib/catalog";
 import { liftExcerpt } from "@/lib/content/excerpt";
-import { MASCOT, WHY_LABEL, type Why } from "@/lib/shorts/client";
+import { MASCOT, type Why } from "@/lib/shorts/client";
 import { splitLead } from "@/lib/shorts/lead";
 import type { OptionKey, PublicQuestion, QuestionReveal } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -18,9 +15,10 @@ export interface Answered {
   reveal: QuestionReveal;
 }
 
-function Action({ label, onClick, dim, children }: { label: string; onClick: () => void; dim?: boolean; children: React.ReactNode }) {
+/** A plain word with its icon: no box, so it takes little room. */
+function Word({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className={cn("flex h-11 flex-1 items-center justify-center gap-1.5 rounded-[0.875rem] border-b-4 border-black/25 bg-white/15 font-display text-xs font-semibold", dim && "opacity-50")}>
+    <button type="button" onClick={onClick} className="flex h-9 items-center gap-1.5 rounded-lg px-3 font-display text-[0.9375rem] font-semibold focus-visible:outline-3 focus-visible:outline-[#FBBF24]">
       <span aria-hidden>{children}</span>
       {label}
     </button>
@@ -30,7 +28,6 @@ function Action({ label, onClick, dim, children }: { label: string; onClick: () 
 export function QuestionSlide({
   question,
   why,
-  saved,
   answer,
   pending,
   busy,
@@ -38,14 +35,11 @@ export function QuestionSlide({
   onSkip,
   onContinue,
   onExplain,
-  onSave,
   onShare,
-  onReport,
   onChangeSubject,
 }: {
   question: PublicQuestion;
   why: Why;
-  saved: boolean;
   answer: Answered | null;
   pending: OptionKey | null;
   busy: boolean;
@@ -53,12 +47,9 @@ export function QuestionSlide({
   onSkip: () => void;
   onContinue: () => void;
   onExplain: () => void;
-  onSave: () => void;
   onShare: () => void;
-  onReport: () => void;
   onChangeSubject: () => void;
 }) {
-  const subject = SUBJECTS.find((s) => s.id === question.subjectId)?.shortName;
   const right = !!answer && answer.picked === answer.reveal.correctOption;
   const skipped = !!answer && answer.picked === null;
   const line = answer?.reveal.solution?.answer;
@@ -70,17 +61,8 @@ export function QuestionSlide({
     <div className="flex min-h-0 flex-1 flex-col">
       {/* Top-aligned, short or long. The feed reads data-scroll to know when a swipe is not a scroll. */}
       <div data-scroll className="shorts-ink min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 pt-3 pb-3">
-        <div className="flex items-center gap-2.5">
-          <SubjectIcon id={question.subjectId} className="size-9 rounded-xl" />
-          <div className="min-w-0 flex-1 leading-tight">
-            <p className="font-display text-base font-semibold">{subject}</p>
-            {question.topicName ? <p className="truncate text-xs opacity-80">{question.topicName}</p> : null}
-          </div>
-          <button type="button" onClick={onChangeSubject} className="flex h-9 shrink-0 items-center gap-1 rounded-full bg-white/15 px-3 font-display text-xs font-semibold">
-            <ChevronsUpDown className="size-3.5" aria-hidden /> Change subject
-          </button>
-        </div>
-        {why ? <span className="inline-block rounded-full bg-[#DCFCE7] px-2.5 py-1 text-xs font-bold text-[#14532D]">{WHY_LABEL[why]}</span> : null}
+        {/* Only the question. The one note kept says something the question cannot: they have met it and missed it. */}
+        {why === "missed" && !answer ? <p className="text-[0.8125rem] font-bold text-[#FDE68A]">You missed this before</p> : null}
 
         {answer ? (
           <div className="flex items-end justify-between gap-3">
@@ -88,7 +70,7 @@ export function QuestionSlide({
               {right ? "Yes! You got it" : skipped ? "Here's the answer" : "Not quite"}
             </p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={right ? MASCOT.cheering : MASCOT.thinking} alt="" className="-mt-6 w-16 shrink-0" />
+            <img src={right ? MASCOT.cheering : MASCOT.thinking} alt="" className="w-11 shrink-0" />
           </div>
         ) : null}
         {question.work ? (
@@ -107,20 +89,16 @@ export function QuestionSlide({
         {answer && !right ? <p className="px-0.5 text-[0.8125rem] font-bold text-[#FDE68A]">We&apos;ll bring this one back.</p> : null}
       </div>
 
-      <div className="shrink-0 space-y-2.5 px-4 pt-1 pb-[max(1.125rem,env(safe-area-inset-bottom))]">
-        <div className="flex gap-1.5">
-          <Action label="Explain" dim={!answer} onClick={() => (answer ? onExplain() : toast("Answer it first, or skip to see the answer."))}>
-            <MessageCircle className="size-[1.125rem]" />
-          </Action>
-          <Action label={saved ? "Saved" : "Save"} onClick={onSave}>
-            <Bookmark className={cn("size-[1.125rem]", saved && "fill-white")} />
-          </Action>
-          <Action label="Share" onClick={onShare}>
-            <Send className="size-[1.125rem]" />
-          </Action>
-          <Action label="Report" onClick={onReport}>
-            <Flag className="size-[1.125rem]" />
-          </Action>
+      <div className="shrink-0 px-4 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        <div className="mb-1.5 flex justify-center gap-4">
+          {answer ? (
+            <Word label="Explain" onClick={onExplain}>
+              <MessageCircle className="size-[1.1875rem]" />
+            </Word>
+          ) : null}
+          <Word label="Share" onClick={onShare}>
+            <Send className="size-[1.1875rem]" />
+          </Word>
         </div>
         {answer ? (
           <button type="button" onClick={onContinue} className={chunky("gold")}>
@@ -131,6 +109,10 @@ export function QuestionSlide({
             Skip and show answer
           </button>
         )}
+        {/* A button as well as a hint, for a computer or anyone who does not swipe. */}
+        <button type="button" onClick={onChangeSubject} className="mx-auto mt-1 flex h-8 items-center gap-1 rounded-lg px-3 text-xs font-semibold opacity-70">
+          <ChevronUp className="size-3.5" aria-hidden /> Swipe up for another subject
+        </button>
       </div>
     </div>
   );

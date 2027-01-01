@@ -48,7 +48,6 @@ const MESSAGES: Record<string, string> = {
   rate_limited: "You're going very fast. Wait a minute and try again.",
   no_questions: "There are no questions for this subject yet. Try again for another one.",
   onboarding_required: "Finish setting up your subjects first.",
-  saved_full: "Your saved list is full. Remove some to save more.",
 };
 
 export class ShortsError extends Error {
@@ -66,8 +65,6 @@ async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> 
 /** With no subject the database chooses: never the last one, weaker ones more often. */
 export const nextSet = (subjectId?: string) => rpc<ShortsSet>("shorts_next", subjectId ? { p_subject: subjectId } : undefined);
 export const skipQuestion = (sessionId: string, questionId: string) => rpc<QuestionReveal>("shorts_skip", { p_session_id: sessionId, p_question_id: questionId });
-export const toggleSaved = (questionId: string) => rpc<boolean>("toggle_saved_question", { p_question_id: questionId });
-export const savedQuestions = () => rpc<{ question: PublicQuestion; reveal: QuestionReveal | null }[]>("saved_question_list");
 export const shareCode = (questionId: string) => rpc<string>("share_question", { p_question_id: questionId });
 export const sharedQuestion = (code: string) => rpc<PublicQuestion | null>("shared_question", { p_code: code });
 export const sharedAnswer = (code: string) => rpc<QuestionReveal | null>("shared_answer", { p_code: code });

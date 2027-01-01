@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, Flame } from "lucide-react";
+import { ChevronLeft, Flag, Flame } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -15,14 +15,12 @@ import { SUBJECTS } from "@/lib/catalog";
 import { data } from "@/lib/data";
 import { dayKey, liveStreak } from "@/lib/game/rules";
 import { isPremium } from "@/lib/premium";
-import { closeSet, nextSet, SHORTS_BG, ShortsError, skipQuestion, toggleSaved, type ShortsSet } from "@/lib/shorts/client";
+import { closeSet, nextSet, SHORTS_BG, ShortsError, skipQuestion, type ShortsSet } from "@/lib/shorts/client";
 import { dayKey as localDay } from "@/lib/study/focus-log";
 import type { OptionKey } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const MILESTONES = [10, 20, 50];
-/** Set once the student has changed subject, so the hint stops showing. */
-const SWIPED = "jp:shorts:swiped";
 /** How far a finger travels before it means "another subject" rather than a tap or a scroll. */
 const SWIPE_PX = 70;
 /** The same key the Premium popup reads, so a student is asked once a day, not twice. */
@@ -61,7 +59,6 @@ export function ShortsFeed() {
   const [set, setSet] = useState<ShortsSet | null>(null);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<(Answered | null)[]>([]);
-  const [saved, setSaved] = useState<boolean[]>([]);
   const [pending, setPending] = useState<OptionKey | null>(null);
   const [busy, setBusy] = useState(false);
   /** Cards waiting to be shown before the next screen, and the set-finished card. */
@@ -85,7 +82,6 @@ export function ShortsFeed() {
   const touch = useRef<{ x: number; y: number; top: boolean; bottom: boolean } | null>(null);
   /** Which way the last swipe went, so the new question comes in from that side. */
   const [way, setWay] = useState<"up" | "down" | null>(null);
-  const [hint, setHint] = useState(() => !read(SWIPED));
 
   const show = useCallback(
     (next: ShortsSet) => {
@@ -94,7 +90,6 @@ export function ShortsFeed() {
       setUpcoming(null);
       setIndex(0);
       setAnswers(next.questions.map(() => null));
-      setSaved(next.questions.map((q) => q.saved));
       setDone(false);
       const key = `jp:shorts:repeats:${next.subjectId}`;
       if (free && next.repeating && !read(key)) {
@@ -168,8 +163,6 @@ export function ShortsFeed() {
     if (direction === "up") history.current.push(set.subjectId);
 
     switching.current = true;
-    write(SWIPED, "1");
-    setHint(false);
     setSheet(null);
     setWay(direction);
     setSet(null);
@@ -286,18 +279,6 @@ export function ShortsFeed() {
     start();
   };
 
-  const save = async () => {
-    const id = set!.questions[index].question.id;
-    const flip = () => setSaved((s) => s.map((v, i) => (i === index ? !v : v)));
-    flip();
-    try {
-      await toggleSaved(id);
-    } catch (e) {
-      flip();
-      toast.error(e instanceof Error ? e.message : "Couldn't save it.");
-    }
-  };
-
   const report = () => {
     data.reportQuestion(set!.questions[index].question.id).then(
       () => toast.success("Thanks. We'll check this question."),
@@ -331,7 +312,15 @@ export function ShortsFeed() {
           <button type="button" onClick={leave} aria-label="Leave Shorts" className="grid size-11 place-items-center rounded-xl">
             <ChevronLeft className="size-7" aria-hidden />
           </button>
-          <p className="font-display text-lg font-semibold">Shorts</p>
+          {/* The subject is the title: nothing else about it takes room above the question. */}
+          <p className="min-w-0 flex-1 truncate text-center font-display text-lg font-semibold">{SUBJECTS.find((s) => s.id === subjectId)?.shortName ?? "Shorts"}</p>
+          {item && !card && !done ? (
+            <button type="button" onClick={report} aria-label="Report this question" className="grid size-9 place-items-center rounded-lg opacity-75">
+              <Flag className="size-[1.1875rem]" aria-hidden />
+            </button>
+          ) : (
+            <span className="size-9" />
+          )}
           <span aria-label={`${streak} day streak`} className="inline-flex h-[2.125rem] min-w-11 items-center justify-center gap-1 rounded-full bg-[#FFEDD5] px-2.5 font-display text-[0.9375rem] font-semibold text-[#17231C]">
             <Flame className="size-4 fill-[#EA580C] text-[#EA580C]" aria-hidden />
             {streak}
@@ -374,11 +363,9 @@ export function ShortsFeed() {
           onTouchEnd={touchEnd}
           className={cn("relative flex min-h-0 flex-1 flex-col", index === 0 && way === "up" ? "shorts-up" : index === 0 && way === "down" ? "shorts-down" : "shorts-in")}
         >
-          {hint ? <p className="pt-2 text-center text-xs font-semibold opacity-80">Swipe up for another subject</p> : null}
           <QuestionSlide
             question={item.question}
             why={item.why}
-            saved={saved[index]}
             answer={answers[index]}
             pending={pending}
             busy={busy}
@@ -386,9 +373,7 @@ export function ShortsFeed() {
             onSkip={skip}
             onContinue={advance}
             onExplain={() => setSheet("explain")}
-            onSave={save}
             onShare={() => setSheet("share")}
-            onReport={report}
             onChangeSubject={() => changeSubject("up")}
           />
         </div>
