@@ -2,6 +2,7 @@ import { PresenceKeeper } from "@/components/analytics/presence-keeper";
 import { SectionTracker } from "@/components/analytics/section-tracker";
 import { AppNudges } from "@/components/pwa/app-nudges";
 import { PremiumPrompt } from "@/components/premium/premium-prompt";
+import { SubjectSaver } from "@/components/offline/subject-saver";
 import { InviteRedeemer } from "@/components/partners/invite-redeemer";
 import { AccountGate } from "@/components/layout/account-gate";
 import { ShortsButton } from "@/components/shorts/shorts-button";
@@ -18,6 +19,7 @@ export default function MainLayout({ children }: LayoutProps<"/">) {
         <SectionTracker />
         <PresenceKeeper />
         <AppNudges />
+        <SubjectSaver />
         <InviteRedeemer />
         <PremiumPrompt />
         <BottomNav />

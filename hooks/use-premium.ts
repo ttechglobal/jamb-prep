@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useAppState } from "@/lib/app-state";
 import { lagosMonthStartISO } from "@/lib/free-access";
+import { deviceMocks } from "@/lib/offline/engine";
 import { isPremium } from "@/lib/premium";
 import { supabase } from "@/lib/supabase/client";
 
@@ -20,6 +21,15 @@ export function useMocksThisMonth() {
   useEffect(() => {
     if (isGuest) return;
     let live = true;
+    // With no internet the phone counts, at once: the server would be asked several times before giving up.
+    if (!navigator.onLine) {
+      deviceMocks()
+        .catch(() => 0)
+        .then((n) => live && setUsed(n));
+      return () => {
+        live = false;
+      };
+    }
     supabase()
       .from("practice_sessions")
       .select("id", { count: "exact", head: true })

@@ -6,13 +6,15 @@
 //  - Notes (/api/read) are answered from the device at once and refreshed behind the scenes.
 //  - The app's own screens are kept, to open with no internet. They hold no student's data. The network is
 //    always tried first, so a new release shows as soon as there is a connection.
-//  - Questions and answers are never kept here, so a student never sees a stale question bank.
+//  - Questions and answers are never kept here: lib/offline/bank.ts saves them, and checks them for changes.
 
 const STATIC = "jp-static-v2";
 const NOTES = "jp-notes-v1";
 const PAGES = "jp-pages-v1";
-const KEEP = [STATIC, NOTES, PAGES];
-const APP_PAGES = ["/practice", "/practice/subject", "/practice/timed", "/practice/mock", "/read", "/progress", "/leaderboard", "/settings"];
+// Question pictures, saved with the student's subjects by lib/offline/bank.ts.
+const MEDIA = "jp-media-v1";
+const KEEP = [STATIC, NOTES, PAGES, MEDIA];
+const APP_PAGES = ["/practice", "/practice/subject", "/practice/timed", "/practice/mock", "/read", "/progress", "/leaderboard", "/settings", "/round", "/round/results", "/round/review"];
 const NO_INTERNET = "/offline.html";
 // With a copy in hand, a network that does not answer is not waited for longer than this.
 const PATIENCE = 4000;
@@ -113,6 +115,10 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (DEV || request.method !== "GET") return;
   const url = new URL(request.url);
+  if (url.pathname.includes("/storage/v1/object/public/question-media/")) {
+    event.respondWith(caches.match(request.url, { cacheName: MEDIA, ignoreVary: true }).then((hit) => hit || fetch(request)));
+    return;
+  }
   if (url.origin !== self.location.origin) return;
   if (request.mode === "navigate") {
     // Admin and the rest of the site are left to the browser.

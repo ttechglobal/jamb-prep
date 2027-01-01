@@ -2,7 +2,7 @@ import { MINUTE, HOUR, cached, clearUserCache } from "@/lib/cache";
 import { emptyProgress } from "@/lib/game/rules";
 import { currentSession, ensureSession, supabase } from "@/lib/supabase/client";
 import type { PlayerProgress, PracticeSession, Profile, QuestionReveal, SessionResult, SessionReward, Topic } from "@/lib/types";
-import { AccountRequiredError, PremiumRequiredError, SessionClosedError, type DataSource } from "./source";
+import { AccountRequiredError, NetworkError, PremiumRequiredError, SessionClosedError, type DataSource } from "./source";
 
 const MESSAGES: Record<string, string> = {
   rate_limited: "You're starting rounds very quickly. Wait a minute and try again.",
@@ -18,6 +18,8 @@ const MESSAGES: Record<string, string> = {
 async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase().rpc(name, args);
   if (!error) return data as T;
+  // No code means the request never got an answer from the database.
+  if (!error.code && /fetch|network|load failed/i.test(error.message)) throw new NetworkError();
   if (error.message === "account_required") throw new AccountRequiredError();
   if (error.message === "session_closed") throw new SessionClosedError();
   if (error.message === "premium_required") throw new PremiumRequiredError();

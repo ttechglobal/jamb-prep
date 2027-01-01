@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { AnswerReview } from "@/components/results/answer-review";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useRoundId } from "@/components/offline/use-round-id";
 import { data } from "@/lib/data";
 import type { SessionResult } from "@/lib/types";
 
@@ -30,7 +31,7 @@ function ReviewSkeleton() {
 }
 
 function Review() {
-  const { id } = useParams<{ id: string }>();
+  const id = useRoundId();
   const subject = useSearchParams().get("s");
   const [result, setResult] = useState<SessionResult | null | undefined>(undefined);
 

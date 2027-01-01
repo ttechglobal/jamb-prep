@@ -30,12 +30,12 @@ export function LastUpdated({ name, className }: { name: string; className?: str
   );
 }
 
-/** On Practice. Rounds still need the server; offline practice is a later step. */
+/** On Practice. */
 export function OfflineLine() {
   if (useOnline()) return null;
   return (
     <p role="status" className={NOTE}>
-      You&apos;re offline. Connect to the internet to start a round.
+      You&apos;re offline. Practice still works with your saved subjects.
     </p>
   );
 }

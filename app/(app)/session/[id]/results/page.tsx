@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { ArrowRight, ChevronRight, ClipboardCheck, Clock, Info, Target, Zap } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
 import { Confetti, LevelBadge, Meter, Stars, SubjectIcon } from "@/components/game/game-ui";
@@ -15,7 +14,10 @@ import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { partnerAction } from "@/lib/partners/client";
 import { useAppState } from "@/lib/app-state";
+import { useRoundId } from "@/components/offline/use-round-id";
 import { data } from "@/lib/data";
+import { isDeviceRound, sessionPath } from "@/lib/offline/route";
+import { SavedHere } from "@/components/offline/saved-here";
 import { MODE_LABEL } from "@/lib/engine/presets";
 import { HOME_HREF } from "@/lib/path/flag";
 import { GUEST_FREE_ROUNDS } from "@/lib/game/rules";
@@ -58,7 +60,7 @@ function ResultsSkeleton() {
 }
 
 function Results() {
-  const { id } = useParams<{ id: string }>();
+  const id = useRoundId();
   const { setProgress, progress, isGuest, hydrated } = useAppState();
   const [result, setResult] = useState<SessionResult | null | undefined>(undefined);
   const [reward, setReward] = useState<SessionReward | null>(null);
@@ -107,7 +109,8 @@ function Results() {
   const isMock = result.config.mode === "mock";
   const subject = result.config.subjectIds[0];
   const practiceAgainHref = {
-    quick_five: `/start?last=${subject}`,
+    // /start needs the server, so a round marked on the phone goes back to Practice.
+    quick_five: isDeviceRound(id) ? "/practice" : `/start?last=${subject}`,
     subject: result.config.unitIds?.length ? `/path?s=${subject}` : `/practice/subject?s=${subject}`,
     timed: "/practice/timed",
     mock: "/practice/mock",
@@ -152,6 +155,8 @@ function Results() {
         />
       </section>
 
+      {isDeviceRound(id) ? <SavedHere id={id} /> : null}
+
       {reward.levelAfter > reward.levelBefore ? <LevelUp from={reward.levelBefore} to={reward.levelAfter} /> : null}
 
       {!isGuest ? <ReminderAsk /> : null}
@@ -184,7 +189,7 @@ function Results() {
             <ArrowRight aria-hidden />
           </Link>
         ) : null}
-        <Link href={`/session/${id}/review`} className={buttonVariants({ variant: "outline", size: "xl", className: "w-full" })}>
+        <Link href={sessionPath(id, "/review")} className={buttonVariants({ variant: "outline", size: "xl", className: "w-full" })}>
           <ClipboardCheck aria-hidden />
           Review answers
         </Link>
@@ -224,7 +229,7 @@ function MockSummary({ result }: { result: SessionResult }) {
           return (
             <li key={s.subjectId}>
               <Link
-                href={`/session/${result.sessionId}/review?s=${s.subjectId}`}
+                href={sessionPath(result.sessionId, "/review", { s: s.subjectId })}
                 aria-label={`Review ${subject?.name}, ${s.scaledScore} out of 100`}
                 className="-mx-2 flex items-center gap-3 rounded-xl p-2 transition hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               >

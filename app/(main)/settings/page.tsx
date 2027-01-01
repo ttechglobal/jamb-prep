@@ -7,6 +7,7 @@ import { ChevronRight, Crown, Gift, Pencil } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { LevelBar, SubjectIcon } from "@/components/game/game-ui";
+import { OfflineCard } from "@/components/offline/offline-card";
 import { DeviceSettings } from "@/components/pwa/device-settings";
 import { StudyTimes } from "@/components/study/study-times";
 import { SubjectPicker, isValidSubjectSelection } from "@/components/profile/subject-picker";
@@ -19,6 +20,7 @@ import { SUBJECTS } from "@/lib/catalog";
 import { UTME_FORMAT } from "@/lib/exam-format";
 import { targetsFor, totalTarget } from "@/lib/profile";
 import { accountLabel } from "@/lib/auth/phone";
+import { sendRounds, waitingRounds } from "@/lib/offline/upload";
 import type { Profile } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -185,6 +187,8 @@ function ProfileForm({ email, profile, startWith, editStudy }: { email: string; 
         <RowLink href="/invite" icon={Gift} title="Invite friends" description="Earn rewards" />
       </nav>
 
+      <OfflineCard subjectIds={profile.subjectIds} />
+
       <DeviceSettings />
 
       <Button
@@ -192,6 +196,11 @@ function ProfileForm({ email, profile, startWith, editStudy }: { email: string; 
         size="lg"
         className="w-full"
         onClick={async () => {
+          // Rounds played offline go up first. Any that cannot are lost on signing out, so they are asked.
+          await sendRounds();
+          const waiting = await waitingRounds().catch(() => 0);
+          const question = `${waiting === 1 ? "1 round has" : `${waiting} rounds have`} not been sent to your account yet. Sign out and lose ${waiting === 1 ? "it" : "them"}?`;
+          if (waiting && !window.confirm(question)) return;
           await signOut();
           router.push("/");
         }}

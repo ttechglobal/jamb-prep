@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { SessionRunner } from "@/components/session/session-runner";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useRoundId } from "@/components/offline/use-round-id";
 import { data } from "@/lib/data";
+import { sessionPath } from "@/lib/offline/route";
 import type { PracticeSession } from "@/lib/types";
 
 export default function SessionPage() {
@@ -30,7 +32,7 @@ function SessionSkeleton() {
 }
 
 function SessionLoader() {
-  const { id } = useParams<{ id: string }>();
+  const id = useRoundId();
   const router = useRouter();
   const [session, setSession] = useState<PracticeSession | null | undefined>(undefined);
 
@@ -38,7 +40,7 @@ function SessionLoader() {
     let cancelled = false;
     data.getSession(id).then((s) => {
       if (cancelled) return;
-      if (s && s.status !== "in_progress") router.replace(`/session/${id}/results`);
+      if (s && s.status !== "in_progress") router.replace(sessionPath(id, "/results"));
       else setSession(s);
     });
     return () => {

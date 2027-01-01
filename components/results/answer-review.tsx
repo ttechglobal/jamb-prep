@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Grid3x3, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Meter } from "@/components/game/game-ui";
 import { FreePlanLine } from "@/components/premium/free-line";
+import { sessionPath } from "@/lib/offline/route";
 import { AnswerFeedback } from "@/components/session/answer-feedback";
 import { QuestionView } from "@/components/session/question-view";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -47,7 +48,7 @@ export function AnswerReview({
   const rows = filter === "all" ? all : missed;
   const row = rows[index];
   const isLast = index >= rows.length - 1;
-  const resultsHref = `/session/${result.sessionId}/results`;
+  const resultsHref = sessionPath(result.sessionId, "/results");
 
   const go = useCallback((i: number) => setIndex(Math.max(0, Math.min(rows.length - 1, i))), [rows.length]);
 

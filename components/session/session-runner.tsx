@@ -26,6 +26,7 @@ import { XP } from "@/lib/game/rules";
 import { SUBJECTS } from "@/lib/catalog";
 import { stillRunningNote, useStudyTimer } from "@/lib/study/session";
 import { warmConnection } from "@/lib/supabase/client";
+import { sessionPath } from "@/lib/offline/route";
 import { HOME_HREF } from "@/lib/path/flag";
 import type { OptionKey, PracticeSession } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -92,7 +93,7 @@ export function SessionRunner({ initial, host }: { initial: PracticeSession; hos
         if (host) await host.submit();
         else await data.submitSession(session.id);
         if (reason === "timeout") toast.info("Time's up! Your answers have been submitted.");
-        if (!host) router.replace(`/session/${session.id}/results`);
+        if (!host) router.replace(sessionPath(session.id, "/results"));
       } catch {
         toast.error("Couldn't submit. Check your connection and try again.");
         setSubmitting(false);

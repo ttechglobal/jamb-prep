@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AccountRequiredError, PremiumRequiredError, data } from "@/lib/data";
+import { sessionPath } from "@/lib/offline/route";
 import type { SessionConfig } from "@/lib/types";
 
 export function useStartSession() {
@@ -16,21 +17,22 @@ export function useStartSession() {
 
   async function start(config: SessionConfig) {
     if (starting) return;
-    // Rounds still come from the server. Say so now, before a sign-in check that can take half a minute offline.
-    if (!navigator.onLine) {
-      toast.error("You're offline. Connect to the internet to start a round.");
-      return;
-    }
     setStarting(true);
     try {
       const session = await data.startSession(config);
-      router.push(`/session/${session.id}`);
+      router.push(sessionPath(session.id));
     } catch (err) {
       if (err instanceof AccountRequiredError) {
         router.push("/start");
         return;
       }
       if (err instanceof PremiumRequiredError) {
+        // The Premium page needs internet, so offline they stay where they are.
+        if (!navigator.onLine) {
+          toast("That one is on Premium. Connect to the internet to get it.");
+          setStarting(false);
+          return;
+        }
         toast("That one is on Premium.");
         router.push("/upgrade");
         return;

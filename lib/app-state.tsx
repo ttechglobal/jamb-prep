@@ -6,7 +6,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { toast } from "sonner";
 import { clearUserCache } from "@/lib/cache";
 import { data } from "@/lib/data";
+import { clearBank } from "@/lib/offline/bank";
 import { clearSaved, readSaved, storedMember, writeSaved } from "@/lib/offline/saved";
+import { ROUNDS_SENT } from "@/lib/offline/upload";
 import { emptyProgress } from "@/lib/game/rules";
 import { releaseReminders } from "@/lib/pwa/push";
 import { orgPath, savedOrg } from "@/lib/organisations/client";
@@ -77,7 +79,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
     const member = session && !session.user.is_anonymous ? session.user : null;
     setAccount(member ? { email: member.email ?? "" } : null);
-    if (!session) clearSaved();
+    if (!session) {
+      clearSaved();
+      // A sign-in that ended on its own keeps rounds not yet sent, for when they sign in again.
+      void clearBank();
+    }
 
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
@@ -116,6 +122,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         void load(session);
       });
     window.addEventListener("online", reload);
+    // Rounds played offline have reached the account, so XP and the streak are read again.
+    window.addEventListener(ROUNDS_SENT, reload);
     currentSession().then((session) => {
       if (!cancelled) void load(session);
     });
@@ -128,6 +136,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
       window.removeEventListener("online", reload);
+      window.removeEventListener(ROUNDS_SENT, reload);
       listener.subscription.unsubscribe();
     };
   }, [load]);
@@ -187,6 +196,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         await releaseReminders();
         await supabase().auth.signOut({ scope: "local" });
         clearSaved();
+        // Signing out was their choice, and they were told if rounds were still waiting.
+        await clearBank(true);
         clearUserCache();
         await load(null);
         setProfile(null);

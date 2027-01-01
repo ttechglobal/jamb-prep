@@ -18,7 +18,7 @@ function storedUser(): { id?: string; is_anonymous?: boolean } | null {
   }
 }
 
-const storedUserId = () => storedUser()?.id ?? null;
+export const storedUserId = () => storedUser()?.id ?? null;
 
 /** A registered student is still signed in here, whether or not the server can be reached. */
 export const storedMember = () => !!storedUserId() && !storedUser()?.is_anonymous;

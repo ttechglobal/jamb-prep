@@ -26,6 +26,10 @@ try {
     const [{ applied }] = await tx`select to_regprocedure('public.app_upload_round(jsonb)') is not null as applied`;
     if (!applied) await tx.unsafe(read("../migrations/20261213000001_app_rounds.sql"));
 
+    // Rounds played offline on the web are recorded apart from the phone app's (20270101000006).
+    const [{ def }] = await tx`select pg_get_functiondef('public.app_upload_round(jsonb)'::regprocedure) as def`;
+    if (!def.includes("web_offline")) await tx.unsafe(read("../migrations/20270101000006_web_offline_rounds.sql"));
+
     for (const [id, name] of [[STUDENT, "one"], [OTHER, "two"]]) {
       await tx`insert into auth.users (id, aud, role, email, is_anonymous) values (${id}, 'authenticated', 'authenticated', ${`app-${name}@example.test`}, false)`;
       await tx`insert into public.profiles (id) values (${id}) on conflict do nothing`;
@@ -84,6 +88,15 @@ try {
     await tx.unsafe("reset role");
     const [f] = await tx`select count(*)::int as n from public.practice_sessions where user_id = ${STUDENT} and submitted_at > now() + interval '1 minute'`;
     check("no round ends in the future", f.n === 0, f);
+
+    await as(STUDENT);
+    const web = round(0, { source: "web" });
+    check("a web offline round is saved", (await upload(web)).status === "saved");
+    await tx.unsafe("reset role");
+    const sources = await tx`select id, config ->> 'source' as source from public.practice_sessions where id in (${web.id}, ${yesterday.id})`;
+    const of = (id) => sources.find((r) => r.id === id)?.source;
+    check("a web round is recorded as web_offline", of(web.id) === "web_offline", sources);
+    check("an app round is still recorded as app", of(yesterday.id) === "app", sources);
 
     await as(OTHER);
     check("another student cannot take a round", (await upload(yesterday)).reason === "not_yours");

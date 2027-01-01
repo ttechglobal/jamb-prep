@@ -49,6 +49,14 @@ export class PremiumRequiredError extends Error {
   }
 }
 
+/** The server could not be reached. Where the subject is saved, the round is made on the device instead. */
+export class NetworkError extends Error {
+  constructor() {
+    super("Something went wrong. Check your connection and try again.");
+    this.name = "NetworkError";
+  }
+}
+
 export class SessionClosedError extends Error {
   constructor() {
     super("This session has already ended.");
