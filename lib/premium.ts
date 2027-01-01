@@ -14,6 +14,7 @@ export const CHRISTMAS_PRICE_NAIRA = 1500;
 export const CHRISTMAS_ENDS = Date.parse("2027-01-04T00:00:00+01:00");
 
 export const isChristmasPrice = (now = Date.now()) => now < CHRISTMAS_ENDS;
+export const nairaText = (amount: number) => `₦${amount.toLocaleString("en-NG")}`;
 
 /** The plans on sale, the one picked at first in front. */
 export const premiumPlans = (now = Date.now()): Plan[] =>
@@ -24,11 +25,19 @@ export const premiumPlans = (now = Date.now()): Plan[] =>
         { months: 6, price: SIX_MONTH_PRICE_NAIRA },
       ];
 
+/** How long the Christmas price has left, in words: "Last 3 days", then "Ends tonight". */
+export const offerTimeLeft = (now = Date.now()) => {
+  const days = Math.ceil((CHRISTMAS_ENDS - now) / 86_400_000);
+  return days > 1 ? `Last ${days} days` : "Ends tonight";
+};
+
+/** What the same money buys once the offer ends, so a student can see why to pay now. */
+export const AFTER_OFFER = `From 4 January, ${nairaText(TWO_MONTH_PRICE_NAIRA)} gets only 2 months and 6 months costs ${nairaText(SIX_MONTH_PRICE_NAIRA)}.`;
+
 /** What the admin is paid for a plan today. */
 export const planPrice = (months: PlanMonths, now = Date.now()) =>
   months === 2 ? TWO_MONTH_PRICE_NAIRA : isChristmasPrice(now) ? CHRISTMAS_PRICE_NAIRA : SIX_MONTH_PRICE_NAIRA;
 
-export const nairaText = (amount: number) => `₦${amount.toLocaleString("en-NG")}`;
 export const planLength = (months: PlanMonths) => `${months} months`;
 
 /** How long a new account has Premium free. The database gives it; this is for the words. */

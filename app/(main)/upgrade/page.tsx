@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { ArrowLeft, Check, MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Was } from "@/components/premium/price";
+import { OfferNote, Was } from "@/components/premium/price";
 import { track } from "@/lib/analytics";
 import { useAppState } from "@/lib/app-state";
 import { accountLabel } from "@/lib/auth/phone";
 import { myOrganisation } from "@/lib/organisations/client";
-import { isChristmasPrice, isPremium, nairaText, onFreeDays, planLength, premiumPlans, subscribeLink, type PlanMonths } from "@/lib/premium";
+import { isPremium, nairaText, onFreeDays, planLength, premiumPlans, subscribeLink, type PlanMonths } from "@/lib/premium";
 import { freeDaysEnd } from "@/lib/premium-dates";
 import { supabase } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -88,7 +88,7 @@ export default function UpgradePage() {
             </span>
           </label>
         ))}
-        {isChristmasPrice() ? <p className="text-center text-xs font-bold text-gold-ink">Christmas price, ends 3 January</p> : null}
+        <OfferNote className="text-center text-gold-ink" />
       </fieldset>
 
       <ul className="game-card flex flex-col gap-2.5 p-3.5">

@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment } from "react";
-import { isChristmasPrice, nairaText, planLength, premiumPlans, type Plan } from "@/lib/premium";
+import { AFTER_OFFER, isChristmasPrice, nairaText, offerTimeLeft, planLength, premiumPlans, type Plan } from "@/lib/premium";
 
 /*
  * The price as students see it. It reads the clock, so use it only on screens drawn in the browser
@@ -20,15 +20,30 @@ export function Was({ plan }: { plan: Plan }) {
   ) : null;
 }
 
-/** One line: "₦2,500 ₦1,500 for 6 months", or "₦1,500 for 2 months or ₦2,500 for 6 months". */
+/** While the Christmas price runs: how long is left, and what changes after it. Nothing afterwards. */
+export function OfferNote({ className = "" }: { className?: string }) {
+  return isChristmasPrice() ? (
+    <p className={`text-xs leading-snug ${className}`}>
+      <span className="block font-bold">{offerTimeLeft()}: ends 3 January, 11:59pm.</span>
+      {AFTER_OFFER}
+    </p>
+  ) : null;
+}
+
+/** One line: "₦2,500 ₦1,500 for 6 months until 3 January", or "₦1,500 for 2 months or ₦2,500 for 6 months". */
 export function PriceText() {
-  return premiumPlans().map((plan, i) => (
-    <Fragment key={plan.months}>
-      {i ? " or " : null}
-      <Was plan={plan} />
-      {nairaText(plan.price)} for {planLength(plan.months)}
-    </Fragment>
-  ));
+  return (
+    <>
+      {premiumPlans().map((plan, i) => (
+        <Fragment key={plan.months}>
+          {i ? " or " : null}
+          <Was plan={plan} />
+          {nairaText(plan.price)} for {planLength(plan.months)}
+        </Fragment>
+      ))}
+      {isChristmasPrice() ? " until 3 January" : null}
+    </>
+  );
 }
 
 /** The price on gold, in the Premium card and prompt. */
@@ -41,7 +56,7 @@ export function PriceLine() {
           {nairaText(plan.price)} <span className="text-sm">for {planLength(plan.months)}</span>
         </p>
       ))}
-      {isChristmasPrice() ? <p className="mt-0.5 text-xs font-bold">Christmas price, ends 3 January</p> : null}
+      <OfferNote className="mt-1" />
     </div>
   );
 }
