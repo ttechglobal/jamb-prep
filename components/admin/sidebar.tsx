@@ -1,6 +1,6 @@
 "use client";
 
-import { ChartColumn, LayoutDashboard, LibraryBig, Menu, MessageSquare, Settings, TrendingUp, Trophy, Users, Wallet, X } from "lucide-react";
+import { ChartColumn, LayoutDashboard, LibraryBig, Menu, MessageSquare, Settings, TrendingUp, Trophy, Users, Wallet, X, Zap } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, use, useEffect, useState } from "react";
@@ -19,6 +19,7 @@ const ITEMS: { href: string; label: string; icon: typeof Users; owns: string[]; 
   { href: "/admin/growth", label: "Growth", icon: TrendingUp, owns: paths(TABS.growth) },
   { href: "/admin/mock", label: "Mock", icon: Trophy, owns: ["/admin/mock"] },
   { href: "/admin/usage", label: "Usage", icon: ChartColumn, owns: paths(TABS.usage) },
+  { href: "/admin/shorts", label: "Shorts", icon: Zap, owns: ["/admin/shorts"] },
   { href: "/admin/study", label: "Questions", icon: LibraryBig, owns: paths(TABS.questions), count: "questions" },
   { href: "/admin/money", label: "Money", icon: Wallet, owns: paths(TABS.money), count: "money" },
   { href: "/admin/notifications", label: "Messages", icon: MessageSquare, owns: paths(TABS.messages) },

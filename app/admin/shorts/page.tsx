@@ -76,7 +76,7 @@ function Rows({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
 async function Data({ searchParams }: { searchParams: WindowParams }) {
   const w = await pickWindow(searchParams, "7d");
   const result = await adminRpc<Shorts>("admin_shorts", windowArgs(w));
-  const header = <PageHead title="Shorts" question="Are students using it, and do they practise more?" at={result?.at ?? null} section="usage" path="/admin/usage/shorts" window={w} />;
+  const header = <PageHead title="Shorts" question="Are students using it, and do they practise more?" at={result?.at ?? null} path="/admin/shorts" window={w} />;
   if (!result) {
     return (
       <div className="space-y-5">
