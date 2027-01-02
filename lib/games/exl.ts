@@ -15,7 +15,7 @@ async function list<T>(path: string): Promise<T[]> {
   return ((await res.json()) as { data: T[] }).data;
 }
 
-type RawGame = { id: string; title: string; subject: string; engine: string; summary: string; levels: number; playUrl: string };
+type RawGame = { id: string; title: string; subject: string; engine: string; summary: string; levels: number; playUrl: string; art?: string; colour?: string; group?: string };
 
 async function games(): Promise<ExlGame[]> {
   "use cache";
@@ -28,7 +28,7 @@ async function games(): Promise<ExlGame[]> {
     const place = seen.get(g.subject) ?? 0;
     seen.set(g.subject, place + 1);
     const free = place < freeGames(total.get(g.subject)!);
-    return { id: g.id, title: g.title, subject: g.subject, engine: g.engine, summary: g.summary, levels: g.levels, url: `${BASE}${g.playUrl}`, free };
+    return { id: g.id, title: g.title, subject: g.subject, engine: g.engine, summary: g.summary, levels: g.levels, url: `${BASE}${g.playUrl}`, free, art: g.art, colour: g.colour, group: g.group };
   });
 }
 

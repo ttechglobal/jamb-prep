@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { SolutionView } from "@/components/content/solution-view";
-import { GameCard, MilestoneCard, PremiumCard, RepeatsCard, SetDoneCard } from "@/components/shorts/cards";
+import { MilestoneCard, PremiumCard, RepeatsCard, SetDoneCard } from "@/components/shorts/cards";
 import { GameBreak } from "@/components/shorts/game-break";
 import { Sheet, chunky } from "@/components/shorts/parts";
 import { QuestionSlide, type Answered } from "@/components/shorts/question-slide";
@@ -18,7 +18,7 @@ import { data } from "@/lib/data";
 import { dayKey, liveStreak } from "@/lib/game/rules";
 import type { ExlGame } from "@/lib/games/types";
 import { isPremium } from "@/lib/premium";
-import { pickGames, SETS_PER_BREAK } from "@/lib/shorts/games";
+import { pickGame, SETS_PER_BREAK } from "@/lib/shorts/games";
 import { closeSet, nextSet, SHORTS_BG, ShortsError, skipQuestion, type ShortsSet } from "@/lib/shorts/client";
 import { dayKey as localDay } from "@/lib/study/focus-log";
 import type { OptionKey } from "@/lib/types";
@@ -53,7 +53,7 @@ function countSet() {
   return count;
 }
 
-type Card = { type: "game"; games: ExlGame[] } | { type: "milestone"; count: number } | { type: "premium" } | { type: "repeats"; subjectId: string };
+type Card = { type: "milestone"; count: number } | { type: "premium" } | { type: "repeats"; subjectId: string };
 
 export function ShortsFeed() {
   const router = useRouter();
@@ -74,11 +74,14 @@ export function ShortsFeed() {
   /** Today's numbers: read once from the database, then counted here. */
   const [today, setToday] = useState({ answered: 0, right: 0, yesterday: 0 });
 
-  /** The games being played in a break, over the questions. */
-  const [playing, setPlaying] = useState<ExlGame[] | null>(null);
-  const catalogue = useGames().data;
-  /** Subjects of the sets finished since the last game break, newest first. */
-  const sinceBreak = useRef<string[]>([]);
+  /** The game on screen, over the questions. */
+  const [playing, setPlaying] = useState<ExlGame | null>(null);
+  /** Shorts opens on a game. False until it is known whether there is one to show. */
+  const [opened, setOpened] = useState(false);
+  const games = useGames();
+  const catalogue = games.data;
+  /** Sets finished since the last game. */
+  const sinceBreak = useRef(0);
 
   const open = useRef<string | null>(null);
   const started = useRef(false);
@@ -109,6 +112,23 @@ export function ShortsFeed() {
     },
     [free],
   );
+
+  // The opening game waits a moment for the games list. Without it, the questions come straight up.
+  useEffect(() => {
+    if (opened) return;
+    const offline = !navigator.onLine || games.failed;
+    if (!offline && (!catalogue || !profile)) return;
+    const decide = setTimeout(() => {
+      const first = offline ? null : pickGame(catalogue!.games, profile!.subjectIds, !free);
+      if (first) setPlaying(first);
+      setOpened(true);
+    });
+    return () => clearTimeout(decide);
+  }, [opened, catalogue, games.failed, profile, free]);
+  useEffect(() => {
+    const giveUp = setTimeout(() => setOpened(true), 3000);
+    return () => clearTimeout(giveUp);
+  }, []);
 
   const refreshProgress = useCallback(() => {
     data.getProgress().then(setProgress, () => {});
@@ -271,18 +291,17 @@ export function ShortsFeed() {
     }
     if (index + 1 < set.questions.length) return setIndex(index + 1);
     premiumDue.current = countSet() >= 2;
-    sinceBreak.current = [set.subjectId, ...sinceBreak.current];
+    sinceBreak.current += 1;
     setDone(true);
   };
 
   const goOn = () => {
-    // A game break, every couple of sets. It goes first: 10 questions is where students tend to stop.
-    if (sinceBreak.current.length >= SETS_PER_BREAK && catalogue && navigator.onLine) {
-      const subjects = [...new Set([...sinceBreak.current, ...(profile?.subjectIds ?? [])])];
-      const games = pickGames(catalogue.games, subjects, !free);
-      if (games.length) {
-        sinceBreak.current = [];
-        return setCards([{ type: "game", games }]);
+    // Another game after every few sets. The Premium card, if due, follows it.
+    if (sinceBreak.current >= SETS_PER_BREAK && catalogue && navigator.onLine) {
+      const game = pickGame(catalogue.games, profile?.subjectIds ?? [], !free);
+      if (game) {
+        sinceBreak.current = 0;
+        return setPlaying(game);
       }
     }
     // The Premium card comes after the 2nd set (following any game), once a day, and never during the free days.
@@ -353,20 +372,7 @@ export function ShortsFeed() {
         </div>
       </header>
 
-      {card?.type === "game" ? (
-        <GameCard
-          title={card.games[0].title}
-          count={card.games.length}
-          onPlay={() => {
-            trackDaily("shorts_game_play", {});
-            setPlaying(card.games);
-          }}
-          onSkip={() => {
-            setCards([]);
-            goOn();
-          }}
-        />
-      ) : card?.type === "milestone" ? (
+      {card?.type === "milestone" ? (
         <MilestoneCard
           key="milestone"
           count={card.count}
@@ -435,13 +441,21 @@ export function ShortsFeed() {
 
       {playing ? (
         <GameBreak
-          games={playing}
+          key={playing.id}
+          game={playing}
+          onLeave={leave}
           onDone={() => {
             setPlaying(null);
-            setCards([]);
-            goOn();
+            // The opening game goes back to the set waiting behind it; a later one moves on.
+            if (done) goOn();
           }}
         />
+      ) : !opened ? (
+        <div className="absolute inset-0 z-30 grid place-items-center" style={{ background: "#14532D" }}>
+          <p role="status" className="font-display text-xl font-semibold">
+            Getting ready…
+          </p>
+        </div>
       ) : null}
       {sheet === "explain" && item && answers[index] ? (
         <Sheet title="Explanation" onClose={() => setSheet(null)}>

@@ -1,21 +1,20 @@
-/** Each subject's corner of the games. The looks follow EXL Learn's worlds (its lib/games/worlds.ts). */
-export type World = { name: string; tagline: string; from: string; to: string; glyphs: string[] };
+/** Each subject's box on the shelves. The looks follow EXL Learn (its lib/games/worlds.ts and public/art). */
+export type Shelf = { label: string; colour: string; art?: string };
 
-const WORLDS: Record<string, World> = {
-  english: { name: "English World", tagline: "Words, sentences and the traps in between.", from: "#6a2bd9", to: "#2a0f6b", glyphs: ["A", "b", "“ ”", "?", "Z", "!"] },
-  mathematics: { name: "Maths World", tagline: "Spot the formula. Own the numbers.", from: "#0b7f8c", to: "#062a52", glyphs: ["π", "√", "+", "×", "∑", "x²"] },
-  physics: { name: "Physics World", tagline: "Forces, energy and the rules behind them.", from: "#23307f", to: "#0b0b2b", glyphs: ["λ", "F", "Ω", "v", "⚡", "g"] },
-  chemistry: { name: "Chemistry World", tagline: "Symbols, charges and what they make.", from: "#a8327a", to: "#33082b", glyphs: ["H₂O", "Na⁺", "⚗", "Fe", "→", "pH"] },
-  biology: { name: "Biology World", tagline: "Living things and how they are related.", from: "#4a7a16", to: "#142806", glyphs: ["🌿", "🦋", "🧬", "🍄", "🐟", "🌱"] },
-  economics: { name: "Economics World", tagline: "What gets made, who earns, and why.", from: "#b04a2a", to: "#31100a", glyphs: ["₦", "📈", "🏭", "D", "S", "%"] },
-  government: { name: "Government World", tagline: "Who ruled, what changed, and when.", from: "#9a5b12", to: "#2e1a04", glyphs: ["1914", "⚖️", "1960", "🗳️", "1999", "📜"] },
-  literature: { name: "Literature World", tagline: "Read the line, catch what it is doing.", from: "#5b3a8e", to: "#190d2e", glyphs: ["“ ”", "🎭", "✒️", "O!", "📖", "?"] },
-  commerce: { name: "Commerce World", tagline: "Buying, selling and the papers in between.", from: "#146a8f", to: "#07202e", glyphs: ["₦", "🧾", "📦", "🚚", "%", "🏪"] },
-  accounting: { name: "Accounts World", tagline: "Every naira has a place. Find it.", from: "#0f7a4d", to: "#06281f", glyphs: ["₦", "Dr", "Cr", "+", "=", "%"] },
+const SHELVES: Record<string, Shelf> = {
+  english: { label: "English", colour: "#6d4aff", art: "book" },
+  mathematics: { label: "Maths", colour: "#0a8484", art: "maths" },
+  physics: { label: "Physics", colour: "#2b56c9", art: "physics" },
+  chemistry: { label: "Chemistry", colour: "#cf3674", art: "chemistry" },
+  biology: { label: "Biology", colour: "#1b8a4b" },
+  economics: { label: "Economics", colour: "#8a3fc4", art: "economics" },
+  government: { label: "Government", colour: "#11695f", art: "government" },
+  literature: { label: "Literature", colour: "#b3471f", art: "literature" },
+  commerce: { label: "Commerce", colour: "#2c6b9e" },
+  accounting: { label: "Accounting", colour: "#a8325a", art: "accounting" },
 };
 
-export const worldFor = (subject: string): World =>
-  WORLDS[subject] ?? { ...WORLDS.english, name: `${subject.charAt(0).toUpperCase()}${subject.slice(1)} World`, tagline: "Learn it by playing." };
+export const shelfFor = (subject: string): Shelf => SHELVES[subject] ?? { label: subject.charAt(0).toUpperCase() + subject.slice(1), colour: "#6d4aff" };
 
 /** How a game is played, for its card. */
 const ENGINES: Record<string, { icon: string; name: string }> = {

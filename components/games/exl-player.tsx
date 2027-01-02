@@ -2,13 +2,14 @@
 
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { PremiumCard } from "@/components/premium/premium-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGameResults } from "@/hooks/use-game-results";
 import { useGames } from "@/hooks/use-games";
 import { usePremium } from "@/hooks/use-premium";
+import { markPlayed } from "@/lib/games/played";
 
 /** One EXL game on the whole screen: our way back on top, EXL's player below. */
 export function ExlPlayer({ id }: { id: string }) {
@@ -17,11 +18,15 @@ export function ExlPlayer({ id }: { id: string }) {
   const item = data?.games.find((x) => x.id === id);
   const frame = useRef<HTMLIFrameElement>(null);
   useGameResults(frame, item?.url);
+  useEffect(() => {
+    if (item) markPlayed(item.id);
+  }, [item]);
 
   return (
     <div className="fixed inset-0 z-40 flex flex-col bg-background">
-      <div className="flex shrink-0 items-center gap-2 border-b-2 px-2 pt-[env(safe-area-inset-top)]">
-        <Link href={item ? `/games/world/${item.subject}` : "/games"} aria-label="Back to the games" className="grid size-12 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground">
+      {/* The bar takes the colour of the game's box, so it joins the game under it. */}
+      <div style={item?.colour ? { background: item.colour } : undefined} className={`flex shrink-0 items-center gap-2 px-2 pt-[env(safe-area-inset-top)] ${item?.colour ? "text-white" : "border-b-2"}`}>
+        <Link href={item ? `/games/world/${item.subject}` : "/games"} aria-label="Back to the games" className="grid size-12 shrink-0 place-items-center rounded-xl hover:bg-black/10">
           <ArrowLeft className="size-5" aria-hidden />
         </Link>
         <p className="min-w-0 truncate font-display font-semibold">{item?.title}</p>
