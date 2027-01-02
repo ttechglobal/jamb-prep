@@ -8,7 +8,7 @@ import { awardGame } from "@/lib/games/stars";
 type Result = { source?: string; type?: string; gameId?: unknown; levelId?: unknown; stars?: unknown; passed?: unknown };
 
 /** Listens to the game in `frame` and saves each level passed: XP on the account, and the stars on the card. */
-export function useGameResults(frame: RefObject<HTMLIFrameElement | null>, url: string | undefined, onLevel?: () => void) {
+export function useGameResults(frame: RefObject<HTMLIFrameElement | null>, url: string | undefined, onLevel?: (passed: boolean) => void) {
   const { isGuest, progress, setProgress } = useAppState();
   // Several levels can be passed in one sitting, so each award adds to the newest total.
   const latest = useRef(progress);
@@ -24,7 +24,7 @@ export function useGameResults(frame: RefObject<HTMLIFrameElement | null>, url: 
       if (e.origin !== origin || e.source !== frame.current?.contentWindow) return;
       const m = e.data as Result | null;
       if (m?.source !== "exl-game" || m.type !== "level") return;
-      onLevel?.();
+      onLevel?.(m.passed === true);
       if (isGuest || m.passed !== true) return;
       if (typeof m.gameId !== "string" || typeof m.levelId !== "string" || typeof m.stars !== "number") return;
       awardGame(m.gameId, m.levelId, m.stars).then((r) => {

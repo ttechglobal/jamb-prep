@@ -5,19 +5,34 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { chunky } from "@/components/shorts/parts";
 import { useGameResults } from "@/hooks/use-game-results";
 import { trackDaily } from "@/lib/analytics";
+import { SUBJECTS } from "@/lib/catalog";
 import { markPlayed } from "@/lib/games/played";
+import { SHORTS_BG } from "@/lib/shorts/client";
 import type { ExlGame } from "@/lib/games/types";
 
-/** One EXL game over the questions. It starts by itself, and the way to the questions is one tap away the whole time. */
+/** How long the game's own win screen is seen before ours comes up over it. */
+const CHEER_MS = 1800;
+
+/**
+ * One level of an EXL game over the questions. It starts by itself, and the way to the questions is one tap away the
+ * whole time. When the level ends the game is covered, so it cannot run on into the next one.
+ */
 export function GameBreak({ game, onDone, onLeave }: { game: ExlGame; onDone: () => void; onLeave: () => void }) {
-  /** A level has ended, so going on is the main thing to do. */
-  const [ended, setEnded] = useState(false);
+  /** How the level ended, once it has. */
+  const [ended, setEnded] = useState<"passed" | "failed" | null>(null);
+  const [card, setCard] = useState(false);
+  useEffect(() => {
+    if (!ended) return;
+    const show = setTimeout(() => setCard(true), CHEER_MS);
+    return () => clearTimeout(show);
+  }, [ended]);
+  const subject = SUBJECTS.find((s) => s.id === game.subject)?.shortName;
   const frame = useRef<HTMLIFrameElement>(null);
   useGameResults(
     frame,
     game.url,
-    useCallback(() => {
-      setEnded(true);
+    useCallback((passed: boolean) => {
+      setEnded(passed ? "passed" : "failed");
       trackDaily("shorts_game_play", {});
     }, []),
   );
@@ -39,11 +54,31 @@ export function GameBreak({ game, onDone, onLeave }: { game: ExlGame; onDone: ()
           <ChevronLeft className="size-7" aria-hidden />
         </button>
         <p className="min-w-0 flex-1 truncate font-display text-base font-semibold">{game.title}</p>
-        <button type="button" onClick={onDone} className={chunky(ended ? "gold" : "quiet", "min-h-11 w-auto shrink-0 px-4 text-sm")}>
-          {ended ? "Go to questions" : "Skip to questions"}
-        </button>
+        {ended ? null : (
+          <button type="button" onClick={onDone} className={chunky("quiet", "min-h-11 w-auto shrink-0 px-4 text-sm")}>
+            Skip to questions
+          </button>
+        )}
       </div>
-      <iframe ref={frame} title={game.title} src={game.url} allow="autoplay" className="min-h-0 w-full flex-1 border-0 bg-white" />
+      <div className="relative min-h-0 flex-1">
+        <iframe ref={frame} title={game.title} src={game.url} allow="autoplay" inert={!!ended} className="size-full border-0 bg-white" />
+        {/* Takes every tap from the moment the level ends: the game offers its next level, and this is one level. */}
+        {ended ? (
+          <div className="absolute inset-0 flex flex-col justify-end">
+            {card ? (
+              <div className="animate-pop rounded-t-[1.625rem] px-4 pt-5 pb-[max(1.125rem,env(safe-area-inset-bottom))] text-center shadow-[0_-8px_24px_rgb(0_0_0/0.35)]" style={{ background: SHORTS_BG[game.subject] ?? "#14532D" }}>
+                <p role="status" className="font-display text-2xl font-semibold">
+                  {ended === "passed" ? "Level done!" : "Good try!"}
+                </p>
+                <p className="mt-1 mb-3.5 font-semibold">Now some {subject} questions.</p>
+                <button type="button" autoFocus onClick={onDone} className={chunky("gold")}>
+                  Go to questions
+                </button>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
     </section>
   );
 }

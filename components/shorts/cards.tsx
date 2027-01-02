@@ -37,7 +37,7 @@ function Next({ onClick, quiet }: { onClick: () => void; quiet?: boolean }) {
   );
 }
 
-export function SetDoneCard({ right, total, subjectId, nextSubjectId, loading, onContinue }: { right: number; total: number; subjectId: string; nextSubjectId: string | null; loading: boolean; onContinue: () => void }) {
+export function SetDoneCard({ right, total, subjectId, nextSubjectId, loading, game, onContinue }: { right: number; total: number; subjectId: string; nextSubjectId: string | null; loading: boolean; game: boolean; onContinue: () => void }) {
   const name = (id: string) => SUBJECTS.find((s) => s.id === id)?.shortName ?? "";
   return (
     <Card
@@ -57,7 +57,7 @@ export function SetDoneCard({ right, total, subjectId, nextSubjectId, loading, o
       {nextSubjectId ? (
         <div className="mt-4 flex items-center gap-3 rounded-[1.125rem] bg-white py-2.5 pr-5 pl-2.5 text-[#17231C]">
           <SubjectIcon id={nextSubjectId} className="size-11" />
-          <span className="font-display text-lg font-semibold">Next: {name(nextSubjectId)}</span>
+          <span className="font-display text-lg font-semibold">Next: {name(nextSubjectId)}{game ? " game" : ""}</span>
         </div>
       ) : null}
     </Card>

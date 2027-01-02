@@ -29,6 +29,11 @@ const MILESTONES = [10, 20, 50];
 const SWIPE_PX = 70;
 /** The same key the Premium popup reads, so a student is asked once a day, not twice. */
 const PROMPT_DAY = "jp:premium-prompt-day";
+/** Whether the last visit opened on a game or a question: they take turns. */
+const OPENED_WITH = "jp:shorts:opened-with";
+
+/** A set of this subject, such as the one after its game. If it has none to give, the app chooses. */
+const fetchSet = (subjectId?: string) => (subjectId ? nextSet(subjectId).catch(() => nextSet()) : nextSet());
 
 const read = (key: string) => {
   try {
@@ -76,12 +81,14 @@ export function ShortsFeed() {
 
   /** The game on screen, over the questions. */
   const [playing, setPlaying] = useState<ExlGame | null>(null);
-  /** Shorts opens on a game. False until it is known whether there is one to show. */
+  /** False until it is known whether this visit opens on a game. */
   const [opened, setOpened] = useState(false);
   const games = useGames();
   const catalogue = games.data;
   /** Sets finished since the last game. */
   const sinceBreak = useRef(0);
+  /** The game that follows the set just finished. The set being fetched behind it is of its subject. */
+  const [nextGame, setNextGame] = useState<ExlGame | null>(null);
 
   const open = useRef<string | null>(null);
   const started = useRef(false);
@@ -113,30 +120,13 @@ export function ShortsFeed() {
     [free],
   );
 
-  // The opening game waits a moment for the games list. Without it, the questions come straight up.
-  useEffect(() => {
-    if (opened) return;
-    const offline = !navigator.onLine || games.failed;
-    if (!offline && (!catalogue || !profile)) return;
-    const decide = setTimeout(() => {
-      const first = offline ? null : pickGame(catalogue!.games, profile!.subjectIds, !free);
-      if (first) setPlaying(first);
-      setOpened(true);
-    });
-    return () => clearTimeout(decide);
-  }, [opened, catalogue, games.failed, profile, free]);
-  useEffect(() => {
-    const giveUp = setTimeout(() => setOpened(true), 3000);
-    return () => clearTimeout(giveUp);
-  }, []);
-
   const refreshProgress = useCallback(() => {
     data.getProgress().then(setProgress, () => {});
   }, [setProgress]);
 
-  const start = useCallback(() => {
+  const start = useCallback((subjectId?: string) => {
     setError(null);
-    nextSet().then(
+    fetchSet(subjectId).then(
       (next) => {
         setToday(next.today);
         show(next);
@@ -145,13 +135,33 @@ export function ShortsFeed() {
     );
   }, [show]);
 
-  useEffect(() => {
-    trackDaily("shorts_open", {});
-    if (!started.current) {
+  useEffect(() => trackDaily("shorts_open", {}), []);
+
+  /** Starts the visit, once: on a game with its subject's questions behind it, or straight on a question. */
+  const begin = useCallback(
+    (game: ExlGame | null) => {
+      if (started.current) return;
       started.current = true;
-      start();
-    }
-  }, [start]);
+      write(OPENED_WITH, game ? "game" : "questions");
+      if (game) setPlaying(game);
+      setOpened(true);
+      start(game?.subject);
+    },
+    [start],
+  );
+
+  // A visit that opens on a game waits a moment for the games list. Without it, the questions come straight up.
+  useEffect(() => {
+    if (opened) return;
+    const wanted = navigator.onLine && !games.failed && read(OPENED_WITH) !== "game";
+    if (wanted && (!catalogue || !profile)) return;
+    const decide = setTimeout(() => begin(wanted ? pickGame(catalogue!.games, profile!.subjectIds, !free) : null));
+    return () => clearTimeout(decide);
+  }, [opened, catalogue, games.failed, profile, free, begin]);
+  useEffect(() => {
+    const giveUp = setTimeout(() => begin(null), 3000);
+    return () => clearTimeout(giveUp);
+  }, [begin]);
 
   // Leaving scores the half-done set, so XP and the streak count it.
   useEffect(
@@ -163,12 +173,12 @@ export function ShortsFeed() {
 
   /** The set is scored and the next one fetched while the student reads the last answer. */
   const prepareNext = useCallback(
-    (sessionId: string) => {
+    (sessionId: string, subjectId?: string) => {
       fetching.current = (async () => {
         try {
           await closeSet(sessionId);
           refreshProgress();
-          const next = await nextSet();
+          const next = await fetchSet(subjectId);
           open.current = next.sessionId;
           setUpcoming(next);
         } catch (e) {
@@ -193,6 +203,7 @@ export function ShortsFeed() {
     if (direction === "up") history.current.push(set.subjectId);
 
     switching.current = true;
+    setNextGame(null);
     setSheet(null);
     setWay(direction);
     setSet(null);
@@ -242,7 +253,12 @@ export function ShortsFeed() {
     if (!set) return;
     const nextAnswers = answers.map((a, i) => (i === index ? answer : a));
     setAnswers(nextAnswers);
-    if (nextAnswers.every(Boolean)) prepareNext(set.sessionId);
+    if (!nextAnswers.every(Boolean)) return;
+    // A game after every few sets. It is chosen now, so the set fetched behind it is of its subject.
+    const due = sinceBreak.current + 1 >= SETS_PER_BREAK && navigator.onLine && catalogue;
+    const game = due ? pickGame(catalogue.games, profile?.subjectIds ?? [], !free, set.subjectId) : null;
+    setNextGame(game);
+    prepareNext(set.sessionId, game?.subject);
   };
 
   const pick = async (key: OptionKey) => {
@@ -296,19 +312,16 @@ export function ShortsFeed() {
   };
 
   const goOn = () => {
-    // Another game after every few sets. The Premium card, if due, follows it.
-    if (sinceBreak.current >= SETS_PER_BREAK && catalogue && navigator.onLine) {
-      const game = pickGame(catalogue.games, profile?.subjectIds ?? [], !free);
-      if (game) {
-        sinceBreak.current = 0;
-        return setPlaying(game);
-      }
-    }
-    // The Premium card comes after the 2nd set (following any game), once a day, and never during the free days.
+    // The Premium card comes after the 2nd set (before any game), once a day, and never during the free days.
     if (premiumDue.current && free && navigator.onLine && read(PROMPT_DAY) !== localDay()) {
       premiumDue.current = false;
       write(PROMPT_DAY, localDay());
       return setCards([{ type: "premium" }]);
+    }
+    if (nextGame && navigator.onLine) {
+      sinceBreak.current = 0;
+      setNextGame(null);
+      return setPlaying(nextGame);
     }
     nextScreen();
   };
@@ -398,6 +411,7 @@ export function ShortsFeed() {
           subjectId={set.subjectId}
           nextSubjectId={upcoming?.subjectId ?? null}
           loading={!upcoming && !error}
+          game={!!nextGame}
           onContinue={goOn}
         />
       ) : item && set ? (
@@ -427,7 +441,7 @@ export function ShortsFeed() {
               <p role="alert" className="font-semibold">
                 {error}
               </p>
-              <button type="button" onClick={start} className={chunky("gold")}>
+              <button type="button" onClick={() => start()} className={chunky("gold")}>
                 Try again
               </button>
             </div>
@@ -447,7 +461,7 @@ export function ShortsFeed() {
           onDone={() => {
             setPlaying(null);
             // The opening game goes back to the set waiting behind it; a later one moves on.
-            if (done) goOn();
+            if (done) nextScreen();
           }}
         />
       ) : !opened ? (
