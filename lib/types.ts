@@ -54,6 +54,8 @@ export interface SessionConfig {
   unitIds?: string[];
   checkpoint?: boolean;
   /** Study plan rounds: the topic and the week it was practised from. */
+  /** A Shorts set: only what is answered counts. */
+  shorts?: boolean;
   planKey?: string;
   planWeek?: number;
   /** Total questions; for mock this is derived from the exam format. */

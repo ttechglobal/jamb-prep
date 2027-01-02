@@ -30,6 +30,9 @@ try {
     const [{ def }] = await tx`select pg_get_functiondef('public.app_upload_round(jsonb)'::regprocedure) as def`;
     if (!def.includes("web_offline")) await tx.unsafe(read("../migrations/20270101000006_web_offline_rounds.sql"));
 
+    const [{ reading }] = await tx`select to_regprocedure('public.web_novel_bank()') is not null as reading`;
+    if (!reading) await tx.unsafe(read("../migrations/20270101000007_web_offline_reading.sql"));
+
     for (const [id, name] of [[STUDENT, "one"], [OTHER, "two"]]) {
       await tx`insert into auth.users (id, aud, role, email, is_anonymous) values (${id}, 'authenticated', 'authenticated', ${`app-${name}@example.test`}, false)`;
       await tx`insert into public.profiles (id) values (${id}) on conflict do nothing`;
@@ -97,6 +100,27 @@ try {
     const of = (id) => sources.find((r) => r.id === id)?.source;
     check("a web round is recorded as web_offline", of(web.id) === "web_offline", sources);
     check("an app round is still recorded as app", of(yesterday.id) === "app", sources);
+
+    await as(STUDENT);
+    const shorts = round(0, { source: "web", mode: "quick_five", shorts: true });
+    check("an offline Shorts set is saved", (await upload(shorts)).status === "saved");
+    const novel = (await tx`select public.web_novel_bank() as r`)[0].r;
+    check("a free student gets some novel questions", novel.length > 0 && novel.length <= 20 && novel.every((q) => q.free && q.novel && q.correct_option && q.solution), novel.length);
+    await tx.unsafe("reset role");
+    const marked = await tx`select id, config ? 'shorts' as shorts from public.practice_sessions where id in (${shorts.id}, ${web.id})`;
+    check("it is recorded as Shorts", marked.find((r) => r.id === shorts.id)?.shorts === true, marked);
+    check("an ordinary round is not", marked.find((r) => r.id === web.id)?.shorts === false, marked);
+    await tx`update public.profiles set premium_until = now() + interval '1 day' where id = ${STUDENT}`;
+    await as(STUDENT);
+    const all = (await tx`select public.web_novel_bank() as r`)[0].r;
+    check("Premium gets every novel question", all.length > novel.length, [all.length, novel.length]);
+    await as(OTHER, true);
+    try {
+      await tx.savepoint(async () => tx`select public.web_novel_bank()`);
+      check("guests get no novel questions", false, "was allowed");
+    } catch (e) {
+      check("guests get no novel questions", e.message.includes("account_required"), e.message);
+    }
 
     await as(OTHER);
     check("another student cannot take a round", (await upload(yesterday)).reason === "not_yours");

@@ -77,6 +77,14 @@ function order(questions: SavedQuestion[], premium: boolean, count: number) {
     .map((x) => x.q);
 }
 
+/** As private.novel_quota: 10 of a mock's 60, else 1 for every 5, at most 2. More only if there is nothing else. */
+function novelShare(ordered: SavedQuestion[], count: number, topicId: string | null) {
+  if (topicId) return ordered;
+  const quota = count >= 40 ? Math.round(count / 6) : Math.min(2, Math.ceil(count / 5));
+  const novel = ordered.filter((q) => q.novel);
+  return [...novel.slice(0, quota), ...ordered.filter((q) => !q.novel), ...novel.slice(quota)];
+}
+
 const NOT_SAVED = "This subject is not saved on your phone yet. Connect to the internet once.";
 
 /** Mocks started this month, as far as this device knows. */
@@ -133,7 +141,7 @@ export async function startRound(config: SessionConfig): Promise<PracticeSession
 
     const picked: SavedQuestion[] = [];
     const stems = new Set<string>();
-    for (const q of order(pool.questions, premium, want)) {
+    for (const q of novelShare(order(pool.questions, premium, want), want, topicId)) {
       if (picked.length === want) break;
       const stem = JSON.stringify([q.stem, q.context_id]);
       if (stems.has(stem) || !(await picturesSaved(q, q.context_id ? (pool.subject.contexts[q.context_id] ?? null) : null))) continue;
@@ -143,7 +151,8 @@ export async function startRound(config: SessionConfig): Promise<PracticeSession
     if (!picked.length) throw new Error("No questions are saved for this selection yet.");
     if (mode === "mock" && picked.length < want) throw new Error("Not enough questions are saved for a mock yet. Connect to the internet.");
 
-    for (const q of shuffle(picked)) {
+    // The novel's questions sit together at the end, as the server puts them.
+    for (const q of [...shuffle(picked.filter((x) => !x.novel)), ...shuffle(picked.filter((x) => x.novel))]) {
       const work = q.work_id ? pool.subject.works[q.work_id] : undefined;
       items.push({
         question: {

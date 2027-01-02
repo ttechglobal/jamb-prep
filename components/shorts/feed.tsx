@@ -277,7 +277,7 @@ export function ShortsFeed() {
 
   const goOn = () => {
     // A game break, every couple of sets. It goes first: 10 questions is where students tend to stop.
-    if (sinceBreak.current.length >= SETS_PER_BREAK && catalogue) {
+    if (sinceBreak.current.length >= SETS_PER_BREAK && catalogue && navigator.onLine) {
       const subjects = [...new Set([...sinceBreak.current, ...(profile?.subjectIds ?? [])])];
       const games = pickGames(catalogue.games, subjects, !free);
       if (games.length) {
@@ -286,7 +286,7 @@ export function ShortsFeed() {
       }
     }
     // The Premium card comes after the 2nd set (following any game), once a day, and never during the free days.
-    if (premiumDue.current && free && read(PROMPT_DAY) !== localDay()) {
+    if (premiumDue.current && free && navigator.onLine && read(PROMPT_DAY) !== localDay()) {
       premiumDue.current = false;
       write(PROMPT_DAY, localDay());
       return setCards([{ type: "premium" }]);
@@ -304,6 +304,7 @@ export function ShortsFeed() {
   };
 
   const report = () => {
+    if (!navigator.onLine) return void toast("Connect to the internet to report a question.");
     data.reportQuestion(set!.questions[index].question.id).then(
       () => toast.success("Thanks. We'll check this question."),
       (e: Error) => toast.error(e.message),
@@ -409,7 +410,7 @@ export function ShortsFeed() {
             onSkip={skip}
             onContinue={advance}
             onExplain={() => setSheet("explain")}
-            onShare={() => setSheet("share")}
+            onShare={() => (navigator.onLine ? setSheet("share") : void toast("Connect to the internet to share."))}
             onChangeSubject={() => changeSubject("up")}
           />
         </div>

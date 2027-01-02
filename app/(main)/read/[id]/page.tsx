@@ -202,7 +202,7 @@ function PartsReached({ lesson, step }: { lesson: ReadLesson; step: number }) {
 function useFinish(lessonId: string) {
   const { isGuest, progress, setProgress } = useAppState();
   const [done, setDone] = useState(false);
-  const [award, setAward] = useState<{ awarded: number } | null>(null);
+  const [award, setAward] = useState<{ awarded: number; queued?: boolean } | null>(null);
   const finished = useRef(false);
 
   const finish = useCallback(() => {
@@ -282,7 +282,7 @@ function ReaderShell({
   topicId: string | null;
   frac: number;
   done: boolean;
-  award: { awarded: number } | null;
+  award: { awarded: number; queued?: boolean } | null;
   children: React.ReactNode;
 }) {
   const router = useRouter();
@@ -400,7 +400,7 @@ function ReaderShell({
               </p>
             ) : (
               <p className="mt-0.5 text-sm text-muted-foreground">
-                {isGuest ? "Create an account to earn XP for reading." : award === null ? "Adding your XP…" : "You have already earned XP for this one."}
+                {isGuest ? "Create an account to earn XP for reading." : award === null ? "Adding your XP…" : award.queued ? "Your XP will be added when you're online." : "You have already earned XP for this one."}
               </p>
             )}
 

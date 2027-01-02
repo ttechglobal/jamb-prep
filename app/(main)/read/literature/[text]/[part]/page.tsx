@@ -109,10 +109,12 @@ function Reader({ text, name, part, next }: { text: string; name: string; part: 
   const premium = usePremium();
   const { progress, setProgress } = useAppState();
   const [award, setAward] = useState(0);
+  const [queued, setQueued] = useState(false);
   const back = `/read/literature/${text}`;
 
   function finish(correct: number) {
     void finishLiteraturePart(text, part.part, correct).then((r) => {
+      if (r?.queued) setQueued(true);
       if (!r || r.awarded <= 0) return;
       setAward(r.awarded);
       setProgress({ ...progress, xp: progress.xp + r.awarded });
@@ -133,6 +135,8 @@ function Reader({ text, name, part, next }: { text: string; name: string; part: 
           <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-4 py-1.5 font-display text-xl font-semibold text-gold-ink">
             <Zap className="size-5 fill-gold text-gold-edge" aria-hidden />+{award} XP
           </p>
+        ) : queued ? (
+          <p className="mt-3 text-sm text-muted-foreground">Your XP will be added when you&apos;re online.</p>
         ) : null
       }
       after={

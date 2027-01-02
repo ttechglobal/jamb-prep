@@ -31,6 +31,8 @@ export interface SavedQuestion {
   solution: Solution | null;
   /** In the free set, so a Premium account that has lapsed may still use it offline. */
   free: boolean;
+  /** From the set novel, which takes a fixed share of an English round. */
+  novel?: boolean;
 }
 
 export interface SavedSubject {
@@ -228,7 +230,19 @@ async function saveSubject(subjectId: string, owner: string) {
     changed();
     if (page.done) break;
   }
+  if (subjectId === "english") await saveNovel();
   await savePictures(record);
+}
+
+/** The novel's questions come from their own function. Without it, offline English simply has none. */
+async function saveNovel() {
+  const { data, error } = await supabase().rpc("web_novel_bank");
+  if (error) return;
+  const db = await openBank();
+  const tx = db.transaction("questions", "readwrite");
+  const questions = tx.objectStore("questions");
+  for (const q of data as SavedQuestion[]) questions.put({ ...q, subject_id: "english" });
+  await finished(tx);
 }
 
 async function run(subjectIds: string[], premium: boolean) {

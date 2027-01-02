@@ -34,9 +34,11 @@ async function canStartHere(config: SessionConfig) {
   return config.mode === "mock" ? saved.length > 0 : saved.some((s) => s.subjectId === config.subjectIds[0] && s.complete);
 }
 
+/** Server rounds open in this tab, with their answers so far, in case one has to move to the device. */
+const open = new Map<string, PracticeSession>();
+export const remember = (session: PracticeSession) => void open.set(session.id, session);
+
 export function withDevice(server: DataSource): DataSource {
-  /** Server rounds open in this tab, with their answers so far, in case one has to move to the device. */
-  const open = new Map<string, PracticeSession>();
   const keep = (session: PracticeSession) => {
     open.set(session.id, session);
     return session;
@@ -70,6 +72,9 @@ export function withDevice(server: DataSource): DataSource {
         throw err;
       }
     },
+
+    // The streak and XP moved on the phone, until the server has them.
+    getProgress: () => (!navigator.onLine && storedMember() ? Promise.resolve(deviceProgress()) : server.getProgress()),
 
     async getSession(id) {
       if (isDeviceRound(id)) return getDeviceSession(id);

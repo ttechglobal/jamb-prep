@@ -1,4 +1,5 @@
 import { HOUR, MINUTE, cached, clearUserCache } from "@/lib/cache";
+import { lostConnection, offlineFirst, sendLater } from "@/lib/offline/keep";
 import { supabase } from "@/lib/supabase/client";
 import type { ReadCatalogue, ReadLesson } from "./types";
 
@@ -30,15 +31,22 @@ export function prefetchLesson(id: string, format: "embed" | "notes") {
 
 /** The ids of the lessons this student has finished. */
 export function getReadDone(): Promise<string[]> {
-  return cached("user:read-done", 10 * MINUTE, async () => {
-    const { data, error } = await supabase().from("read_completions").select("lesson_id");
-    if (error) throw error;
-    return (data ?? []).map((r) => r.lesson_id as string);
-  });
+  return cached("user:read-done", 10 * MINUTE, () =>
+    offlineFirst("read-done", async () => {
+      const { data, error } = await supabase().from("read_completions").select("lesson_id");
+      if (error) throw error;
+      return (data ?? []).map((r) => r.lesson_id as string);
+    }),
+  );
 }
 
-/** Tells the server the student finished a lesson. Returns the XP added (0 when they had finished it before), or null on a failure. */
-export async function awardRead(lessonId: string): Promise<{ awarded: number; xp: number } | null> {
+/** Tells the server the student finished a lesson. Returns the XP added (0 when they had finished it before), or null on a failure. Offline it is sent later. */
+export async function awardRead(lessonId: string): Promise<{ awarded: number; xp: number; queued?: boolean } | null> {
+  const later = async () => {
+    await sendLater({ kind: "lesson", id: lessonId }).catch(() => {});
+    return { awarded: 0, xp: 0, queued: true };
+  };
+  if (!navigator.onLine) return later();
   try {
     const { data } = await supabase().auth.getSession();
     const token = data.session?.access_token;
@@ -51,7 +59,7 @@ export async function awardRead(lessonId: string): Promise<{ awarded: number; xp
     if (!res.ok) return null;
     clearUserCache();
     return res.json();
-  } catch {
-    return null;
+  } catch (err) {
+    return lostConnection(err) ? later() : null;
   }
 }

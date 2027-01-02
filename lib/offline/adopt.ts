@@ -27,6 +27,7 @@ export async function adopt(session: PracticeSession): Promise<boolean> {
   await putRound({
     id: session.id,
     uploadId: crypto.randomUUID(),
+    already: config.shorts ? Object.keys(session.answers) : undefined,
     owner,
     config,
     startedAt: new Date(session.startedAt).getTime(),

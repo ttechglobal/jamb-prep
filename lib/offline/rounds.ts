@@ -6,6 +6,8 @@ export interface DeviceRound {
   id: string;
   /** Set for a round taken over from the server: it goes up under this id, as the server already has `id`. */
   uploadId?: string;
+  /** Answers the server already has, in a Shorts set it started. */
+  already?: string[];
   /** Whose round it is. It is only ever uploaded to this account. */
   owner: string;
   config: SessionConfig;

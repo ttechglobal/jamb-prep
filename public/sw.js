@@ -14,7 +14,7 @@ const PAGES = "jp-pages-v1";
 // Question pictures, saved with the student's subjects by lib/offline/bank.ts.
 const MEDIA = "jp-media-v1";
 const KEEP = [STATIC, NOTES, PAGES, MEDIA];
-const APP_PAGES = ["/practice", "/practice/subject", "/practice/timed", "/practice/mock", "/read", "/progress", "/leaderboard", "/settings", "/round", "/round/results", "/round/review"];
+const APP_PAGES = ["/practice", "/practice/subject", "/practice/timed", "/practice/mock", "/read", "/progress", "/leaderboard", "/settings", "/round", "/round/results", "/round/review", "/shorts", "/read/novel", "/read/literature"];
 const NO_INTERNET = "/offline.html";
 // With a copy in hand, a network that does not answer is not waited for longer than this.
 const PATIENCE = 4000;
@@ -61,16 +61,41 @@ async function staleWhileRevalidate(event) {
   return (await refresh) || Response.error();
 }
 
-const isAppPage = (path) => APP_PAGES.includes(path) || path.startsWith("/progress/");
+const isAppPage = (path) => APP_PAGES.includes(path) || path.startsWith("/progress/") || path.startsWith("/read/");
+
+// Some pages are finished by the server: the page itself asks for the rest with these headers. That answer is
+// kept beside the page, or the saved copy would open as an empty frame.
+const RESUME = { rsc: "1", "next-router-prefetch": "1", "next-router-segment-prefetch": "/_full" };
+const resumeKey = (path) => `${path}?__resume`;
+const filesIn = (text) => text.match(/\/_next\/static\/[^"'\\\s)<>]+/g) || [];
+
+async function resume(event, path) {
+  const pages = await caches.open(PAGES);
+  try {
+    const res = await fetch(event.request);
+    if (res.ok && !res.redirected) event.waitUntil(pages.put(resumeKey(path), res.clone()).catch(() => {}));
+    return res;
+  } catch {
+    return (await pages.match(resumeKey(path), { ignoreVary: true })) || Response.error();
+  }
+}
 
 /** Keeps a page with the built files it names, so the copy still works after a new release. */
 async function keepPage(path, res) {
   const pages = await caches.open(PAGES);
   const files = await caches.open(STATIC);
   const html = await res.clone().text();
-  const named = [...new Set(html.match(/\/_next\/static\/[^"'\\\s)<>]+/g) || [])];
+  const named = new Set(filesIn(html));
+  const query = html.match(/__NEXT_CLIENT_RESUME=fetch\(location\.pathname\+'(\?_rsc=[^']+)'/)?.[1];
+  if (query) {
+    const rest = await fetch(path + query, { headers: RESUME });
+    if (rest.ok) {
+      for (const url of filesIn(await rest.clone().text())) named.add(url);
+      await pages.put(resumeKey(path), rest);
+    }
+  }
   await Promise.all(
-    named.map(async (url) => {
+    [...named].map(async (url) => {
       if (await files.match(url)) return;
       const file = await fetch(url);
       if (file.ok) await files.put(url, file);
@@ -98,17 +123,19 @@ async function page(event, path) {
   }
 }
 
-// A signed-in student's app asks for its screens to be kept, including ones not opened yet.
+/** Fetches a page and keeps it. */
+async function keepAt(path) {
+  const res = await fetch(path);
+  if (res.ok && !res.redirected) await keepPage(path, res);
+}
+
+// A signed-in student's app asks for its screens to be kept, including ones not opened yet, and for each
+// reading or progress page as it is opened.
 self.addEventListener("message", (event) => {
-  if (DEV || event.data?.type !== "keep-app") return;
-  event.waitUntil(
-    Promise.all(
-      APP_PAGES.map(async (path) => {
-        const res = await fetch(path);
-        if (res.ok && !res.redirected) await keepPage(path, res);
-      }),
-    ).catch(() => {}),
-  );
+  const { type, path } = event.data || {};
+  if (DEV) return;
+  if (type === "keep-app") event.waitUntil(Promise.all(APP_PAGES.map(keepAt)).catch(() => {}));
+  if (type === "keep" && isAppPage(path)) event.waitUntil(keepAt(path).catch(() => {}));
 });
 
 self.addEventListener("fetch", (event) => {
@@ -120,6 +147,10 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   if (url.origin !== self.location.origin) return;
+  if (url.searchParams.has("_rsc") && request.headers.get("next-router-segment-prefetch") === "/_full" && isAppPage(url.pathname)) {
+    event.respondWith(resume(event, url.pathname));
+    return;
+  }
   if (request.mode === "navigate") {
     // Admin and the rest of the site are left to the browser.
     if (!url.pathname.startsWith("/admin") && !url.pathname.startsWith("/api/")) event.respondWith(page(event, url.pathname));

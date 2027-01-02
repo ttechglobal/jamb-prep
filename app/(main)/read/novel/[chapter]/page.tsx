@@ -66,7 +66,7 @@ function slidesOf(content: NovelContent): DeckSlide[] {
 function Reader({ number, title, content, next }: { number: number; title: string; content: NovelContent; next: NovelChapterRow | null }) {
   const premium = usePremium();
   const { progress, setProgress } = useAppState();
-  const [award, setAward] = useState<{ awarded: number } | null | undefined>(undefined);
+  const [award, setAward] = useState<{ awarded: number; queued?: boolean } | null | undefined>(undefined);
 
   function finish(correct: number) {
     void finishNovelChapter(number, correct).then((r) => {
@@ -89,6 +89,8 @@ function Reader({ number, title, content, next }: { number: number; title: strin
           <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-4 py-1.5 font-display text-xl font-semibold text-gold-ink">
             <Zap className="size-5 fill-gold text-gold-edge" aria-hidden />+{award.awarded} XP
           </p>
+        ) : award?.queued ? (
+          <p className="mt-3 text-sm text-muted-foreground">Your XP will be added when you&apos;re online.</p>
         ) : award === null ? (
           <p className="mt-3 text-sm text-destructive">Your score wasn&apos;t saved. Check your connection.</p>
         ) : null
